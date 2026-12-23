@@ -881,3 +881,31 @@ html:not(.teach) body:not(.fsopen) .fz-cue:not(.on):not([aria-selected=true]){an
   50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--f-acc,#476a2e) 34%,transparent),0 0 12px 2px color-mix(in srgb,var(--f-acc,#476a2e) 30%,transparent)}}
 @media (prefers-reduced-motion:reduce){html:not(.teach) body:not(.fsopen) .fz-cue:not(.on):not([aria-selected=true]){animation:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--f-acc,#476a2e) 22%,transparent)}}
 @media print{.fz-cue{animation:none !important}}
+
+/* ---- Night: no white boxes (Jamil, 2026-12-04: "this hurts eyes") ----
+   The page-level styles paint answer boxes, watches and bands with light gradients;
+   in Night they take the forest's dark panels instead. Checked by checks/night_audit.py. */
+html[data-ft="night"] details.dig{background:var(--f-panel);border-color:var(--f-line2)}
+html[data-ft="night"] details.dig>summary{background:linear-gradient(180deg,var(--f-sage),var(--f-panel));color:var(--f-ink)}
+html[data-ft="night"] details.dig>summary:hover{background:var(--f-sage2)}
+html[data-ft="night"] details.dig[open]>summary{border-bottom-color:var(--f-line2)}
+html[data-ft="night"] details.dig>div{background:linear-gradient(180deg,color-mix(in srgb,var(--accent,#8fd3c6) 7%,var(--f-panel)),var(--f-panel));color:var(--f-soft)}
+html[data-ft="night"] details.dig>div p,html[data-ft="night"] details.dig>div li{color:var(--f-soft)}
+html[data-ft="night"] details.dig>div b,html[data-ft="night"] details.dig>div strong{color:#ffffff}
+html[data-ft="night"] details.dig>div .mono,html[data-ft="night"] details.dig>div code{background:var(--f-sage);color:var(--f-ink);border-color:var(--f-line2)}
+html[data-ft="night"] details.dig>div th{background:var(--f-sage);color:var(--f-soft);border-color:var(--f-line2)}
+html[data-ft="night"] details.dig>div td{border-color:var(--f-line)}
+html[data-ft="night"] details.dig>div .hl-good{color:#4ade80}
+html[data-ft="night"] details.dig>div .hl-bad{color:#fb7185}
+html[data-ft="night"] .simwatch .wch{background:var(--f-sage);border-color:var(--f-line2);color:var(--f-ink)}
+html[data-ft="night"] .simwatch .wch .wn{background:var(--f-sage2);color:var(--f-soft);border-color:var(--f-line2)}
+html[data-ft="night"] .simwatch .wch .wv{color:var(--f-ink)}
+html[data-ft="night"] .simwatch .wch.chg .wv{background:var(--f-amb-bg);color:var(--f-amber)}
+html[data-ft="night"] .bigo{background:linear-gradient(100deg,color-mix(in srgb,var(--oc,#8fd3c6) 14%,var(--f-panel)),var(--f-panel))}
+html[data-ft="night"] .bigo .bov{color:color-mix(in srgb,var(--oc,#e6f0f2) 45%,#ffffff)}
+html[data-ft="night"] .bigo .bok{color:color-mix(in srgb,var(--oc,#9db6bd) 50%,#ffffff)}
+html[data-ft="night"] .bigo .bod{color:var(--f-soft)}
+html[data-ft="night"] .bigo .bod b{color:#ffffff}
+html[data-ft="night"] .t6art figcaption{color:var(--f-soft)}
+html[data-ft="night"] pre.code .c,html[data-ft="night"] .x .c{color:#8b98b0}
+html[data-ft="night"] .srtl .g{color:#7d8ba1}

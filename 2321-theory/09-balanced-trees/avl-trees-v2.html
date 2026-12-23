@@ -3914,9 +3914,10 @@ document.addEventListener('DOMContentLoaded',function(){
   var box=document.createElement('div'); box.className='avvm';
   box.innerHTML='<p class="avvh">Page version</p>'+
     '<a class="ftopt" role="menuitemradio" aria-checked="false" href="avl-trees.html?v=1" data-v="1"><span class="ic" aria-hidden="true">1</span><span><b>Version 1</b><small>the page before the rebuild</small></span></a>'+
-    '<span class="ftopt on" role="menuitemradio" aria-checked="true" aria-current="page"><span class="ic" aria-hidden="true">2</span><span><b>Version 2</b><small>this page</small></span></span>';
+    '<span class="ftopt on" role="menuitemradio" aria-checked="true" aria-current="page"><span class="ic" aria-hidden="true">2</span><span><b>Version 2</b><small>this page</small></span></span>'+
+    '<a class="ftopt" role="menuitemradio" aria-checked="false" href="avl-trees-v3.html" data-v="3"><span class="ic" aria-hidden="true">3</span><span><b>Version 3</b><small>every step animated</small></span></a>';
   menu.appendChild(box);
-  $('a[data-v="1"]',box).addEventListener('click',function(){ try{ localStorage.setItem('cse2321-avl-version','1'); }catch(e){} });
+  $$('a[data-v]',box).forEach(function(a){ a.addEventListener('click',function(){ try{ localStorage.setItem('cse2321-avl-version',a.getAttribute('data-v')); }catch(e){} }); });
 });
 
 /* ---------- the four rules in the ribbon (Jamil, 2026-12-10: "a box ... that contains the four equations ...

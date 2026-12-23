@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-<script>/* the version switch: a reader who chose version 2 goes there; ?v=1 always stays */(function(){try{if(localStorage.getItem('cse2321-avl-version')==='2'&&!/[?&]v=1\b/.test(location.search))location.replace('avl-trees-v2.html'+location.hash);}catch(e){}})();</script>
+<script>/* the version switch: a reader who chose version 2 or 3 goes there; ?v=1 always stays */(function(){try{var v=localStorage.getItem('cse2321-avl-version');if((v==='2'||v==='3')&&!/[?&]v=1\b/.test(location.search))location.replace('avl-trees-v'+v+'.html'+location.hash);}catch(e){}})();</script>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -893,7 +893,7 @@
 </head>
 
 <body class="antialiased">
-<div id="avl-ver" role="group" aria-label="Page version" style="position:fixed;right:12px;top:12px;z-index:9999;display:inline-flex;align-items:center;gap:2px;background:rgba(15,23,42,.94);border-radius:8px;padding:3px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);font:700 12px/1 Inter,system-ui,sans-serif"><span style="color:#94a3b8;padding:0 6px 0 7px">Version</span><span aria-current="page" style="background:#e2e8f0;color:#0f172a;border-radius:6px;padding:6px 9px">1</span><a href="avl-trees-v2.html" title="The rebuilt page: the forest, the rope pull, C++ line by line" style="color:#e2e8f0;text-decoration:none;border-radius:6px;padding:6px 9px" onclick="try{localStorage.setItem('cse2321-avl-version','2')}catch(e){}">2</a></div>
+<div id="avl-ver" role="group" aria-label="Page version" style="position:fixed;right:12px;top:12px;z-index:9999;display:inline-flex;align-items:center;gap:2px;background:rgba(15,23,42,.94);border-radius:8px;padding:3px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);font:700 12px/1 Inter,system-ui,sans-serif"><span style="color:#94a3b8;padding:0 6px 0 7px">Version</span><span aria-current="page" style="background:#e2e8f0;color:#0f172a;border-radius:6px;padding:6px 9px">1</span><a href="avl-trees-v2.html" title="The rebuilt page: the forest, the rope pull, C++ line by line" style="color:#e2e8f0;text-decoration:none;border-radius:6px;padding:6px 9px" onclick="try{localStorage.setItem('cse2321-avl-version','2')}catch(e){}">2</a><a href="avl-trees-v3.html" title="Inserting, deleting and the code, every step animated" style="color:#e2e8f0;text-decoration:none;border-radius:6px;padding:6px 9px" onclick="try{localStorage.setItem('cse2321-avl-version','3')}catch(e){}">3</a></div>
 
 <a href="../../index.html" style="position:fixed;left:12px;top:12px;z-index:9999;display:inline-flex;align-items:center;gap:.4rem;background:rgba(15,23,42,.94);color:#e2e8f0;font:700 12px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:8px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">&larr; All classes</a>
 
