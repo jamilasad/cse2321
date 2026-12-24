@@ -2050,7 +2050,7 @@ insert:[
 ],
 suggest:[
 'void collect(Node* p, string w) {',
-'    if (p->end) cout << word << "\\n";',
+'    if (p->end) cout << w << "\\n";',
 '    for (int c = 0; c < 26; c++)',
 '        if (p->child[c] != nullptr)',
 "            collect(p->child[c], w + char('a' + c));",
