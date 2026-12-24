@@ -61,4 +61,4 @@ an internet connection.
 
 ---
 
-Jamil As-ad · Lecturer, Dept. of CSE · IIUC
+Jamil As-ad · Assistant Professor, Dept. of CSE · IIUC
