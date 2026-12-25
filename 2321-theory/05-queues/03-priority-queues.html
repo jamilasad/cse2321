@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Priority Queues — CSE-2321 Segment 5, Class 3</title>
+<title>Priority Queues — CSE-2321 Segment 5, Class 4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
@@ -620,7 +620,6 @@ body.onexam .keyrail{display:none}          /* nor over the exam tab, which has 
 
 /* ---- a code listing: gutter | code | dots (one per pass) or a tag ---- */
 .prqcw{position:relative;min-width:0}
-  color:var(--ink-mute);margin:0 0 .35rem}
 pre.code.prqcode{margin:0;padding:.7rem 0;max-height:min(56vh,520px);overflow:auto;font-size:.8rem;line-height:1.7}
 @media(min-width:768px){pre.code.prqcode{font-size:.84rem}}
 .prqcode.free{max-height:none}
@@ -675,6 +674,7 @@ body.codelight .prqcp{background:#fff;border-color:#cbd5e1;color:#475569}
 .prqstage .prqsvg svg,.prqfig .prqsvg svg{width:100%;height:auto;display:block;margin:0 auto;max-width:var(--w,100%)}
 .prqside{min-width:0;display:flex;flex-direction:column}
 .prqside pre.code.prqcode{flex:1 1 auto}
+@media(min-width:900px){main #p2-sim pre.code.prqcode{max-height:520px}}   /* its picture is taller than 56vh: end level with it */
 .prqcon{font-family:var(--mono);font-size:.84rem;border-radius:.45rem;padding:.4rem .7rem;margin:0;
   background:#0f172a;color:#86efac;white-space:pre-wrap;line-height:1.5;display:flex;gap:.6rem;align-items:flex-start;
   height:calc(var(--conl,1) * 1.5em + .8rem);overflow:hidden}   /* --conl: the most lines this run ever prints */
@@ -864,6 +864,27 @@ body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0
 .fsbody .gtl{font-size:.75rem}
 .fsbody .prqp{width:3rem;height:3rem;font-size:1.35rem}
 .fsbody .prqp i{font-size:.78rem;min-width:1.35rem;height:1.35rem}
+/* a 1280×720 projector: the buttons and the message must stay on screen.
+   Only empty space goes; every letter and digit keeps its size. */
+@media(max-height:780px){
+  .fsbody .sim .simbd{gap:.55rem}
+  .fsbody .prqstage{padding:.4rem .8rem}
+  .fsbody .prqstage .prqarrwrap{padding:0}
+  .fsbody .prqbc{height:2.35rem}
+  .fsbody .prqbr.unu > .prqbc{height:1.15rem}
+  .fsbody .gtq{height:3.9rem}
+}
+/* pq_push has five rows and a four-line console: the console goes under the code */
+@media(min-width:900px) and (max-height:898px){
+  .fsbody #p2-sim .prqgrid{grid-template-rows:minmax(0,1fr) auto}
+  .fsbody #p2-sim .prqstage{display:contents}
+  .fsbody #p2-sim .prqarrwrap{grid-column:1;grid-row:1 / 3;display:grid;align-content:safe center;
+    border:1px solid #e8ebfa;border-radius:.6rem;background:#fbfcff;padding:.4rem .8rem}
+  .fsov:not(.lit) .fsbody #p2-sim .prqarrwrap{background:#151c30;border-color:#232b45}
+  .fsbody #p2-sim .prqside{grid-column:2;grid-row:1}
+  .fsbody #p2-sim .prqcon{grid-column:2;grid-row:2}
+  .fsbody #p2-sim pre.code.prqcode{max-height:calc(100vh - 432px)}
+}
 
 /* the dark bench */
 .fsov:not(.lit) .fsbody .prqstage,
@@ -935,9 +956,9 @@ body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0
 <div class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <span class="brand-badge" style="background:linear-gradient(135deg,#0f766e,#2dd4bf)">03</span>
+      <span class="brand-badge" style="background:linear-gradient(135deg,#0f766e,#2dd4bf)">04</span>
       <span>
-        <span class="brand-s">CSE-2321 · Segment 5 · Class 3</span>
+        <span class="brand-s">CSE-2321 · Segment 5 · Class 4</span>
         <span class="brand-t">Priority Queues</span>
       </span>
     </div>
@@ -953,7 +974,7 @@ body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0
 
 <header class="hero" style="background:linear-gradient(160deg,#0f172a 0%,#134e4a 55%,#0f766e 100%)">
   <div class="wrap">
-    <p class="eyebrow" style="color:#5eead4">Data Structures · Segment 5 · Class 3</p>
+    <p class="eyebrow" style="color:#5eead4">Data Structures · Segment 5 · Class 4</p>
     <h1>Priority <em>queues</em></h1>
     <p class="hero-lede">A queue serves whoever came first. A priority queue serves whoever <b>matters most</b> &mdash; and among equals, whoever came first.</p>
     <div class="arc">
@@ -1746,7 +1767,7 @@ body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0
 </article>
 
 <nav class="pagenav" aria-label="Course navigation">
-  <span class="pgn pv off"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>The circular queue</b></span></span>
+  <a class="pgn pv" href="03-deque.html"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>The deque</b></span></a>
   <a class="pgn home" href="../../index.html"><span class="ar">&#9776;</span><b>All classes</b></a>
   <span class="pgn nx off"><span class="ar">&#8594;</span><span class="tx"><em>Next</em><b>Sorting</b></span></span>
 </nav>
@@ -1759,7 +1780,7 @@ body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0
   <div class="wrap">
     <p class="eyebrow" style="color:#fda4af">Exam · Priority queues</p>
     <h1>What the finals <em>ask</em></h1>
-    <p class="hero-lede">Four printings of the question, word for word, and the answers to write.</p>
+    <p class="hero-lede">Five printings of the question, word for word, and the answers to write.</p>
   </div>
 </header>
 <main class="wrap">
@@ -1782,7 +1803,10 @@ body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2024 · Q1 c [OR]</span><span class="pqm">4 marks</span></div>
     <p class="pqt">Explain the <b>two dimensional array</b> representation of priority queue. Explain the advantages and disadvantages of priority queue over the general queue.</p>
   </div>
-  <p class="subtle" style="margin:0">The fifth final, Spring 2026, is not yet in the transcript.</p>
+  <div class="pastq" style="margin-bottom:0">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2026 · Q2 b [OR]</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">Compare the Big-O time complexity for the INSERT and DELETE (extract-max/min) operations of a <b>Priority Queue</b> based on the following three implementation strategies: <b>Sorted Linked List</b>, <b>2D Array (Unsorted)</b>, and <b>Binary Heap</b>, and present your findings in a structured table.</p>
+  </div>
 </article>
 
 <article class="card" style="--accent:#4f46e5">
@@ -1823,6 +1847,17 @@ body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0
   <h3>Compare the two</h3>
   <div class="prqcmp" data-show="arr,list" data-noheap></div>
   <p>The array reserves space for every row up front, but adds in O(1). The list uses only what it needs and removes in O(1), but adds in O(n). The list stores a PRN and a LINK with every element.</p>
+
+  <h3>Compare all three: INSERT and DELETE (Spring 2026)</h3>
+  <div class="tw prqmap" style="max-width:none"><table>
+    <thead><tr><th>Implementation</th><th>INSERT</th><th>DELETE</th></tr></thead>
+    <tbody>
+      <tr><td><b>Sorted linked list</b></td><td><b class="mono">O(n)</b><br>Walk past up to n nodes to the right place.</td><td><b class="mono">O(1)</b><br>Remove the first node.</td></tr>
+      <tr><td><b>2D array</b>, one row per priority</td><td><b class="mono">O(1)</b><br>Add at the rear of its row.</td><td><b class="mono">O(P)</b><br>Look for the first row that is not empty.</td></tr>
+      <tr><td><b>Binary heap</b></td><td><b class="mono">O(log n)</b><br>One element moves up one path of the tree.</td><td><b class="mono">O(log n)</b><br>One element moves down one path of the tree.</td></tr>
+    </tbody>
+  </table></div>
+  <p>n is the number of elements and P is the number of priority levels. DELETE removes the element with the highest priority. One path of a binary heap is about log₂ n levels long. The Trees &amp; Heaps classes show why.</p>
 
   <h3>Advantages and disadvantages over a general queue</h3>
   <p style="margin:0"><b>Advantage:</b> urgent elements are served first instead of waiting behind earlier ones. <b>Disadvantages:</b> every element needs a priority; add or remove is no longer O(1) at both ends; low-priority elements can wait indefinitely.</p>
@@ -3165,9 +3200,10 @@ document.addEventListener('keydown',function(e){
 /* ---------- FLOATING JUMP DRAWER ---------- */
 (function(){
   var CLASSES=[
-    ['1','The queue ADT',''],
-    ['2','The circular queue',''],
-    ['3','Priority queues','03-priority-queues.html']
+    ['1','Queues: array and linked','01-queue.html'],
+    ['2','The circular queue','02-circular-queue.html'],
+    ['3','The deque','03-deque.html'],
+    ['4','Priority queues','03-priority-queues.html']
   ];
   var here=(location.pathname.split('/').pop()||'');
   var base = '';
