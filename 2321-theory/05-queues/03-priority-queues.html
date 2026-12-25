@@ -1858,6 +1858,7 @@ body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0
     </tbody>
   </table></div>
   <p>n is the number of elements and P is the number of priority levels. DELETE removes the element with the highest priority. One path of a binary heap is about log₂ n levels long. The Trees &amp; Heaps classes show why.</p>
+  <p><b>Either reading is accepted for the 2D array.</b> With one row per priority, DELETE is O(P). If you read &ldquo;unsorted&rdquo; as one unsorted array, INSERT is still O(1), and DELETE is O(n), because it checks every element. Say which one you mean.</p>
 
   <h3>Advantages and disadvantages over a general queue</h3>
   <p style="margin:0"><b>Advantage:</b> urgent elements are served first instead of waiting behind earlier ones. <b>Disadvantages:</b> every element needs a priority; add or remove is no longer O(1) at both ends; low-priority elements can wait indefinitely.</p>
