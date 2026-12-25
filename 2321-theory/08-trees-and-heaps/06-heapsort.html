@@ -2048,6 +2048,7 @@ html[data-ft="night"] .t6lamp{opacity:1}
     <tr><td>2-D array, one queue per priority</td><td class="m g">O(1)</td><td class="m a">O(P)</td><td>Insert goes to the back of row pr; delete scans for the first non-empty row. P = the number of priorities.</td></tr>
     <tr><td>Binary heap</td><td class="m a">O(log n)</td><td class="m a">O(log n)</td><td>Insert rises one path; delete moves the last element to the root and sinks it down one path.</td></tr>
   </table></div>
+  <p><b>Either reading is accepted for the 2-D array.</b> With one row per priority, DELETE is O(P). If you read &ldquo;unsorted&rdquo; as one unsorted array, INSERT is still O(1), and DELETE is O(n), because it checks every element. Say which one you mean.</p>
 </article>
 
 <article class="card" style="--accent:#a16207">
