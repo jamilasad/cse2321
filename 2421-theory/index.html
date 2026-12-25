@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Algorithms — CSE-2421 &amp; CSE-2422</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f9;--panel:#ffffff;--ink:#1e293b;--mute:#64748b;--line:#e2e8f0;--accent:#4f46e5;--dark:#0f172a;--soft:#eef2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 56px}
+header{background:var(--dark);color:#e2e8f0;padding:34px 16px 30px}
+header .in{max-width:900px;margin:0 auto}
+.eye{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#a5b4fc;font-weight:700}
+h1{margin:.3em 0 .25em;font-size:clamp(1.6rem,4.6vw,2.4rem);line-height:1.15;color:#fff;font-weight:800}
+header p{margin:.35em 0 0;color:#cbd5e1;max-width:62ch}
+.by{margin-top:1em;font-size:.92rem;color:#94a3b8}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin:22px 0 6px}
+.note b{color:var(--dark)}
+h2{font-size:1.12rem;margin:30px 0 2px;color:var(--dark);line-height:1.3}
+h2 .n{color:var(--accent);font-weight:800;margin-right:.5em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 2px}
+.tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--soft);color:#3730a3;border-radius:999px;padding:2px 9px}
+.count{font-size:.82rem;color:var(--mute);font-weight:500}
+ol{list-style:none;margin:8px 0 0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li{display:grid;grid-template-columns:2.6em 1fr;gap:2px 10px;padding:12px 14px;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+.k{font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+.t{font-weight:700;color:var(--dark)}
+a.t{color:var(--accent)}
+.d{grid-column:2;font-size:.9rem;color:var(--mute)}
+li.soon .t{color:#94a3b8;font-weight:600}
+li.soon .d{color:#a8b3c4}
+.wait{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;white-space:nowrap}
+footer{margin-top:34px;font-size:.88rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="eye">CSE-2421 &middot; CSE-2422 lab</div>
+<h1>Computer Algorithms</h1>
+<p>One page for each class. Every idea is taught on a simulator you step through, with a question to answer before the page shows you.</p>
+<div class="by">Jamil As-ad &middot; Assistant Professor, Dept. of CSE &middot; International Islamic University Chittagong</div>
+</div></header>
+<div class="wrap">
+<div class="note"><b>20 of 49 lessons are ready.</b> The others are being built and will appear here. This is a first version put up for comments: nothing here has been taught in a class yet, and the class times on the pages are estimates.</div>
+<h2><span class="n">1</span>Algorithm analysis and divide and conquer</h2>
+<div class="meta"><span class="tag">Mid Term</span><span class="count">7 of 9 ready</span></div>
+<ol>
+<li><span class="k">1</span><span><a class="t" href="01-analysis-and-divide-and-conquer/01-what-is-an-algorithm.html">What an algorithm is</a></span><span class="d">Definition, the five properties, problem vs algorithm vs program, application areas</span></li>
+<li><span class="k">2</span><span><a class="t" href="01-analysis-and-divide-and-conquer/02-loop-invariant.html">Correctness and the loop invariant</a></span><span class="d">Insertion sort&#x27;s invariant: initialisation, maintenance, termination; a second invariant from a different loop</span></li>
+<li><span class="k">3</span><span><a class="t" href="01-analysis-and-divide-and-conquer/03-counting-operations.html">Counting operations</a></span><span class="d">Primitive operations; best, worst, average; single, nested and sequential loops; insertion sort&#x27;s exact count</span></li>
+<li><span class="k">4</span><span><a class="t" href="01-analysis-and-divide-and-conquer/04-asymptotic-notation.html">Asymptotic notation</a></span><span class="d">O, Ω, Θ as definitions with witnesses c and n₀; proving 3n² + 5n = O(n²); the growth hierarchy</span></li>
+<li><span class="k">5</span><span><a class="t" href="01-analysis-and-divide-and-conquer/05-merge-sort.html">Merge sort and divide and conquer</a></span><span class="d">Divide, conquer, combine; the merge step; the recurrence T(n) = 2T(n/2) + n</span></li>
+<li><span class="k">6</span><span><a class="t" href="01-analysis-and-divide-and-conquer/06-solving-recurrences.html">Solving recurrences</a></span><span class="d">Substitution method; recursion-tree method; when each is the right tool</span></li>
+<li><span class="k">7</span><span><a class="t" href="01-analysis-and-divide-and-conquer/07-master-method.html">The master method</a></span><span class="d">The three cases and the gap between them; applied to merge sort and binary search</span></li>
+<li class="soon"><span class="k">8</span><span><span class="t">Quicksort and randomised quicksort</span><span class="wait">being built</span></span><span class="d">Partition; the O(n²) worst case on sorted input; randomisation as the fix</span></li>
+<li class="soon"><span class="k">9</span><span><span class="t">The lower bound of sorting</span><span class="wait">being built</span></span><span class="d">Decision tree; Ω(n log n) for comparison sorts; why counting and radix sort get under it</span></li>
+</ol>
+<h2><span class="n">2</span>Greedy algorithms and string matching</h2>
+<div class="meta"><span class="tag">Mid Term</span><span class="count">4 of 5 ready</span></div>
+<ol>
+<li><span class="k">1</span><span><a class="t" href="02-greedy-and-string-matching/01-activity-selection.html">The greedy idea and activity selection</a></span><span class="d">Wrong greedy choices failing on a counterexample first; earliest finish; the exchange argument</span></li>
+<li><span class="k">2</span><span><a class="t" href="02-greedy-and-string-matching/02-fractional-knapsack.html">Fractional knapsack and the elements of greedy</a></span><span class="d">Value density; greedy-choice property; optimal substructure; why 0/1 knapsack is not greedy</span></li>
+<li class="soon"><span class="k">3</span><span><span class="t">Huffman codes</span><span class="wait">being built</span></span><span class="d">Prefix-free codes; building the tree with a priority queue; decoding; the sibling proof sketch</span></li>
+<li><span class="k">4</span><span><a class="t" href="02-greedy-and-string-matching/04-maximum-subarray.html">Maximum subarray, four ways</a></span><span class="d">Brute force O(n³) → O(n²) → divide and conquer O(n log n) → Kadane O(n)</span></li>
+<li><span class="k">5</span><span><a class="t" href="02-greedy-and-string-matching/05-string-matching.html">String matching: naive and Rabin-Karp</a></span><span class="d">Naive matching and its worst case; rolling hash; the modulus; spurious hits</span></li>
+</ol>
+<h2><span class="n">3</span>Dynamic programming, foundation</h2>
+<div class="meta"><span class="tag">Mid Term</span><span class="count">3 of 5 ready</span></div>
+<ol>
+<li><span class="k">1</span><span><a class="t" href="03-dp-foundation/01-fibonacci.html">Fibonacci: memoisation and tabulation</a></span><span class="d">The call tree; repeated subproblems; top-down vs bottom-up</span></li>
+<li><span class="k">2</span><span><a class="t" href="03-dp-foundation/02-climbing-stairs.html">Climbing stairs: state and transition</a></span><span class="d">Naming the state; the transition; base cases; the four questions to ask of any DP</span></li>
+<li><span class="k">3</span><span><a class="t" href="03-dp-foundation/03-rod-cutting.html">Rod cutting</a></span><span class="d">Maximise profit; &quot;try every first cut&quot;; reconstructing the cuts</span></li>
+<li class="soon"><span class="k">4</span><span><span class="t">Coin change</span><span class="wait">being built</span></span><span class="d">Minimum coins; why greedy fails for {1, 3, 4} and 6; reconstructing the coins</span></li>
+<li class="soon"><span class="k">5</span><span><span class="t">0/1 knapsack and the elements of DP</span><span class="wait">being built</span></span><span class="d">The 2-D table; steps to develop a DP; optimal substructure and overlapping subproblems</span></li>
+</ol>
+<h2><span class="n">4</span>Dynamic programming, advanced</h2>
+<div class="meta"><span class="tag">Final</span><span class="count">0 of 5 ready</span></div>
+<ol>
+<li class="soon"><span class="k">1</span><span><span class="t">Min cost path in a grid</span><span class="wait">being built</span></span><span class="d">2-D state on a grid; transition from two neighbours; base row and column; path reconstruction</span></li>
+<li class="soon"><span class="k">2</span><span><span class="t">Longest increasing subsequence</span><span class="wait">being built</span></span><span class="d">The O(n²) DP; reconstructing; the O(n log n) version named and shown</span></li>
+<li class="soon"><span class="k">3</span><span><span class="t">Longest common subsequence</span><span class="wait">being built</span></span><span class="d">Two-string state; match and mismatch; reading the subsequence back out of the table</span></li>
+<li class="soon"><span class="k">4</span><span><span class="t">Matrix chain multiplication I</span><span class="wait">being built</span></span><span class="d">Why the order changes the cost; the interval state (i, j); the split point k</span></li>
+<li class="soon"><span class="k">5</span><span><span class="t">Matrix chain multiplication II</span><span class="wait">being built</span></span><span class="d">Filling by chain length; the full table for four matrices; the parenthesisation</span></li>
+</ol>
+<h2><span class="n">5</span>B-trees and amortised analysis</h2>
+<div class="meta"><span class="tag">Final</span><span class="count">1 of 4 ready</span></div>
+<ol>
+<li><span class="k">1</span><span><a class="t" href="05-b-trees-and-amortised/01-b-tree-shape.html">M-way trees and the shape of a B-tree</a></span><span class="d">Why a disk read changes the shape; the B-tree invariants; height analysis</span></li>
+<li class="soon"><span class="k">2</span><span><span class="t">B-tree insertion</span><span class="wait">being built</span></span><span class="d">Search down; node splitting; splitting the root</span></li>
+<li class="soon"><span class="k">3</span><span><span class="t">B-tree deletion and where B-trees live</span><span class="wait">being built</span></span><span class="d">Borrowing; merging; the three cases; MySQL indexes and NTFS</span></li>
+<li class="soon"><span class="k">4</span><span><span class="t">Amortised analysis and the dynamic array</span><span class="wait">being built</span></span><span class="d">Aggregate and accounting methods; potential functions; doubling vs 1.5× growth</span></li>
+</ol>
+<h2><span class="n">6</span>Graphs, traversal and MST</h2>
+<div class="meta"><span class="tag">Final</span><span class="count">5 of 7 ready</span></div>
+<ol>
+<li><span class="k">1</span><span><a class="t" href="06-graphs-and-mst/01-representing-a-graph.html">Representing a graph</a></span><span class="d">Directed, undirected, weighted; adjacency matrix vs list; degree, paths, cycles</span></li>
+<li><span class="k">2</span><span><a class="t" href="06-graphs-and-mst/02-bfs.html">Breadth-first search</a></span><span class="d">The queue; visited; the BFS tree; shortest paths in an unweighted graph; O(V + E)</span></li>
+<li><span class="k">3</span><span><a class="t" href="06-graphs-and-mst/03-dfs.html">Depth-first search</a></span><span class="d">Recursive and explicit stack; discovery and finish times; edge classes; cycle detection</span></li>
+<li><span class="k">4</span><span><a class="t" href="06-graphs-and-mst/04-topological-sort.html">Components, topological sort and bipartite</a></span><span class="d">Connected components; topological sort by in-degree and by finish time; bipartite check</span></li>
+<li><span class="k">5</span><span><a class="t" href="06-graphs-and-mst/05-union-find.html">Disjoint sets (union-find)</a></span><span class="d">find and union; union by rank; path compression</span></li>
+<li class="soon"><span class="k">6</span><span><span class="t">Kruskal and the cut property</span><span class="wait">being built</span></span><span class="d">Spanning trees; the cut property; Kruskal on top of union-find</span></li>
+<li class="soon"><span class="k">7</span><span><span class="t">Prim, and Kruskal against Prim</span><span class="wait">being built</span></span><span class="d">Growing one tree with a priority queue; dense vs sparse</span></li>
+</ol>
+<h2><span class="n">7</span>Shortest paths</h2>
+<div class="meta"><span class="tag">Final</span><span class="count">0 of 5 ready</span></div>
+<ol>
+<li class="soon"><span class="k">1</span><span><span class="t">Relaxation and the single-source problem</span><span class="wait">being built</span></span><span class="d">Edge relaxation; optimal substructure; why negative cycles break the question</span></li>
+<li class="soon"><span class="k">2</span><span><span class="t">Dijkstra&#x27;s algorithm</span><span class="wait">being built</span></span><span class="d">The greedy choice; the priority queue; a full trace; the negative-edge counterexample</span></li>
+<li class="soon"><span class="k">3</span><span><span class="t">Bellman-Ford</span><span class="wait">being built</span></span><span class="d">V − 1 rounds; why that is enough; detecting a negative cycle; O(VE)</span></li>
+<li class="soon"><span class="k">4</span><span><span class="t">Warshall: transitive closure</span><span class="wait">being built</span></span><span class="d">The all-pairs problem; three loops; why k is the outer one</span></li>
+<li class="soon"><span class="k">5</span><span><span class="t">Floyd: all-pairs shortest paths</span><span class="wait">being built</span></span><span class="d">Weighted all-pairs; path reconstruction with a predecessor matrix; Θ(V³)</span></li>
+</ol>
+<h2><span class="n">8</span>Max-flow, NP-completeness, backtracking, branch and bound</h2>
+<div class="meta"><span class="tag">Final</span><span class="count">0 of 4 ready</span></div>
+<ol>
+<li class="soon"><span class="k">1</span><span><span class="t">Maximum flow</span><span class="wait">being built</span></span><span class="d">Flow networks; residual graphs; Ford-Fulkerson; Edmonds-Karp; max-flow min-cut stated</span></li>
+<li class="soon"><span class="k">2</span><span><span class="t">P, NP, NP-complete and NP-hard</span><span class="wait">being built</span></span><span class="d">Decision problems; certificates; reduction and its direction; what &quot;no known algorithm&quot; means</span></li>
+<li class="soon"><span class="k">3</span><span><span class="t">Backtracking: permutations and N-Queens</span><span class="wait">being built</span></span><span class="d">Choose, explore, un-choose; the diagonal test; the pruned search tree</span></li>
+<li class="soon"><span class="k">4</span><span><span class="t">Branch and bound, and TSP</span><span class="wait">being built</span></span><span class="d">Bounding functions; pruning by bound; TSP with a reduced-cost matrix</span></li>
+</ol>
+<h2><span class="n">Lab</span>CSE-2422 &middot; lessons the lab teaches by itself</h2>
+<div class="meta"><span class="count">0 of 5 ready</span></div>
+<ol>
+<li class="soon"><span class="k">1</span><span><span class="t">The orientation test and segment intersection</span><span class="wait">being built</span></span><span class="d">Cross product; left turn, right turn, collinear; do two segments intersect</span></li>
+<li class="soon"><span class="k">2</span><span><span class="t">Graham scan</span><span class="wait">being built</span></span><span class="d">Lowest point; polar-angle sort; the hull on a stack; the degenerate cases</span></li>
+<li class="soon"><span class="k">3</span><span><span class="t">Extended Euclid and modular exponentiation</span><span class="wait">being built</span></span><span class="d">gcd; the coefficients x and y; exponentiation by squaring</span></li>
+<li class="soon"><span class="k">4</span><span><span class="t">The sieve of Eratosthenes</span><span class="wait">being built</span></span><span class="d">Prime generation to 10⁶; why the inner loop starts at p²</span></li>
+<li class="soon"><span class="k">5</span><span><span class="t">CSE-2422 problem set</span><span class="wait">being built</span></span><span class="d">The 68 problems over 15 weeks, with the two contests. Mirrors the DS site&#x27;s `2322-lab/problem-set.html`.</span></li>
+</ol>
+<footer><a href="../index.html">Data Structures (CSE-2321) lessons</a> &middot; updated 25 December 2026</footer>
+</div>
+</body>
+</html>

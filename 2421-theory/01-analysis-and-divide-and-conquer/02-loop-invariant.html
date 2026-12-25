@@ -1,0 +1,3371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Correctness and the loop invariant — CSE-2421 Segment 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../2321-theory/assets/sim.css?v=3">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'Fira Code',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --bn:'Noto Serif Bengali','Kalpurush','SolaimanLipi','Nirmala UI',serif;
+  --bg:#f1f5f9; --panel:#ffffff; --ink:#1e293b; --ink-soft:#475569; --ink-mute:#64748b;
+  --line:#e2e8f0; --line-strong:#cbd5e1; --dark:#0f172a; --dark-2:#1e293b;
+  --accent:#4f46e5;
+  --r:1rem; --r-sm:.6rem;
+  --sh-sm:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.04);
+  --sh-md:0 4px 6px -1px rgba(15,23,42,.07),0 2px 4px -2px rgba(15,23,42,.05);
+  --sh-lg:0 12px 28px -8px rgba(15,23,42,.18);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;
+     -webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4{line-height:1.25;margin:0}
+p{margin:0 0 1rem}
+p:last-child{margin-bottom:0}
+a{color:var(--accent)}
+.mono{font-family:var(--mono)}
+.bn{font-family:var(--bn);line-height:1.95;font-size:1.02rem}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1rem}
+@media(min-width:768px){ .wrap{padding:0 1.75rem} body{font-size:16.5px} }
+
+/* ============ HEADER + TABS ============ */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(15,23,42,.97);backdrop-filter:blur(10px);
+        border-bottom:1px solid #334155;color:#e2e8f0}
+.topbar-in{max-width:1080px;margin:0 auto;padding:.6rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+@media(min-width:768px){.topbar-in{padding:.7rem 1.75rem}}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.brand-badge{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+             display:grid;place-items:center;font-weight:900;font-size:.8rem;color:#fff;flex:0 0 auto}
+.brand-t{font-size:.78rem;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-s{font-size:.66rem;color:#94a3b8;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.tabs{display:flex;gap:.3rem;margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:1px solid transparent;background:transparent;color:#94a3b8;font-family:inherit;
+     font-size:.78rem;font-weight:700;padding:.42rem .85rem;border-radius:.5rem;cursor:pointer;white-space:nowrap;
+     transition:background .15s,color .15s}
+.tab:hover{color:#e2e8f0;background:#1e293b}
+.tab[aria-selected="true"]{background:#e2e8f0;color:#0f172a}
+.tab:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #818cf8;outline-offset:2px}
+.panel[hidden]{display:none}
+
+/* progress rail */
+.rail{height:3px;background:#1e293b;position:relative;overflow:hidden}
+.rail>i{position:absolute;inset:0 100% 0 0;background:linear-gradient(90deg,#6366f1,#22d3ee);transition:right .1s linear}
+
+/* ============ HERO ============ */
+.hero{background:linear-gradient(160deg,#0f172a 0%,#1e1b4b 55%,#312e81 100%);color:#e2e8f0;
+      padding:3rem 0 3.4rem;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:520px;height:520px;right:-180px;top:-200px;border-radius:50%;
+             background:radial-gradient(circle,rgba(99,102,241,.32),transparent 68%)}
+.hero .wrap{position:relative;z-index:1}
+.eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc;margin-bottom:.9rem}
+.hero h1{font-size:clamp(1.85rem,6.4vw,3.4rem);font-weight:900;letter-spacing:-.025em;margin-bottom:1rem}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#818cf8,#22d3ee);-webkit-background-clip:text;
+            background-clip:text;color:transparent}
+.hero-lede{font-size:clamp(1rem,2.5vw,1.15rem);color:#cbd5e1}
+.arc{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.6rem}
+.arc span{font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:.4rem .7rem;
+          border-radius:999px;border:1px solid rgba(148,163,184,.35);color:#cbd5e1;background:rgba(15,23,42,.4)}
+.arc span b{color:#fff}
+.hero-meta{display:flex;flex-wrap:wrap;gap:1.4rem;margin-top:1.8rem;font-size:.8rem;color:#94a3b8}
+.hero-meta b{color:#e2e8f0;display:block;font-size:1.05rem;font-weight:800}
+
+/* ============ CARDS ============ */
+main{padding:2.6rem 0 4rem}
+.card{background:var(--panel);border-radius:var(--r);box-shadow:var(--sh-md);padding:1.5rem 1.25rem;
+      margin-bottom:2.6rem;position:relative;border-top:4px solid var(--accent)}
+@media(min-width:768px){.card{padding:2rem 2.25rem}}
+.card>.badge{position:absolute;top:-1.15rem;left:1.25rem;width:2.4rem;height:2.4rem;border-radius:50%;
+             background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;
+             border:4px solid var(--bg);z-index:2}
+@media(min-width:768px){.card>.badge{left:2rem}}
+.card.numbered{padding-top:2.1rem}
+@media(min-width:768px){.card.numbered{padding-top:2.4rem}}
+.kicker{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.45rem}
+.card h2{font-size:clamp(1.2rem,3.6vw,1.7rem);font-weight:800;letter-spacing:-.015em;margin-bottom:.35rem}
+.card h3{font-size:1.02rem;font-weight:800;margin:1.5rem 0 .5rem}
+.subtle{color:var(--ink-mute);font-size:.85rem;font-weight:600}
+.timechip{display:inline-flex;align-items:center;gap:.35rem;font-size:.68rem;font-weight:800;letter-spacing:.05em;
+          padding:.24rem .6rem;border-radius:999px;background:#f1f5f9;color:var(--ink-mute);border:1px solid var(--line)}
+.hdr-row{display:flex;align-items:flex-start;gap:1rem;flex-wrap:wrap;justify-content:space-between;margin-bottom:1.1rem}
+
+/* ============ DARK "SO WHAT" PANEL ============ */
+.bridge{background:linear-gradient(135deg,#0f172a,#1e293b);border-left:5px solid var(--accent);
+        border-radius:.85rem;padding:1.25rem 1.1rem;color:#cbd5e1;margin:1.4rem 0;box-shadow:var(--sh-md)}
+@media(min-width:768px){.bridge{padding:1.5rem 1.6rem}}
+.bridge .lbl{font-size:.64rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#818cf8;margin-bottom:.5rem}
+.bridge p{margin-bottom:.7rem}
+.bridge strong,.bridge b{color:#fff}
+.bridge .say{font-size:clamp(1.02rem,2.9vw,1.28rem);font-weight:800;color:#fff;line-height:1.45}
+
+/* ============ GENERIC BOXES ============ */
+.box{background:#f8fafc;border:1px solid var(--line);border-radius:.8rem;padding:1rem 1.1rem;margin:1rem 0}
+.box.warn{background:#fffbeb;border-color:#fde68a}
+.box.bad{background:#fff1f2;border-color:#fecdd3}
+.box.good{background:#f0fdf4;border-color:#bbf7d0}
+.box.info{background:#eff6ff;border-color:#bfdbfe}
+.box .bt{font-weight:800;font-size:.8rem;letter-spacing:.02em;margin-bottom:.35rem}
+.box.warn .bt{color:#b45309}.box.bad .bt{color:#be123c}.box.good .bt{color:#15803d}.box.info .bt{color:#1d4ed8}
+.box p{font-size:.9rem;margin-bottom:.5rem}
+.grid2{display:grid;gap:1rem}
+@media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;gap:.8rem}
+@media(min-width:720px){.grid3{grid-template-columns:repeat(3,1fr)}}
+
+/* ============ TABLES ============ */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.1rem 0;border:1px solid var(--line);border-radius:.8rem;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:520px}
+th{background:#f8fafc;text-align:left;font-weight:800;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;
+   color:var(--ink-mute);padding:.65rem .85rem;border-bottom:1px solid var(--line)}
+td{padding:.7rem .85rem;border-bottom:1px solid #f1f5f9;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.num{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.hl-bad{color:#be123c;font-weight:800}
+.hl-good{color:#15803d;font-weight:800}
+
+/* ============ CODE ============ */
+pre.code{font-family:var(--mono);font-size:.78rem;line-height:1.75;background:#0f172a;color:#e2e8f0;
+         padding:1rem;border-radius:.7rem;overflow-x:auto;margin:.8rem 0}
+@media(min-width:768px){pre.code{font-size:.83rem}}
+.k{color:#c4b5fd}.t{color:#fcd34d}.f{color:#7dd3fc}.n{color:#fdba74}.c{color:#64748b;font-style:italic}.s{color:#86efac}
+
+/* ============ BUTTONS ============ */
+.btn{appearance:none;font-family:inherit;font-weight:800;font-size:.82rem;padding:.6rem 1.15rem;border-radius:.55rem;
+     cursor:pointer;border:2px solid transparent;background:var(--accent);color:#fff;box-shadow:var(--sh-sm);
+     transition:filter .15s,transform .1s}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.ghost{background:#fff;color:var(--ink-soft);border:2px solid var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--line-strong);color:var(--ink)}
+.btn.sm{font-size:.74rem;padding:.42rem .8rem}
+.btnrow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0}
+
+/* ============ QUIZ ============ */
+.quiz{border:2px solid #e2e8f0;border-radius:.85rem;overflow:hidden;margin:1.3rem 0;background:#fff}
+.quiz .qh{background:#f8fafc;padding:.75rem 1rem;font-size:.66rem;font-weight:800;letter-spacing:.12em;
+          text-transform:uppercase;color:var(--ink-mute);border-bottom:1px solid var(--line)}
+.quiz .qq{padding:1rem;font-weight:700;font-size:.95rem}
+.qopts{display:grid;gap:.45rem;padding:0 1rem 1rem}
+.qopt{appearance:none;text-align:left;font-family:inherit;font-size:.87rem;font-weight:600;padding:.65rem .85rem;
+      border:2px solid var(--line);border-radius:.55rem;background:#fff;color:var(--ink-soft);cursor:pointer;transition:.15s}
+.qopt:hover:not(:disabled){border-color:var(--line-strong);background:#f8fafc}
+.qopt.ok{border-color:#22c55e;background:#f0fdf4;color:#15803d}
+.qopt.no{border-color:#f43f5e;background:#fff1f2;color:#be123c}
+.qopt:disabled{cursor:default}
+.qexp{display:none;padding:1rem;background:#0f172a;color:#cbd5e1;font-size:.87rem;border-top:1px solid var(--line)}
+.qexp.show{display:block}
+.qexp b{color:#fff}
+
+/* ============ MISC ============ */
+.shot{border-radius:.7rem;border:1px solid var(--line);max-width:100%;height:auto;display:block;box-shadow:var(--sh-md)}
+figure{margin:1rem 0}
+figcaption{font-size:.74rem;color:var(--ink-mute);margin-top:.5rem;font-weight:600}
+details{border:1px solid var(--line);border-radius:.6rem;background:#fff;margin:.7rem 0;overflow:hidden}
+details>summary{cursor:pointer;padding:.75rem 1rem;font-weight:700;font-size:.87rem;background:#f8fafc;list-style:none;
+                display:flex;align-items:center;gap:.5rem}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";font-family:var(--mono);font-weight:700;color:var(--accent);width:1rem}
+details[open]>summary::before{content:"–"}
+details>div{padding:1rem;border-top:1px solid var(--line);font-size:.88rem}
+ul.tight,ol.tight{margin:.6rem 0;padding-left:1.3rem}
+ul.tight li,ol.tight li{margin-bottom:.4rem;font-size:.9rem}
+.note13{background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;border-radius:.85rem;
+        padding:1.1rem;margin:1.3rem 0;display:flex;gap:.9rem;align-items:flex-start}
+.note13 .ic{font-size:1.5rem;line-height:1;flex:0 0 auto}
+.note13 b{color:#92400e}
+.note13 p{font-size:.88rem;color:#78350f;margin:0}
+.sec-nav{position:fixed;right:.6rem;bottom:.6rem;z-index:50;display:flex;gap:.35rem;background:rgba(15,23,42,.94);
+         padding:.35rem;border-radius:.6rem;box-shadow:var(--sh-lg)}
+.sec-nav button{appearance:none;border:none;background:transparent;color:#94a3b8;font-size:1rem;cursor:pointer;
+                padding:.3rem .5rem;border-radius:.35rem;line-height:1}
+.sec-nav button:hover{background:#334155;color:#fff}
+@media print{.topbar,.sec-nav{display:none}.card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}}
+
+/* ============ SHARED BYLINE (all pages) ============ */
+.byline{display:flex;align-items:center;gap:.75rem;margin-top:1.9rem;padding-top:1.15rem;
+        border-top:1px solid rgba(148,163,184,.22)}
+.byline .av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.11);
+            border:1px solid rgba(148,163,184,.3);display:grid;place-items:center;
+            font-weight:800;font-size:.7rem;color:#fff;letter-spacing:.03em;flex:0 0 auto}
+.byline .who{font-size:.82rem;font-weight:700;color:#e2e8f0;line-height:1.4;min-width:0}
+.byline .who span{display:block;font-size:.7rem;font-weight:500;color:#94a3b8}
+.pagefoot{border-top:1px solid var(--line);background:#fff;padding:1.7rem 0 2.2rem;margin-top:2rem}
+.pagefoot .fin{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;justify-content:space-between}
+.pagefoot .fw{display:flex;align-items:center;gap:.7rem}
+.pagefoot .av{width:34px;height:34px;border-radius:50%;background:#0f172a;color:#fff;display:grid;
+              place-items:center;font-weight:800;font-size:.68rem;flex:0 0 auto}
+.pagefoot .nm{font-size:.8rem;font-weight:700;color:var(--ink);line-height:1.4}
+.pagefoot .nm span{display:block;font-size:.7rem;font-weight:500;color:var(--ink-mute)}
+.pagefoot .dept{font-size:.72rem;color:var(--ink-mute);font-weight:600}
+.pagefoot a{color:var(--ink-mute);text-decoration:none;font-weight:700}
+.pagefoot a:hover{color:var(--accent)}
+
+
+/* ============ PREV / INDEX / NEXT ============ */
+.pagenav{display:grid;gap:.6rem;margin:2.6rem 0 0}
+@media(min-width:700px){.pagenav{grid-template-columns:1fr auto 1fr;align-items:stretch}}
+.pgn{display:flex;align-items:center;gap:.75rem;border:1px solid var(--line);border-radius:.75rem;padding:.85rem 1rem;
+    background:#fff;text-decoration:none;color:inherit;transition:.16s;box-shadow:var(--sh-sm);min-height:64px}
+a.pn:hover{border-color:var(--accent);box-shadow:var(--sh-md);transform:translateY(-2px)}
+.pgn.off{opacity:.4;pointer-events:none;border-style:dashed;background:transparent;box-shadow:none}
+.pgn .ar{font-size:1.1rem;color:var(--accent);flex:0 0 auto;font-weight:700}
+.pgn.off .ar{color:#cbd5e1}
+.pgn .tx{min-width:0;flex:1}
+.pgn .tx em{font-style:normal;display:block;font-size:.6rem;font-weight:800;letter-spacing:.11em;
+           text-transform:uppercase;color:var(--ink-mute)}
+.pgn .tx b{display:block;font-size:.86rem;font-weight:700;line-height:1.35;margin-top:.12rem}
+.pgn.nx{text-align:right}
+.pgn.nx .ar{order:2}
+.pgn.nx .tx{order:1}
+.pgn.home{justify-content:center;text-align:center;flex-direction:column;gap:.2rem;padding:.85rem 1.4rem;min-width:120px}
+.pgn.home .ar{font-size:1.2rem;color:var(--ink-mute)}
+.pgn.home b{font-size:.76rem}
+
+/* ============ RESPONSIVE HARDENING ============ */
+img,svg,video,canvas{max-width:100%;height:auto}
+pre,code,.mono{overflow-wrap:break-word}
+pre.code{white-space:pre;word-break:normal}
+table{min-width:0}
+.tw table{min-width:480px}
+@media(max-width:420px){
+  .wrap{padding:0 .8rem}
+  .card{padding:1.15rem .9rem;border-radius:.8rem}
+  .card.numbered{padding-top:1.9rem}
+  .card>.badge{left:.9rem;width:2.1rem;height:2.1rem;font-size:.85rem}
+  .box{padding:.8rem .85rem}
+  .bridge{padding:1rem .9rem}
+  pre.code{font-size:.7rem;padding:.8rem .7rem}
+  .hero{padding:2.2rem 0 2.4rem}
+  .timechip{display:none}
+  .hdr-row{gap:.4rem}
+}
+@media(max-width:340px){ .bit{width:30px} .byte{width:26px;height:26px;line-height:26px} }
+
+/* footer + pagenav centring */
+.pagenav{margin:2.6rem auto 0 !important}
+.pagefoot .fin{justify-content:center;text-align:center}
+@media(min-width:700px){.pagefoot .fin{justify-content:space-between;text-align:left}}
+.pagefoot .dept{text-align:center}
+@media(min-width:700px){.pagefoot .dept{text-align:right}}
+@media(max-width:699px){
+  .pagenav{grid-template-columns:1fr}
+  .pgn{justify-content:flex-start}
+  .pgn.nx{text-align:left}
+  .pgn.nx .ar{order:0}.pgn.nx .tx{order:1}
+  .pgn.home{flex-direction:row;justify-content:center;gap:.5rem}
+}
+
+/* ============ FLOATING JUMP DRAWER ============ */
+.fab{position:fixed;right:.7rem;bottom:.7rem;z-index:90;display:flex;flex-direction:column;gap:.4rem}
+.fab button{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;
+            font-size:1.05rem;box-shadow:var(--sh-lg);transition:transform .15s,filter .15s;font-family:inherit}
+.fab button:hover{transform:scale(1.07)}
+.fab .fmenu{background:var(--acc,#4f46e5);color:#fff;font-size:1.15rem}
+.fab .fup,.fab .fdn{background:rgba(15,23,42,.92);color:#e2e8f0;width:38px;height:38px;font-size:.9rem;margin:0 3px}
+@media(max-width:520px){.fab .fup,.fab .fdn{display:none}}
+
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:95;opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(340px,86vw);background:#fff;z-index:96;
+        box-shadow:-8px 0 30px rgba(15,23,42,.22);transform:translateX(105%);transition:transform .26s cubic-bezier(.4,0,.2,1);
+        display:flex;flex-direction:column;overflow:hidden}
+.drawer.on{transform:none}
+.drawer .dh{background:linear-gradient(140deg,var(--h1,#0f172a),var(--h3,#312e81));color:#fff;padding:1.05rem 1.1rem;flex:0 0 auto}
+.drawer .dh p{font-size:.6rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#a5b4fc;margin:0 0 .2rem}
+.drawer .dh b{font-size:1rem;font-weight:800;display:block;line-height:1.3}
+.drawer .dx{position:absolute;right:.7rem;top:.7rem;background:rgba(255,255,255,.14);border:none;color:#fff;
+            width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;line-height:1}
+.drawer .db{overflow-y:auto;padding:.85rem;flex:1}
+.drawer .grp{font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);
+             margin:.9rem .2rem .45rem;display:flex;align-items:center;gap:.45rem}
+.drawer .grp:first-child{margin-top:0}
+.drawer .grp span{height:1px;background:var(--line);flex:1}
+.drawer a.dl,.drawer button.dl{display:flex;align-items:center;gap:.55rem;width:100%;text-align:left;font-family:inherit;
+     border:1px solid var(--line);background:#fff;border-radius:.55rem;padding:.55rem .7rem;margin-bottom:.3rem;
+     text-decoration:none;color:var(--ink-soft);font-size:.82rem;font-weight:600;cursor:pointer;transition:.14s;line-height:1.4}
+.drawer a.dl:hover,.drawer button.dl:hover{border-color:var(--acc,#4f46e5);color:var(--ink);transform:translateX(2px)}
+.drawer a.dl.here{background:#eef2ff;border-color:#4f46e5;color:#3730a3;font-weight:800}
+.drawer .dn2{font-family:var(--mono);font-size:.62rem;font-weight:700;color:#fff;background:#94a3b8;border-radius:.28rem;
+             padding:.15rem .35rem;flex:0 0 auto;min-width:1.5rem;text-align:center}
+.drawer a.dl.here .dn2{background:#4f46e5}
+.drawer .home2{background:var(--h1,#0f172a);color:#fff;border-color:var(--h1,#0f172a);justify-content:center;font-weight:800}
+.drawer .home2:hover{color:#fff;filter:brightness(1.2)}
+.drawer .dsec{font-size:.78rem;padding:.42rem .7rem}
+.drawer .dsec .dn2{background:#e2e8f0;color:#64748b}
+
+/* ---- copy bar ---- */
+.copybar{display:grid;gap:.35rem;margin:1rem 0 .5rem}
+.cprow{display:flex;justify-content:space-between;gap:.8rem;border:1px solid var(--line);border-radius:.45rem;
+       background:#fff;padding:.45rem .7rem}
+.cpl{font-size:.78rem;color:var(--ink-mute);font-weight:700}
+.cpv{font-weight:700;font-size:.95rem;text-align:right;word-break:break-all;max-width:62%}
+
+.arc span{white-space:nowrap}
+.hero-meta div{white-space:nowrap}
+@media(max-width:520px){.hero-meta div{white-space:normal}}
+
+/* ============ DIG DEEPER — richer look (all pages) ============ */
+.digwrap{margin:1.5rem 0}
+.dighead{display:flex;align-items:center;gap:.55rem;font-size:.64rem;font-weight:800;letter-spacing:.14em;
+         text-transform:uppercase;color:var(--ink-mute);margin-bottom:.7rem}
+.dighead::before{content:"";width:16px;height:16px;border-radius:5px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--accent,#4f46e5),color-mix(in srgb,var(--accent,#4f46e5) 45%,#fff))}
+.dighead span{height:1px;background:linear-gradient(90deg,var(--line),transparent);flex:1}
+
+details.dig{border:1px solid var(--line);border-radius:.75rem;background:#fff;margin-bottom:.55rem;
+            overflow:hidden;position:relative;transition:border-color .2s,box-shadow .2s,transform .2s}
+details.dig::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--accent,#4f46e5),transparent);opacity:0;transition:opacity .25s}
+details.dig:hover{border-color:var(--line-strong);transform:translateX(2px)}
+details.dig[open]{border-color:color-mix(in srgb,var(--accent,#4f46e5) 40%,var(--line));
+                  box-shadow:0 6px 20px -10px color-mix(in srgb,var(--accent,#4f46e5) 60%,transparent)}
+details.dig[open]::before{opacity:1}
+
+details.dig>summary{cursor:pointer;padding:.8rem 2.5rem .8rem 4.05rem;font-weight:700;font-size:.87rem;
+  list-style:none;display:block;color:var(--ink);position:relative;
+  background:linear-gradient(180deg,#fff,#fafbfd);transition:background .18s;line-height:1.45}
+details.dig>summary::-webkit-details-marker{display:none}
+details.dig>summary:hover{background:#f5f8fc}
+details.dig>summary::before{position:absolute;left:1rem;top:.78rem;text-align:center;line-height:1.45}
+details.dig>summary .dicon{position:absolute;left:2.15rem;top:.72rem;
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  font-size:.78rem;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--accent,#4f46e5),color-mix(in srgb,var(--accent,#4f46e5) 60%,#000));
+  box-shadow:0 2px 6px -1px color-mix(in srgb,var(--accent,#4f46e5) 70%,transparent);transition:transform .25s}
+details.dig[open]>summary .dicon{transform:rotate(-8deg) scale(1.06)}
+details.dig>summary::after{content:"";position:absolute;right:1rem;top:50%;width:9px;height:9px;
+  border-right:2.4px solid var(--accent,#4f46e5);border-bottom:2.4px solid var(--accent,#4f46e5);
+  transform:translateY(-70%) rotate(45deg);transition:transform .25s;opacity:.75}
+details.dig[open]>summary::after{transform:translateY(-30%) rotate(225deg)}
+details.dig[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--accent,#4f46e5) 22%,var(--line))}
+details.dig>div{padding:1rem 1.1rem;font-size:.87rem;color:var(--ink-soft);line-height:1.75;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent,#4f46e5) 4%,#fff),#fff)}
+details.dig>div table{line-height:1.5}
+details.dig>div td,details.dig>div th{padding:.48rem .85rem}
+
+details.dig>div b{color:var(--ink)}
+details.dig>div b.hl-good,details.dig>div .hl-good{color:#15803d}
+details.dig>div b.hl-bad,details.dig>div .hl-bad{color:#be123c}
+
+/* ---- goals box ---- */
+.goals{border:2px solid #fecdd3;border-radius:.9rem;background:linear-gradient(180deg,#fff5f6,#fff);
+       padding:1.1rem 1.2rem;margin-bottom:2.2rem}
+.goals .gh{display:flex;align-items:center;gap:.6rem;margin:0 0 .9rem}
+.goals .gh i{font-style:normal;width:32px;height:32px;border-radius:9px;background:#e11d48;color:#fff;
+             display:grid;place-items:center;font-size:1rem;flex:0 0 auto}
+.goals .gh b{font-size:.95rem;font-weight:800;color:#9f1239}
+.goals ol{list-style:none;counter-reset:g;margin:0;padding:0;display:grid;gap:.55rem}
+.goals li{counter-increment:g;position:relative;padding-left:1.95rem;font-size:.9rem;
+  line-height:1.6;color:var(--ink-soft)}
+.goals li::before{content:counter(g);position:absolute;left:0;top:.14rem;
+  width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #fda4af;
+  color:#be123c;font-size:.7rem;font-weight:800;display:grid;place-items:center}
+.goals li b{color:var(--ink)}
+
+/* ============ LIGHT CODE THEME (default) + toggle ============ */
+body.codelight pre.code{
+  background:#f8fafc;color:#334155;border:1px solid #e2e8f0;box-shadow:inset 0 1px 0 #fff}
+body.codelight pre.code .k{color:#7c3aed}
+body.codelight pre.code .t{color:#b45309}
+body.codelight pre.code .f{color:#0369a1}
+body.codelight pre.code .n{color:#c2410c}
+body.codelight pre.code .c{color:#94a3b8}
+body.codelight pre.code .s{color:#15803d}
+
+.codetog{appearance:none;border:1px solid #334155;background:transparent;color:#94a3b8;border-radius:.45rem;
+         font-family:inherit;font-size:.68rem;font-weight:700;padding:.3rem .6rem;cursor:pointer;
+         white-space:nowrap;transition:.15s;flex:0 0 auto}
+.codetog:hover{color:#e2e8f0;border-color:#64748b}
+
+/* ---- the bar gets out of the way ----
+   Vertical space is the scarce thing in a lecture room, so the bar slides
+   away as you read down and comes back the moment you scroll up. It is
+   never hidden while a menu or an overlay is open. */
+.topbar{transition:transform .26s ease}
+.topbar.tucked{transform:translateY(-100%)}
+.prog{transition:transform .26s ease,top .26s ease,opacity .2s ease}
+body.tucked .prog{transform:translateY(-140%);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.topbar{transition:none}}
+/* ============ REVISION MODE ============
+   One switch that opens every hidden answer on the page at once, for someone
+   going back over the material rather than meeting it for the first time.
+   It is remembered, so a revision session stays open across pages. The
+   individual buttons are dimmed while it is on, because the switch is now in
+   charge of them. */
+body.revealall .ta,
+body.revealall .revealed,
+body.revealall .ova,
+body.revealall .qexp,
+body.revealall .ovs.hid{display:block!important}
+body.revealall .tbtn,
+body.revealall .ovbtn{opacity:.4;pointer-events:none}
+.revtog{appearance:none;border:1px solid #334155;background:transparent;color:#94a3b8;border-radius:.45rem;
+  font-family:inherit;font-size:.68rem;font-weight:700;padding:.3rem .6rem;cursor:pointer;
+  white-space:nowrap;transition:.15s;flex:0 0 auto}
+.revtog:hover{color:#e2e8f0;border-color:#64748b}
+.revtog.on{background:#6d28d9;border-color:#7c3aed;color:#fff}
+.revtog.solo{display:block;margin:0 0 1.2rem;border-color:var(--line);color:var(--ink-soft);background:#fff}
+.revtog.solo:hover{color:var(--ink);border-color:var(--line-strong)}
+.revtog.solo.on{background:#6d28d9;border-color:#7c3aed;color:#fff}
+
+/* ==================================================================
+   ADDED IN THE SEGMENT-2 REWORK
+   ================================================================== */
+
+/* ---- segment tags (used in the prose since day one, never styled here) ---- */
+.sgtag{font-size:.56rem;font-weight:800;letter-spacing:.05em;padding:.22rem .45rem;border-radius:.3rem;
+       background:var(--sc);color:#fff;white-space:nowrap;line-height:1.25;display:inline-block;
+       vertical-align:.08em}
+.sg1{--sc:#0ea5e9}.sg2{--sc:#0284c7}.sg3{--sc:#7c3aed}.sg4{--sc:#c2410c}.sg5{--sc:#0d9488}
+
+/* ---- YOUR TURN — the question first, the answer one button away ---- */
+.turn{border:1.5px solid #c4b5fd;border-radius:.9rem;margin:1.2rem 0;overflow:hidden;
+  background:linear-gradient(180deg,#faf8ff,#f6f3ff)}
+.turn .th{display:flex;align-items:center;gap:.5rem;padding:.7rem .95rem;
+  border-bottom:1.5px solid #ddd6fe;background:rgba(255,255,255,.6)}
+.turn .th b{font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6d28d9}
+.turn .tq{padding:.85rem .95rem;font-size:.96rem;line-height:1.62;color:var(--ink)}
+.turn .tq p{margin:0 0 .6rem}
+.turn .tq p:last-child{margin:0}
+.turn .tq ul,.turn .tq ol{margin:.1rem 0 .7rem;padding-left:1.15rem}
+.turn .tq li{margin:.3rem 0}
+.turn .tbtn{appearance:none;font-family:inherit;font-size:.78rem;font-weight:800;
+  border:1.5px solid #a78bfa;background:#fff;color:#6d28d9;border-radius:.5rem;
+  padding:.42rem .85rem;cursor:pointer;margin:0 .95rem .95rem;transition:.15s}
+.turn .tbtn:hover{background:#f5f3ff;border-color:#7c3aed}
+.turn .ta{display:none;padding:0 .95rem .95rem;font-size:.94rem;line-height:1.62;color:var(--ink)}
+.turn .ta.on{display:block;animation:drop .3s ease}
+.turn .ta p{margin:0 0 .55rem}
+.turn .ta p:last-child{margin:0}
+.turn .ta .mono{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:.25rem;
+  padding:.02rem .3rem;font-size:.94em;font-weight:600;color:#5b21b6}
+.turn .hint{font-size:.84rem;color:#7c3aed;font-weight:700}
+
+/* ---- A REAL PAST QUESTION, INSIDE THE LESSON ----------------------
+   The Exam tab is for revision. This is for the moment in the class when
+   the thing just taught IS the question — so it carries the exam's own
+   words, its own marks, and nothing else. */
+.pastq{border:1.5px solid #fecdd3;border-left:4px solid #e11d48;border-radius:.7rem;
+  background:linear-gradient(180deg,#fff7f8,#fff);padding:.9rem 1rem;margin:1.1rem 0}
+.pastq .pqh{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:0 0 .55rem}
+.pastq .pqs{font-size:.58rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  background:#e11d48;color:#fff;border-radius:.3rem;padding:.16rem .45rem}
+.pastq .pqw{font-size:.68rem;font-weight:700;color:#9f1239}
+.pastq .pqm{margin-left:auto;font-family:var(--mono);font-size:.66rem;font-weight:800;color:#be123c;
+  background:#ffe4e6;border-radius:999px;padding:.14rem .55rem;white-space:nowrap}
+.pastq .pqt{margin:0;font-size:.93rem;line-height:1.68;color:#4c0519;font-style:italic}
+.pastq .pqt b{font-style:normal;color:#881337}
+
+/* ============ THE VERDICT — WHAT THIS COSTS ============
+   Same block as Segment 1 Class 5 and Segment 2 Class 1: the name in large
+   mono type, one or two lines on what it means as a count of operations, and
+   colour carrying the judgement.
+   --oc the ink and the rules   --ob the wash behind it */
+.bigo{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1.2rem;
+  margin:1.25rem 0;padding:.9rem 1.15rem;border-radius:.85rem;
+  border:1.5px solid var(--oc,#94a3b8);border-left-width:6px;
+  background:linear-gradient(100deg,var(--ob,#f8fafc),#fff 66%);
+  box-shadow:0 12px 28px -22px rgba(15,23,42,.65)}
+.bigo .bopair{flex:0 0 auto}
+.bigo .bok{margin:0;font-size:.55rem;font-weight:800;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--oc,#64748b);opacity:.85}
+.bigo .bov{margin:.05rem 0 0;font-family:var(--mono);font-weight:800;line-height:1.02;
+  font-size:clamp(1.65rem,5.6vw,2.35rem);color:var(--oc,#0f172a);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.bigo .bod{flex:1 1 15rem;min-width:0;margin:0;font-size:.91rem;line-height:1.62;color:var(--ink-soft)}
+.bigo .bod b{color:var(--ink)}
+.bigo .bopair + .bopair{border-left:1px solid var(--line);padding-left:1.2rem}
+@media(max-width:520px){
+  .bigo{padding:.8rem .9rem;gap:.45rem .9rem}
+  .bigo .bopair + .bopair{border-left:0;padding-left:0}
+  .bigo .bod{flex-basis:100%}
+}
+
+/* ---- THE TAKEAWAY RAIL -------------------------------------------
+   One sentence per section, added as the section is reached — forward
+   only, so it records what has been said rather than previewing it. */
+.keyrail{position:fixed;right:1rem;top:5.6rem;bottom:9.6rem;width:280px;z-index:40;
+  display:none;flex-direction:column;pointer-events:none}
+@media(min-width:1680px){.keyrail{display:flex}}
+.keyrail.hid .kbody{display:none}
+.krhd{pointer-events:auto;display:flex;align-items:center;gap:.55rem;align-self:flex-end;
+  background:linear-gradient(180deg,#fff,#fbfcff);border:1px solid #dfe3f2;border-radius:.7rem;
+  padding:.42rem .7rem;box-shadow:0 10px 26px -18px rgba(30,27,75,.55);cursor:pointer;transition:.15s}
+.krhd:hover{border-color:#7dd3fc;box-shadow:0 12px 30px -18px rgba(2,132,199,.6)}
+.krhd .kt{font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7b8199}
+.krhd .kn{font-family:var(--mono);font-size:.66rem;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,#0284c7,#38bdf8);border-radius:.35rem;padding:.06rem .38rem}
+.krhd .kv{color:#b4bcd8;font-size:.66rem;transition:transform .22s}
+.keyrail.hid .krhd .kv{transform:rotate(-90deg)}
+.kbody{pointer-events:auto;margin-top:.5rem;overflow-y:auto;display:flex;flex-direction:column;gap:.45rem;
+  padding:.2rem .2rem .5rem;scrollbar-width:thin;mask-image:linear-gradient(180deg,transparent 0,#000 12px)}
+.kitem{position:relative;background:#fff;border:1px solid #e6e9f7;border-radius:.6rem;
+  padding:.6rem .75rem .6rem 2.5rem;font-size:.82rem;line-height:1.5;color:#4c5480;
+  box-shadow:0 10px 24px -20px rgba(30,27,75,.6);
+  animation:kin .38s cubic-bezier(.32,1.1,.4,1) both}
+.kitem b{color:#0f172a;font-weight:700}
+.kitem .kx{position:absolute;left:.6rem;top:.62rem;width:1.45rem;height:1.45rem;border-radius:.35rem;
+  display:grid;place-items:center;font-family:var(--mono);font-size:.62rem;font-weight:800;
+  background:#e0f2fe;color:#0369a1;letter-spacing:0}
+.kitem.new{border-color:#7dd3fc;box-shadow:0 12px 28px -18px rgba(2,132,199,.6)}
+.kitem.new .kx{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff}
+.kitem .mono{background:#f0f9ff;border:1px solid #e0f2fe;border-radius:.25rem;
+  padding:.02rem .26rem;font-size:.94em;font-weight:600;color:#075985}
+@keyframes kin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kitem{animation:none}}
+body.fsopen .keyrail{display:none}          /* never over a projected screen */
+body.onexam .keyrail{display:none}          /* nor over the exam tab, which has no keys */
+
+
+
+/* ---- quiz progress: the ribbon, the chip in the tabs, and the reset ------
+   The answers are remembered, so a student who comes back to revise sees
+   which checks they have already done rather than a blank page. */
+.prog{position:sticky;top:calc(var(--barh,52px) + .5rem);z-index:40;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+      border:1px solid #e8ebfa;border-radius:.7rem;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);
+      padding:.55rem .8rem;margin:0 0 1.6rem;box-shadow:0 8px 22px -18px rgba(30,27,75,.5)}
+.prog .pk{font-size:.55rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#b4bcd8}
+.prog .pbar{flex:1;min-width:120px;height:8px;border-radius:99px;background:#e0f2fe;overflow:hidden}
+.prog .pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#0284c7);
+              transition:width .5s cubic-bezier(.32,1.1,.4,1)}
+.prog .pn{font-family:var(--mono);font-size:.78rem;font-weight:800;color:#0369a1}
+.prog button{appearance:none;font-family:inherit;font-size:.68rem;font-weight:700;padding:.28rem .6rem;
+             border-radius:.4rem;border:1px solid var(--line);background:#fff;color:var(--ink-mute);cursor:pointer}
+.prog button:hover{border-color:#0284c7;color:#0369a1}
+@media(max-width:700px){.prog{position:static;backdrop-filter:none;background:#fff}}
+.qchip{display:inline-flex;align-items:center;gap:.34rem;border:1px solid #334155;background:transparent;
+   color:#94a3b8;border-radius:.45rem;font-family:inherit;font-size:.68rem;font-weight:700;
+   padding:.3rem .6rem;white-space:nowrap;flex:0 0 auto}
+.qchip i{width:7px;height:7px;border-radius:50%;background:#0284c7;display:block;flex:0 0 auto}
+.qchip b{font-family:var(--mono);color:#e2e8f0}
+
+/* ---- what the exams actually asked, as a compact table ---- */
+.freqt{display:grid;gap:.4rem;margin:1rem 0}
+.freqr{display:grid;grid-template-columns:1fr auto;gap:.4rem .8rem;align-items:center;
+  border:1px solid var(--line);border-radius:.55rem;background:#fff;padding:.55rem .75rem}
+.freqr.top{border-color:#fda4af;background:#fff7f8}
+.freqr .fqn{font-size:.87rem;font-weight:700;color:var(--ink);line-height:1.45}
+.freqr .fqc{font-family:var(--mono);font-size:.7rem;font-weight:800;white-space:nowrap;
+  background:#f1f5f9;color:#475569;border-radius:999px;padding:.16rem .55rem}
+.freqr.top .fqc{background:#ffe4e6;color:#be123c}
+.freqr .fqw{grid-column:1/-1;font-size:.74rem;color:var(--ink-mute);line-height:1.5;
+  border-top:1px dashed var(--line);padding-top:.35rem}
+/* code panel, simulator layout, console and bench: from the priority-queue page,
+   by way of the Stacks build (one broken line dropped) */
+.prqx{font-family:var(--mono);font-size:.84em;font-weight:600;background:#eef2ff;color:#3730a3;
+  border:1px solid #e0e7ff;border-radius:.3rem;padding:.04rem .32rem;white-space:nowrap}
+.prqfig{margin:1rem 0;text-align:center}
+.prqfig svg{width:100%;height:auto;display:block;margin:0 auto}
+.prqfig figcaption{text-align:center}
+.prqhold{font-size:.82rem;color:#92400e;background:#fffbeb;border:1px dashed #f59e0b;border-radius:.5rem;
+  padding:.5rem .7rem;margin:.7rem 0 0}
+.prqcw{position:relative;min-width:0}
+pre.code.prqcode{margin:0;padding:.7rem 0;max-height:min(56vh,520px);overflow:auto;font-size:.8rem;line-height:1.7}
+@media(min-width:768px){pre.code.prqcode{font-size:.84rem}
+}pre.code.prqcode.free{max-height:none}
+.prql{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;align-items:start;padding-right:.6rem;
+  border-radius:3px;cursor:pointer}
+.prql .g{color:#64748b;text-align:right;padding-right:.8rem;user-select:none;font-size:.86em}
+.prql .x{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.prql .pp{display:flex;gap:2px;align-items:center;justify-content:flex-end;padding-left:.5rem;min-height:1.7em;flex-wrap:nowrap}
+.sim .prql{grid-template-columns:2.4rem minmax(0,1fr) var(--pipw,6.4rem)}
+.prql .pp i{width:6px;height:6px;border-radius:50%;background:#f59e0b;display:block;flex:0 0 auto}
+.prql .pp b{font-family:var(--sans);font-size:.66rem;font-weight:800;color:#f59e0b}
+.prql.inert{cursor:default}
+.prql.fh{display:none}
+.prql .g{position:relative}
+.sim .prqcode.hasfold .prql{grid-template-columns:3rem minmax(0,1fr) var(--pipw,6.4rem)}
+.prql .fc{position:absolute;left:.2rem;top:0;font-style:normal;font-size:.8em;color:#64748b;cursor:pointer;padding:0 .1rem}
+.prql .fc:hover{color:#f59e0b}
+.prqfz{display:none;font-style:normal;font-family:var(--mono);font-size:.82em;font-weight:700;margin-left:.45rem;
+  padding:0 .4rem;border-radius:.35rem;background:#334155;color:#cbd5e1;cursor:pointer;white-space:nowrap}
+.prqfz:hover{background:#475569;color:#fff}
+.prql.fold .prqfz{display:inline-block}
+body.codelight .prqfz{background:#e2e8f0;color:#475569}
+body.codelight .prqfz:hover{background:#cbd5e1;color:#1e293b}
+.btn.prqfold{min-width:8.4rem}
+.prql.bl{line-height:.8}
+.prql.cur{background:rgba(251,191,36,.20);box-shadow:inset 3px 0 0 #f59e0b}
+.prql.simtrue{background:rgba(34,197,94,.20);box-shadow:inset 3px 0 0 #22c55e}
+.prql.simfalse{background:rgba(244,63,94,.18);box-shadow:inset 3px 0 0 #f43f5e}
+body.codelight .prql .g{color:#94a3b8}
+body.codelight .prql.cur{background:rgba(217,119,6,.13);box-shadow:inset 3px 0 0 #d97706}
+body.codelight .prql.simtrue{background:rgba(22,163,74,.14);box-shadow:inset 3px 0 0 #16a34a}
+body.codelight .prql.simfalse{background:rgba(220,38,38,.11);box-shadow:inset 3px 0 0 #dc2626}
+body.codelight .prql .pp i{background:#d97706}
+body.codelight .prql .pp b{color:#b45309}
+.prqcp{position:absolute;top:.45rem;right:.55rem;z-index:2;appearance:none;font-family:var(--sans);
+  font-size:.64rem;font-weight:800;padding:.24rem .55rem;border-radius:.4rem;cursor:pointer;
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1}
+.prqcp:hover{color:#fff}
+body.codelight .prqcp{background:#fff;border-color:#cbd5e1;color:#475569}
+.prqgrid{display:grid;gap:.9rem;min-width:0}
+@media(min-width:900px){.prqgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:stretch}
+}@media(min-width:900px){.prqgrid.tall{grid-template-columns:minmax(0,1fr)}
+}.fsbody .prqgrid.tall{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}
+.prqstage{min-width:0;display:flex;flex-direction:column;gap:.7rem;justify-content:center;align-items:stretch;
+  border:1px solid #e8ebfa;border-radius:.6rem;background:#fbfcff;padding:.8rem;margin:0}
+.prqside{min-width:0;display:flex;flex-direction:column}
+.prqside pre.code.prqcode{flex:1 1 auto}
+.prqcon{font-family:var(--mono);font-size:.84rem;border-radius:.45rem;padding:.4rem .7rem;margin:0;
+  background:#0f172a;color:#86efac;white-space:pre-wrap;line-height:1.5;display:flex;gap:.6rem;align-items:flex-start;
+  height:calc(var(--conl,1) * 1.5em + .8rem);overflow:hidden}
+.prqcon em,.prqcon span.none{line-height:1.5rem}
+.prqcon em{font-family:var(--sans);font-style:normal;font-size:.55rem;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:#64748b;flex:0 0 auto}
+.prqcon span.none{color:#64748b;font-family:var(--sans);font-size:.78rem}
+body.codelight .prqcon{background:#f1f5f9;color:#15803d;border:1px solid #e2e8f0}
+.lac{fill:#d97706}
+.fsbody pre.code.prqcode{font-size:.98rem;line-height:1.6;max-height:max(320px,calc(100vh - 336px))}
+.fsbody pre.code.prqcode.free{max-height:none}
+.fsbody .prqcode{flex:1 1 auto}
+.fsbody .prqcon{font-size:1rem}
+.fsov:not(.lit) .fsbody .prqstage{background:#151c30;border-color:#232b45}
+.fsov:not(.lit) .fsbody pre.code.prqcode{background:#0f172a;color:#e2e8f0;border:1px solid #232b45;box-shadow:none}
+.fsov:not(.lit) .fsbody pre.code.prqcode .k{color:#c4b5fd}
+.fsov:not(.lit) .fsbody pre.code.prqcode .t{color:#fcd34d}
+.fsov:not(.lit) .fsbody pre.code.prqcode .f{color:#7dd3fc}
+.fsov:not(.lit) .fsbody pre.code.prqcode .n{color:#fdba74}
+.fsov:not(.lit) .fsbody pre.code.prqcode .c{color:#64748b}
+.fsov:not(.lit) .fsbody pre.code.prqcode .s{color:#86efac}
+.fsov:not(.lit) .fsbody .prql .g{color:#4c5680}
+.fsov:not(.lit) .fsbody .prql.cur{background:rgba(251,191,36,.20);box-shadow:inset 3px 0 0 #f59e0b}
+.fsov:not(.lit) .fsbody .prql.simtrue{background:rgba(34,197,94,.20);box-shadow:inset 3px 0 0 #22c55e}
+.fsov:not(.lit) .fsbody .prql.simfalse{background:rgba(244,63,94,.20);box-shadow:inset 3px 0 0 #f43f5e}
+.fsov:not(.lit) .fsbody .prql .pp i{background:#f59e0b}
+.fsov:not(.lit) .fsbody .prqfz{background:#334155;color:#cbd5e1}
+.fsov:not(.lit) .fsbody .prql .fc{color:#4c5680}
+.fsov:not(.lit) .fsbody .prqcon{background:#0b1020;color:#86efac;border:1px solid #232b45}
+
+/* ==================================================================
+   SEGMENT 5 · THE QUEUE CLASSES. The code panel keeps its prq names from
+   the priority-queue page; everything drawn here starts qv.
+   ================================================================== */
+.herogrid{display:grid;gap:1.6rem;align-items:center}
+
+/* ---- a mode bar above a simulator, a listing slot the run does not use ---- */
+.skmodes{display:flex;flex-wrap:wrap;gap:.4rem;margin:0}
+.skmb{appearance:none;font-family:var(--sans);font-size:.78rem;font-weight:700;border:2px solid #cbd5e1;background:#fff;color:#334155;
+  border-radius:999px;padding:.3rem .8rem;cursor:pointer}
+.skmb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.prql.gone{display:none}
+pre.code.prqcode.alg .prql{grid-template-columns:.6rem minmax(0,1fr) auto;cursor:default}
+.prql .x b.sn{color:inherit;font-weight:800}
+.qvtag{display:inline-block;font-family:var(--sans);font-size:.6rem;font-weight:800;border-radius:.3rem;padding:.05rem .34rem;
+  margin-left:.5rem;vertical-align:middle;background:#fde68a;color:#78350f}
+
+/* ---- layout: two pictures and a table, side by side where there is room ---- */
+.qvtwo{display:grid;gap:.9rem;min-width:0;align-items:center}
+@media(min-width:900px){.qvtwo{grid-template-columns:minmax(0,.86fr) minmax(0,1fr)}}
+.qvcol{display:flex;flex-direction:column;gap:.7rem;min-width:0;justify-content:center}
+.qvhost{min-width:0;overflow-x:auto;overflow-y:hidden;text-align:center}
+.qvsvg{display:block;margin:0 auto;width:100%;height:auto;max-width:calc(var(--qw,440px) * var(--qk,1.12));min-width:min(100%,calc(var(--qw,440px) * .62));overflow:visible}
+
+/* the picture sets the height; the listing beside it fills the same height and scrolls.
+   At least 56vh, or the whole listing if that is shorter (--codeh, set by codeSim) */
+@media(min-width:900px){
+  .sim .prqgrid{grid-auto-rows:minmax(min(56vh,520px,var(--codeh,520px)),auto)}
+  .sim .prqgrid .prqside{position:relative}
+  .sim .prqgrid .prqside pre.code.prqcode{position:absolute;inset:0;max-height:none;min-height:0!important}
+}
+.qvsvg .gone{visibility:hidden}
+
+/* ---- every piece that moves ---- */
+.qva{transition:transform .62s cubic-bezier(.45,.05,.2,1) var(--d,0s),opacity .3s ease var(--d,0s)}
+.qva.off,.qvlink.off{opacity:0}
+.qvstill .qva,.qvstill .qvlink{transition:none!important}
+@media(prefers-reduced-motion:reduce){.qva,.qvlink,.qvcell{transition:none!important}.qvin{animation:none!important}}
+.qvsvg text{font-family:var(--mono);text-anchor:middle}
+.qvsvg .qvcap{font-family:var(--sans);font-size:12px;font-weight:800;letter-spacing:.03em;fill:#64748b;text-anchor:start}
+.qvsvg .qvcap.e,.qvsvg .qvlab.e{text-anchor:end}
+.qvsvg .qvlab{font-size:17px;font-weight:800;fill:#334155}
+.qvsvg .qvix{font-size:12px;font-weight:700;fill:#64748b}
+.qvsvg .qvix.big{font-size:14px}
+.qvsvg .qvmore{font-size:20px;font-weight:700;fill:#94a3b8;text-anchor:start}
+.qvslot,.qvghost{fill:none;stroke:#cbd5e1;stroke-width:1.5;stroke-dasharray:4 3}
+.qvcell{fill:#fff;stroke:#cbd5e1;stroke-width:1.6;transition:fill .3s,stroke .3s}
+.qvcell.live{stroke:#475569}
+.qvcell.dead{fill:#f8fafc;stroke:#e2e8f0}
+.qvcell.free{fill:#fefce8;stroke:#eab308;stroke-width:2}
+.qvsvg .qvmem{font-size:17px;font-weight:700;fill:#a3b0c2}
+.qvchip rect{fill:#e8edf5;stroke:#475569;stroke-width:1.8;transition:fill .3s,stroke .3s}
+.qvsvg .qvchip text{font-size:18px;font-weight:800;fill:#0f172a}
+.qvchip.w rect{fill:#dcfce7;stroke:#16a34a}
+.qvchip.w text{fill:#14532d}
+.qvchip.pick rect{fill:#fef3c7;stroke:#d97706}
+.qvchip.pick text{fill:#92400e}
+.qvchip.rd rect{fill:#e0e7ff;stroke:#4f46e5;stroke-width:2.6}
+.qvchip.no rect{fill:#ffe4e6;stroke:#e11d48}
+.qvchip.no text{fill:#9f1239}
+.qvchip.no .qvin{animation:qvno .5s ease 1}
+@keyframes qvno{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+/* ---- badges: f red, r green, i indigo, as on the priority-queue page ---- */
+.qvbadge{--bc:#475569}
+.qvbadge.f,.qvbadge.pfront{--bc:#e11d48}.qvbadge.r,.qvbadge.prear{--bc:#047857}.qvbadge.i{--bc:#4f46e5}
+.qvbadge.pnw{--bc:#15803d}.qvbadge.ptemp{--bc:#64748b}.qvbadge.pp{--bc:#4f46e5}
+.qvbadge rect{fill:var(--bc)}
+.qvsvg .qvbadge text{font-size:11.5px;font-weight:800;fill:#fff}
+.qvstem{stroke:var(--bc);stroke-width:2}
+.qvtip{fill:var(--bc)}
+.qvbadge.chg rect{stroke:#fbbf24;stroke-width:2.5}
+
+/* ---- the ring ---- */
+.qvarc path{fill:none;stroke:#cbd5e1;stroke-width:2.4;stroke-linecap:round;transition:stroke .3s}
+.qvarc .hd{fill:#cbd5e1;stroke:none;transition:fill .3s}
+.qvarc.wrap path{stroke:#f59e0b}.qvarc.wrap .hd{fill:#f59e0b;stroke:none}
+.qvarc.on path{stroke:#d97706;stroke-width:4.2}.qvarc.on .hd{fill:#d97706;stroke:none}
+
+/* ---- the list ---- */
+.qvnode .bx{fill:#e8edf5;stroke:#475569;stroke-width:1.8;transition:fill .3s,stroke .3s}
+.qvnode .dv{stroke:#94a3b8;stroke-width:1.3}
+.qvsvg .qvnode .dt{font-size:18px;font-weight:800;fill:#0f172a}
+.qvsvg .qvnode .nt{font-size:15px;font-weight:800;fill:#be123c}
+.qvnode .dot{fill:#334155}
+.qvnode.new .bx{fill:#dcfce7;stroke:#16a34a;stroke-dasharray:5 3}
+.qvnode.temp .bx{fill:#fef3c7;stroke:#d97706}
+.qvnode.walk .bx{fill:#e0e7ff;stroke:#4f46e5;stroke-width:2.6}
+.qvsvg .qvnode.gone{opacity:0}
+.qvlink{transition:opacity .35s ease .25s}
+.qvlink .ln{fill:none;stroke:#475569;stroke-width:2}
+.qvlink .hd{fill:#475569}
+.qvlink.chg .ln{stroke:#d97706;stroke-width:2.8}.qvlink.chg .hd{fill:#d97706}
+.qvlink.fade{opacity:.35}
+.qvnull rect{fill:#f1f5f9;stroke:#94a3b8;stroke-width:1.3}
+.qvsvg .qvnull text{font-size:12px;font-weight:700;fill:#64748b}
+
+/* ---- the trace table beside a run ---- */
+.qvtw{overflow-x:auto;border:1px solid #e8ebfa;border-radius:.6rem;background:#fff;padding:.3rem .5rem}
+table.qvtt{width:100%;border-collapse:collapse;font-size:.84rem}
+table.qvtt th{background:transparent;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:#64748b;text-align:left;padding:.3rem .5rem;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+table.qvtt td{padding:.27rem .5rem;border-bottom:1px solid #f1f5f9;font-family:var(--mono);white-space:nowrap}
+table.qvtt td:first-child{font-weight:700}
+table.qvtt tr.fut td{visibility:hidden}
+table.qvtt tr.now td{background:#fef9c3}
+table.qvtt.stat td{white-space:normal}
+@media(max-width:560px){
+  table.qvtt,#xt-sim table.qvtt{font-size:.72rem}
+  table.qvtt th,table.qvtt td,#xt-sim table.qvtt th,#xt-sim table.qvtt td{padding-left:.22rem;padding-right:.22rem}
+  table.qvtt th{white-space:normal;font-size:.56rem;letter-spacing:.02em}
+  table.qvtt td:first-child{white-space:normal}
+  .qvtw{padding-left:.2rem;padding-right:.2rem}
+  .simmsg{min-height:5.4rem}
+}
+
+/* ---- a table the reader fills in on paper ---- */
+.qvblank{display:inline-grid;place-items:center;min-width:3rem;height:1.6rem;border:1.5px dashed #94a3b8;border-radius:.4rem;color:#64748b;font-weight:800}
+.qvsm{max-width:560px}
+.qvsm table{min-width:0}
+.qvfig{margin:1rem 0;text-align:center}
+.qvfig figcaption{text-align:center}
+.qvpair{display:grid;gap:1rem;margin:1rem 0}
+@media(min-width:720px){.qvpair{grid-template-columns:1fr 1fr}}
+.qvpair > div{border:1px solid var(--line);border-radius:.8rem;background:#fbfcff;padding:.8rem;min-width:0}
+.qvpair h4{margin:0 0 .4rem;font-size:.92rem;font-weight:800;text-align:center}
+.qvpair p{margin:.3rem 0 0;font-size:.86rem;text-align:center;color:var(--ink-soft)}
+.qvpair .box{margin:0}
+
+/* ==================================================================
+   ON THE BENCH. Sizes once for both skins; colour only for the dark one.
+   A drawing takes what height the bench has left, and shrinks to it:
+   --qav is the screen less the bar, the rail, the buttons and the caption,
+   less the watch strip, the mode buttons and a console where there are any.
+   ================================================================== */
+.fsbody .sim{--qav:calc(100vh - 292px - var(--rw,0px) - var(--rm,0px) - var(--rc,0px))}
+.fsbody .sim.qw{--rw:48px}.fsbody .sim.qm{--rm:44px}.fsbody .sim.qbelow{--rc:calc(26px + var(--conl,1) * 1.5rem)}
+.fsbody .qvsvg{--qk:1.75;max-height:var(--qav)}
+.fsbody table.qvtt{font-size:.95rem;line-height:1.4}
+.fsbody table.qvtt td{padding:clamp(.06rem,calc((100vh - 690px) / 60),.3rem) .5rem}
+@media(min-width:900px){
+  .fsbody .prqgrid{grid-auto-rows:minmax(calc(var(--qav) + var(--rc,0px) + 28px),auto)}
+  .fsbody .qside .prqstage{flex-direction:row;align-items:center;gap:.6rem}
+  .fsbody .qside .prqstage > .qvhost{flex:1 1 0}
+  .fsbody .qside .prqcon{flex:0 0 11.5rem;flex-direction:column;gap:.1rem;height:calc(var(--conl,1) * 1.5em + 2.4rem)}
+}
+@media(min-width:1100px){
+  .fsbody .qring .qvtwo{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,.98fr)}
+  .fsbody .qring .qvcol{display:contents}
+}
+.fsbody .qvtwo{align-items:center}
+.fsbody .prqstage{justify-content:center}
+.fsov:not(.lit) .fsbody .qvsvg .qvcap,.fsov:not(.lit) .fsbody .qvsvg .qvix{fill:#8f9ac2}
+.fsov:not(.lit) .fsbody .qvsvg .qvlab{fill:#e6e9f7}
+.fsov:not(.lit) .fsbody .qvcell{fill:#1b2238;stroke:#3a4570}
+.fsov:not(.lit) .fsbody .qvcell.live{stroke:#8f9ac2}
+.fsov:not(.lit) .fsbody .qvcell.dead{fill:#151c30;stroke:#2b3554}
+.fsov:not(.lit) .fsbody .qvcell.free{fill:#3a2f0b;stroke:#eab308}
+.fsov:not(.lit) .fsbody .qvslot,.fsov:not(.lit) .fsbody .qvghost{stroke:#3a4570}
+.fsov:not(.lit) .fsbody .qvsvg .qvmem{fill:#5b6891}
+.fsov:not(.lit) .fsbody .qvarc:not(.wrap):not(.on) path{stroke:#3a4570}
+.fsov:not(.lit) .fsbody .qvarc:not(.wrap):not(.on) .hd{fill:#3a4570;stroke:none}
+.fsov:not(.lit) .fsbody .qvlink .ln{stroke:#8f9ac2}.fsov:not(.lit) .fsbody .qvlink .hd{fill:#8f9ac2}
+.fsov:not(.lit) .fsbody .qvlink.chg .ln{stroke:#fbbf24}.fsov:not(.lit) .fsbody .qvlink.chg .hd{fill:#fbbf24}
+.fsov:not(.lit) .fsbody .qvnull rect{fill:#1b2238;stroke:#3a4570}
+.fsov:not(.lit) .fsbody .qvsvg .qvnull text{fill:#c3cbe4}
+.fsov:not(.lit) .fsbody .qvtw{background:#151c30;border-color:#232b45}
+.fsov:not(.lit) .fsbody table.qvtt td{border-color:#232b45;color:#e6e9f7}
+.fsov:not(.lit) .fsbody table.qvtt th{color:#8f9ac2;border-color:#2b3554}
+.fsov:not(.lit) .fsbody table.qvtt tr.now td{background:#3a2f0b}
+.fsov:not(.lit) .fsbody .skmb{background:#151c30;border-color:#3a4570;color:#c3cbe4}
+.fsov:not(.lit) .fsbody .skmb.on{background:#0e7490;border-color:#0e7490;color:#fff}
+
+/* comments teach here, so they are dark enough to read in every skin */
+pre.code.prqcode .c,.fsov:not(.lit) .fsbody pre.code.prqcode .c{color:#94a3b8}
+body.codelight pre.code.prqcode .c{color:#64748b}
+body.codelight .fsov:not(.lit) .fsbody pre.code.prqcode .c{color:#94a3b8}
+.prqcon em,.prqcon span.none{color:#94a3b8}
+body.codelight .prqcon em,body.codelight .prqcon span.none{color:#5b6880}
+.fsov:not(.lit) .fsbody .prqcon em,.fsov:not(.lit) .fsbody .prqcon span.none{color:#94a3b8}
+
+/* a sentence that follows a listing needs air above it */
+pre.code.prqcode.free + p{margin-top:.85rem}
+
+/* ==================================================================
+   THE ALGORITHM PAGES. Only what the queue kit did not have:
+   colours for more index badges, and Focus with two pictures and a listing.
+   ================================================================== */
+.qvbadge.lo,.qvbadge.low,.qvbadge.left,.qvbadge.start{--bc:#e11d48}
+.qvbadge.hi,.qvbadge.high,.qvbadge.right,.qvbadge.end{--bc:#047857}
+.qvbadge.mid,.qvbadge.k,.qvbadge.best{--bc:#7c3aed}
+.qvbadge.j{--bc:#b45309}
+.qvbadge.p,.qvbadge.pivot,.qvbadge.key{--bc:#0369a1}
+
+/* layout="code" two="N": the upper picture gets N% of the height, the lower the rest */
+.fsbody .sim.qtwo [id$="-v1"] .qvsvg{max-height:calc((var(--qav) - 14px) * var(--q1,.5))}
+.fsbody .sim.qtwo [id$="-v2"] .qvsvg{max-height:calc((var(--qav) - 14px) * (1 - var(--q1,.5)))}
+
+/* code is typed character by character: no joined <=, == or '= */
+.prqx,pre.code,.prqcon,.wch,.mono,td.num,table.qvtt,.qvsvg text{font-variant-ligatures:none}
+
+/* Table heads are set in capitals. Heads that hold code or symbols are not:
+   class="asis" on the table, on its .tw, or on one th. A .prqx in a head never is. */
+table.asis th,.asis > table th,table th.asis{text-transform:none;letter-spacing:.02em;font-size:.78rem}
+table.qvtt.asis th,table.qvtt th.asis{text-transform:none;letter-spacing:.02em}
+th .prqx{text-transform:none;letter-spacing:0}
+@media(min-width:561px){table.qvtt.asis th,table.qvtt th.asis{font-size:.76rem}}
+
+/* The labels above the step strip and in a drawing are printed as they are written:
+   n and N, t and T are different symbols. (sim.css sets the first in capitals.) */
+.simrail .grp::before{text-transform:none;letter-spacing:.03em;font-size:.56rem;line-height:12px}
+@media(max-width:640px){.simrail .grp::before{font-size:.5rem}}
+
+/* The step strip shows TRUE and FALSE only for the steps already taken: a later one in
+   green or red would give the answer away. (sim.js puts tr / fl on every step.) */
+.simrail .sg:not(.done):not(.now){background:#dbe1ff}
+.simrail .sg:not(.done):not(.now):hover{background:#c3ccff}
+.fsov:not(.lit) .fsbody .simrail .sg:not(.done):not(.now){background:#2b3554}
+.fsov:not(.lit) .fsbody .simrail .sg:not(.done):not(.now):hover{background:#3d4a75}
+
+/* a link on the dark bridge */
+.bridge a{color:#a5b4fc}
+
+/* A table in the text is at least 480px wide, so on a phone its last columns are off the
+   screen. class="fit" on the .tw lets it shrink to the screen. */
+@media(max-width:600px){
+  .tw.fit table{min-width:0;font-size:.8rem}
+  .tw.fit th,.tw.fit td{padding:.5rem .42rem}
+}
+
+/* Numbered steps in a simulator (runSim, alg:1): room for the dots from the start, as in a
+   C++ listing, so the words do not move when the first dot appears. A line can be clicked. */
+.sim pre.code.prqcode.alg .prql{grid-template-columns:.6rem minmax(0,1fr) var(--pipw,1.4rem);cursor:pointer}
+.sim pre.code.prqcode.alg .prql.inert{cursor:default}
+
+/* A button that marks the student's answer: ans-ok = right, ans-no = wrong. For a board the
+   student drives. The class is repeated to win over .btn.ghost, its :hover, and the dark
+   Focus rule of sim.css, which is !important. A disabled button keeps its full colour. */
+.ans-ok.ans-ok.ans-ok.ans-ok{background:#dcfce7;border-color:#15803d;color:#14532d;opacity:1}
+.ans-no.ans-no.ans-no.ans-no{background:#ffe4e6;border-color:#e11d48;color:#881337;opacity:1}
+.fsov:not(.lit) .fsbody .ans-ok.ans-ok.ans-ok.ans-ok{background:#14432a!important;border-color:#4ade80!important;color:#bbf7d0!important}
+.fsov:not(.lit) .fsbody .ans-no.ans-no.ans-no.ans-no{background:#4c1022!important;border-color:#fb7185!important;color:#fecdd3!important}
+/* ---- A1.2: the marked boxes, and the chain ---- */
+.lvband{fill:#dcfce7;stroke:#16a34a;stroke-width:1.6;transition:opacity .3s}
+.lvband.bad{fill:#ffe4e6;stroke:#e11d48;stroke-dasharray:5 3}
+.lvband.off{opacity:0}
+.qvsvg .lvtag text{font-size:12.5px;font-weight:800;fill:#4338ca;text-anchor:end}
+.qvbadge.ptr{--bc:#e11d48}
+.lvno{color:#be123c}
+.lvlink .ln{fill:none;stroke:#cbd5e1;stroke-width:2;stroke-dasharray:4 4}
+.lvlink .hd{fill:#cbd5e1}
+.lvlink.on .ln{stroke:#475569;stroke-dasharray:none}.lvlink.on .hd{fill:#475569}
+.lvlink.chg .ln{stroke:#d97706;stroke-width:3}.lvlink.chg .hd{fill:#d97706}
+.qvsvg .lvlet{font-size:12px;font-weight:800;fill:#94a3b8}
+.qvsvg .lvlink.on .lvlet{fill:#334155}.qvsvg .lvlink.chg .lvlet{fill:#b45309}
+.lvnode rect{fill:#fff;stroke:#cbd5e1;stroke-width:1.8;transition:fill .3s,stroke .3s}
+.lvnode.goal rect{stroke-dasharray:5 3}
+.lvnode.ok rect{fill:#dcfce7;stroke:#16a34a;stroke-dasharray:none}
+.lvnode.bad rect{fill:#ffe4e6;stroke:#e11d48}
+.qvsvg .lvnode.bad .lvst{fill:#9f1239;font-size:14px}
+.lvnode.now rect{stroke:#d97706;stroke-width:2.6}
+.qvsvg .lvst{font-size:16px;font-weight:800;fill:#64748b}
+.qvsvg .lvst.sm{font-size:14px}
+.qvsvg .lvnode.ok .lvst{fill:#14532d}
+.qvsvg .lvkey{font-family:var(--sans);font-size:12px;font-weight:700;fill:#64748b;text-anchor:middle;white-space:pre}
+.fsov:not(.lit) .fsbody .lvband{fill:#0f3d2b;stroke:#22c55e}
+.fsov:not(.lit) .fsbody .lvband.bad{fill:#4c0f22;stroke:#fb7185}
+.fsov:not(.lit) .fsbody .qvsvg .lvtag text{fill:#c7d2fe}
+.fsov:not(.lit) .fsbody .lvno{color:#fda4af}
+.fsov:not(.lit) .fsbody .lvlink:not(.on):not(.chg) .ln{stroke:#3a4570}
+.fsov:not(.lit) .fsbody .lvlink:not(.on):not(.chg) .hd{fill:#3a4570}
+.fsov:not(.lit) .fsbody .lvlink.on:not(.chg) .ln{stroke:#8f9ac2}
+.fsov:not(.lit) .fsbody .lvlink.on:not(.chg) .hd{fill:#8f9ac2}
+.fsov:not(.lit) .fsbody .qvsvg .lvlet,.fsov:not(.lit) .fsbody .qvsvg .lvkey{fill:#8f9ac2}
+.fsov:not(.lit) .fsbody .qvsvg .lvlink.chg .lvlet{fill:#fbbf24}
+.fsov:not(.lit) .fsbody .lvnode:not(.ok):not(.bad) rect{fill:#1b2238;stroke:#3a4570}
+.fsov:not(.lit) .fsbody .lvnode.now:not(.ok):not(.bad) rect{stroke:#fbbf24}
+.fsov:not(.lit) .fsbody .qvsvg .lvnode:not(.ok):not(.bad) .lvst{fill:#c3cbe4}
+/* three groups after the inner loop, and a proof set as four paragraphs */
+.lvz{display:grid;grid-template-columns:1.5fr 1fr 1.5fr;gap:.35rem;margin:.2rem 0 .9rem;text-align:center}
+.lvz > div{border-radius:.6rem;padding:.55rem .4rem;border:1.6px solid;min-width:0}
+.lvz b{display:block;font-family:var(--mono);font-size:.84rem;overflow-wrap:anywhere}
+.lvz span{display:block;font-size:.78rem;font-weight:600;margin-top:.15rem}
+.lvz .a{background:#e8edf5;border-color:#64748b;color:#0f172a}
+.lvz .g{background:#fff;border-style:dashed;border-color:#64748b;color:#334155}
+.lvz .z{background:#fef3c7;border-color:#d97706;color:#78350f}
+.lvpf{border:1.5px solid #c7d2fe;border-left:4px solid #4f46e5;border-radius:.7rem;background:#fff;padding:.9rem 1rem}
+.lvpf p{margin:0 0 .65rem;font-size:.93rem;line-height:1.68}
+.lvsm{max-width:640px}
+.tw.lvsm table{min-width:0}
+.turn .tq pre.prqcode{margin-top:.6rem}
+/* the colours of a run */
+.lvleg{display:flex;flex-wrap:wrap;gap:.25rem .9rem;justify-content:center;margin:0;font-size:.76rem;font-weight:600;color:#475569}
+.lvleg span{display:inline-block}
+.lvleg i{display:inline-block;width:.85em;height:.85em;border-radius:.2em;border:1.6px solid;margin-right:.35em;vertical-align:-.08em}
+.lvleg .ok{background:#dcfce7;border-color:#16a34a;width:1.6em}
+.lvleg .rd{background:#e0e7ff;border-color:#4f46e5}
+.lvleg .pick{background:#fef3c7;border-color:#d97706}
+.fsbody .lvleg{font-size:.95rem}
+.fsov:not(.lit) .fsbody .lvleg{color:#c3cbe4}
+/* the listing of the long run has lines of 46 characters */
+@media(min-width:900px){#ln-sim .prqgrid{grid-template-columns:minmax(0,.74fr) minmax(0,1.05fr)}}
+/* The caption keeps the height of its longest sentence, measured at each width,
+   so neither the buttons nor the block move. */
+.sim .simmsg{min-height:70px}
+@media(max-width:900px){.sim .simmsg{min-height:90px}}
+@media(max-width:480px){.sim .simmsg{min-height:106px}}
+@media(max-width:400px){.sim .simmsg{min-height:126px}}
+@media(max-width:350px){.sim .simmsg{min-height:166px}}
+.fsbody .sim .simmsg{min-height:80px}
+#ln-sim .wch:last-child .wv,#mx-sim .wch:last-child .wv{min-width:calc(18ch + 1rem)}
+.fsbody #ln-sim.sim.qw,.fsbody #mx-sim.sim.qw{--rw:64px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-badge" style="background:linear-gradient(135deg,#0369a1,#7dd3fc)">2</span>
+      <span>
+        <span class="brand-s">CSE-2421 · Segment 1 · Class 2</span>
+        <span class="brand-t">Correctness and the loop invariant</span>
+      </span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="lesson">Lesson</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="exam">Exam &amp; Interview</button>
+    </div>
+  </div>
+  <div class="rail"><i id="rail"></i></div>
+</div>
+
+<section class="panel" id="p-lesson">
+
+<header class="hero" style="background:linear-gradient(160deg,#0f172a 0%,#0c4a6e 55%,#0369a1 100%)">
+  <div class="wrap">
+    <p class="eyebrow" style="color:#7dd3fc">Algorithms · Segment 1 · Class 2</p>
+    <h1>Correctness and the <em>loop invariant</em></h1>
+    <p class="hero-lede">A test shows that a function worked on one input. A proof shows that it works on every input. Today you write one.</p>
+    <div class="arc">
+      <span>Correct</span><span>What stays true</span><span>Three parts</span><span>One pass</span><span>The end</span><span>The whole proof</span><span>Wrong claims</span><span>A second loop</span>
+    </div>
+    <div class="hero-meta">
+      <div><b>3</b>things to prove</div>
+      <div><b>2</b>loops proved</div>
+      <div><b>55 min</b>8 sections</div>
+    </div>
+    <div class="byline">
+      <span class="av">JA</span>
+      <span class="who">Jamil As-ad<span>Assistant Professor, Dept. of CSE &middot; International Islamic University Chittagong</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="prog" id="prog">
+  <span class="pk">Your progress</span>
+  <span class="pbar"><i id="pbar"></i></span>
+  <span class="pn" id="pnum">0 / 8</span>
+  <button id="preset" type="button">Clear</button>
+</div>
+
+<div class="goals">
+  <p class="gh"><i>🎯</i><b>By the end of this class you will be able to</b></p>
+  <ol>
+    <li>Say what it means for an algorithm to be <b>correct</b></li>
+    <li>State the <b>loop invariant</b> of insertion sort</li>
+    <li>Prove its three parts: <b>initialisation</b>, <b>maintenance</b> and <b>termination</b></li>
+    <li>Say which part a <b>wrong</b> invariant fails</li>
+    <li>Find the invariant of <b>another loop</b>, and prove that one yourself</li>
+  </ol>
+</div>
+
+<!-- ============ 1 · CORRECT ============ -->
+<article class="card numbered" id="s1" style="--accent:#0369a1" data-min="6" data-key="Correct = for every valid input it stops and gives the right output. Tests cannot show that.">
+  <span class="badge">1</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 1</p><h2>What &ldquo;correct&rdquo; means</h2></div>
+    <span class="timechip">⏱ 6 min</span>
+  </div>
+
+  <div class="box info">
+    <p class="bt">Definition</p>
+    <p style="margin:0">An algorithm is <b>correct</b> if, for <b>every</b> valid input, it <b>stops</b> and gives the <b>right output</b>. For a sort, a valid input is any array of n &ge; 1 values.</p>
+  </div>
+
+  <p>Before we can prove that, we have to say what the right output is. For sorting, a first try: the array ends <b>in order</b>, <span class="prqx">a[0] &le; a[1] &le; … &le; a[n&minus;1]</span>.</p>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq">
+      <p>After this function the array is in order, whatever the input was. Is it a correct sort? If not, what did our first try leave out?</p>
+      <pre class="code prqcode free" data-src="zeros"></pre>
+    </div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p><b>No.</b> It threw the values away. The right output of a sort needs two things:</p>
+      <ul class="tight" style="margin-bottom:0">
+        <li>the array is <b>in order</b>;</li>
+        <li>it holds <b>the same values</b> as the input, each one as many times.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>Now a real insertion sort. It compiles and runs.</p>
+  <div class="prqcw"><pre class="code prqcode free" data-src="wrong"></pre></div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq">
+      <p>These four inputs all come out right: <span class="prqx">1 2 3</span>, <span class="prqx">2 9 4 7</span>, <span class="prqx">3 8 5 6 4</span> and <span class="prqx">1 6 6 2</span>. Is the function correct? If you think it is not, find an input that comes out wrong.</p>
+      <p class="hint">Hint: is there a box it never writes to?</p>
+    </div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p style="margin:0"><b>It is wrong.</b> Line 6 says <span class="prqx">ptr &gt; 0</span>, so the inner loop stops before it looks at a[0], and a[0] never changes. Any input whose smallest value is not in a[0] comes out wrong. One of them is <span class="prqx">4 9 6 2 7</span>. The right test is <span class="prqx">ptr &gt;= 0</span>.</p>
+    </div>
+  </div>
+
+  <div class="sim" id="tt-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">Five tests</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="prqstage"><div class="qvtwo"><div id="tt-v1"></div><div class="qvtw" id="tt-t"></div></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#0369a1">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <p>A failed test shows that there is a bug. Passed tests do not show that there is none, because nobody can run every input. For that we need a <b>proof</b>.</p>
+
+  <div class="quiz" data-q="q1">
+    <div class="qh">Check yourself — 1 of 8</div>
+    <div class="qq">A sorting function was run on 1,000 random inputs. Every output was right. What do we know?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">It is correct</button>
+      <button class="qopt" data-a="1" data-ok="1">It gives the right output on those 1,000 inputs</button>
+      <button class="qopt" data-a="2">It is correct for arrays of up to 1,000 values</button>
+    </div>
+    <div class="qexp"><b>Only those 1,000 inputs.</b> &ldquo;Correct&rdquo; is about every valid input, and there are more of them than any test can run.</div>
+  </div>
+</article>
+
+<!-- ============ 2 · WHAT STAYS TRUE ============ -->
+<article class="card numbered" id="s2" style="--accent:#0e7490" data-min="7" data-key="Invariant: a[0..k&minus;1] holds the values that started there, in order. True at every loop test.">
+  <span class="badge">2</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 2</p><h2>What stays true</h2></div>
+    <span class="timechip">⏱ 7 min</span>
+  </div>
+
+  <p>You know <a href="../../2321-theory/06-sorting/02-insertion-sort.html">insertion sort</a> from Data Structures: take the next value, move the bigger ones one place right, and drop it into the gap. Here is the correct function. Its outer loop is written as a <b>while</b>, so that <span class="prqx">k++</span> has a line of its own.</p>
+  <div class="prqcw">
+    <button class="prqcp" type="button" data-src="insf">Copy</button>
+    <pre class="code prqcode free" data-src="insf"></pre>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq">
+      <p>Stop the run at line 3, before some pass. You do not know the input. What can you still say about the first k boxes? There are two things to say.</p>
+    </div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p style="margin:0">They are <b>in order</b>, and they hold <b>the same values that started in those k boxes</b>. The boxes from k on have not been touched.</p>
+    </div>
+  </div>
+
+  <p>We write <span class="prqx">a[0..k&minus;1]</span> for the first k boxes, from index 0 to index k &minus; 1.</p>
+
+  <div class="box info">
+    <p class="bt">Definition</p>
+    <p>A <b>loop invariant</b> is a statement about the variables that is true <b>every time the loop test is reached</b>: before the first pass, between passes, and after the last one.</p>
+    <p style="margin:0">&ldquo;Invariant&rdquo; means it does not change. The values change. The statement stays true.</p>
+  </div>
+
+  <div class="box good">
+    <p class="bt">The invariant of insertion sort</p>
+    <p style="margin:0">At every test of <span class="prqx">k &lt; n</span>, <span class="prqx">a[0..k&minus;1]</span> holds the values that started in <span class="prqx">a[0..k&minus;1]</span>, in order.</p>
+  </div>
+
+  <p>Check it on 4 9 6 2 7. The green part is the first k boxes, at the start and now. During a pass, the value being inserted turns blue and the values that moved turn yellow.</p>
+
+  <div class="sim" id="hd-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">Check it at every loop test</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="prqstage"><div class="qvtwo"><div id="hd-v1"></div><div class="qvtw" id="hd-t"></div></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#0e7490">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <div class="quiz" data-q="q2">
+    <div class="qh">Check yourself — 2 of 8</div>
+    <div class="qq">The array has 6 values. How many times is the invariant checked?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">5</button>
+      <button class="qopt" data-a="1" data-ok="1">6</button>
+      <button class="qopt" data-a="2">7</button>
+    </div>
+    <div class="qexp"><b>6.</b> The test runs at k = 1, 2, 3, 4, 5 and 6. It is true five times, so there are five passes, and false once, at k = 6. The invariant is checked that last time too.</div>
+  </div>
+</article>
+
+<!-- ============ 3 · THREE THINGS ============ -->
+<article class="card numbered" id="s3" style="--accent:#4f46e5" data-min="6" data-key="True at the first check, and every pass keeps it true. So it is true at every check.">
+  <span class="badge">3</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 3</p><h2>Three things to prove</h2></div>
+    <span class="timechip">⏱ 6 min</span>
+  </div>
+
+  <p>The simulator checked one input. A proof has to cover every input and every k. It does not have to go through them one at a time.</p>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq">
+      <p>Suppose you know two facts:</p>
+      <ol>
+        <li>the invariant is true at k = 1;</li>
+        <li>whenever it is true at one check, it is true at the next check too.</li>
+      </ol>
+      <p>Is it true at k = 4? How do you know?</p>
+    </div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0"><b>Yes.</b> It is true at 1, so it is true at 2, so at 3, so at 4. The same steps reach every check, up to the last.</p></div>
+  </div>
+
+  <p>Those two facts and one more make the proof. Each has a name.</p>
+  <div class="tw fit">
+    <table>
+      <thead><tr><th>Part</th><th>What you show</th><th>For which k</th></tr></thead>
+      <tbody>
+        <tr><td><b>Initialisation</b></td><td>The invariant is true at the first check, before any pass.</td><td>the first one</td></tr>
+        <tr><td><b>Maintenance</b></td><td>If it is true at one check, one pass makes it true at the next.</td><td>any k</td></tr>
+        <tr><td><b>Termination</b></td><td>The loop ends, and what the invariant says then is the right output, our goal.</td><td>the last one</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sim qm" id="ch-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">The chain</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="skmodes" id="ch-modes"><button class="skmb on" type="button" data-m="both" aria-pressed="true">Both facts</button><button class="skmb" type="button" data-m="init" aria-pressed="false">Only initialisation</button><button class="skmb" type="button" data-m="step" aria-pressed="false">Only maintenance</button></div><div class="prqstage"><div id="ch-v1"></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#4f46e5">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <p>This is proof by induction. Initialisation is the base case and maintenance is the inductive step. The new part is termination: we show that the loop stops, and we read the invariant at the last check.</p>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Prove the first part now. At k = 1, which boxes is the invariant about? Why is it true there for every input?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0">Only <b>a[0]</b>. One value is always in order. No pass has run yet, so it is the value that started there. That is all of initialisation.</p></div>
+  </div>
+
+  <div class="quiz" data-q="q3">
+    <div class="qh">Check yourself — 3 of 8</div>
+    <div class="qq">You proved maintenance, but not initialisation. What do you know about the check at k = 3?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">The invariant is true there</button>
+      <button class="qopt" data-a="1">It is true there if n is at least 3</button>
+      <button class="qopt" data-a="2" data-ok="1">Nothing</button>
+    </div>
+    <div class="qexp"><b>Nothing.</b> Maintenance says: true at 2 gives true at 3. Nobody showed that it is true at 2, or at 1.</div>
+  </div>
+</article>
+
+<!-- ============ 4 · MAINTENANCE ============ -->
+<article class="card numbered" id="s4" style="--accent:#0369a1" data-min="11" data-key="temp goes between the values not bigger than it and the values bigger than it. Then k++.">
+  <span class="badge">4</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 4</p><h2>Maintenance: one pass keeps it true</h2></div>
+    <span class="timechip">⏱ 11 min</span>
+  </div>
+
+  <p>This is the longest part. Start at a check where the invariant is true, for some k. We do not know which k, or which values. Run one pass, lines 4 to 11, and show that the invariant is true at the next check.</p>
+  <pre class="code prqcode free" data-src="insf"></pre>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq">
+      <p>Line 4 has saved a[k] in temp. The inner loop, lines 6 to 9, has just ended. What do you know about the values in <span class="prqx">a[0..ptr]</span>? And about the values in <span class="prqx">a[ptr+2..k]</span>?</p>
+      <p class="hint">Hint: the inner loop can end for two reasons.</p>
+    </div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <div class="lvz">
+        <div class="a"><b>a[0..ptr]</b><span>not bigger than temp</span></div>
+        <div class="g"><b>a[ptr+1]</b><span>the gap</span></div>
+        <div class="z"><b>a[ptr+2..k]</b><span>bigger than temp</span></div>
+      </div>
+      <p><b>a[0..ptr]: none is bigger than temp.</b> The loop ended because a[ptr] is not bigger. The others stand to its left, and this part was in order, so they are not bigger either. If the loop ended because ptr = &minus;1, there are no values here at all.</p>
+      <p style="margin:0"><b>a[ptr+2..k]: all are bigger than temp.</b> Each one was moved right because the test found it bigger.</p>
+    </div>
+  </div>
+
+  <p>Line 10 puts temp into the gap. Both groups kept their order and temp stands between them, so <span class="prqx">a[0..k]</span> is in order.</p>
+
+  <p>It also holds the values that started in <span class="prqx">a[0..k]</span>. Earlier passes wrote only to <span class="prqx">a[0..k&minus;1]</span>, so a[k] still had its starting value. This pass only moved values inside <span class="prqx">a[0..k]</span>.</p>
+
+  <p>Line 11 adds 1 to k, so the same boxes are now called <span class="prqx">a[0..k&minus;1]</span>. That is the invariant again, at the next check.</p>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>In the pass k = 3, just before line 10, the array reads <span class="prqx">4 4 6 9 7</span>. The 2 is nowhere in it. Is the invariant broken?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0"><b>No.</b> The invariant is promised at the loop test, line 3, and nowhere else. In the middle of a pass it may be false. The 2 is safe in temp, and line 10 puts it back before the next check.</p></div>
+  </div>
+
+  <p>Watch all four passes. The green part is drawn only at line 3, where the invariant is promised.</p>
+
+  <div class="sim qw" id="ln-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">One pass keeps it true</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="prqgrid"><div class="prqstage"><div id="ln-v1"></div></div><div class="prqside"><pre class="code prqcode"></pre></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#0369a1">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simwatch"></div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <div class="digwrap">
+    <details class="dig" style="--accent:#0369a1">
+      <summary>Dig deeper: the inner loop has an invariant too</summary>
+      <div>
+        <p>We used what is true when the inner loop ends. To be complete, that needs a proof of its own, with the same three parts.</p>
+        <p><b>Invariant.</b> At every test on line 6, <span class="prqx">a[0..ptr]</span> followed by <span class="prqx">a[ptr+2..k]</span> is the old <span class="prqx">a[0..k&minus;1]</span>, in its old order, and every value in <span class="prqx">a[ptr+2..k]</span> is bigger than temp.</p>
+        <p><b>Initialisation.</b> ptr = k &minus; 1. The first part is all of the old <span class="prqx">a[0..k&minus;1]</span>, and the second part is empty.</p>
+        <p><b>Maintenance.</b> The test was true, so a[ptr] is bigger than temp. Line 7 copies it to a[ptr+1], just in front of the second part. Line 8 takes it out of the first part. The order has not changed.</p>
+        <p style="margin:0"><b>Termination.</b> ptr falls by 1 each time, so the loop ends at ptr = &minus;1 at the latest. At the end either ptr = &minus;1, or a[ptr] is not bigger than temp. With the invariant, those are the facts we used.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="quiz" data-q="q4">
+    <div class="qh">Check yourself — 4 of 8</div>
+    <div class="qq">The inner loop ends at ptr = 2, because a[2] is not bigger than temp. How do we know that a[0] is not bigger than temp?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">The loop compared a[0] with temp</button>
+      <button class="qopt" data-a="1">a[0] is always the smallest value of the array</button>
+      <button class="qopt" data-a="2" data-ok="1">a[0..k&minus;1] was in order when the pass began</button>
+    </div>
+    <div class="qexp"><b>It was in order when the pass began.</b> So a[0] &le; a[2] &le; temp. This is where the proof uses the invariant: true at this check, so true at the next. The loop never looked at a[0].</div>
+  </div>
+</article>
+
+<!-- ============ 5 · TERMINATION ============ -->
+<article class="card numbered" id="s5" style="--accent:#0e7490" data-min="4" data-key="The loop ends at k = n. Put k = n into the invariant and you get the goal.">
+  <span class="badge">5</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 5</p><h2>Termination: read it at the end</h2></div>
+    <span class="timechip">⏱ 4 min</span>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>In the run k ended at 5, and n was 5. For any n, why does the loop end at exactly k = n, and never past it? Put that value into the invariant and read it out.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p><b>k cannot jump over n.</b> It starts at 1, which is not past n because n &ge; 1, and it grows by 1 each pass. The loop ends at the first k that is not less than n, and that is n itself.</p>
+      <p style="margin:0">The invariant now says: <span class="prqx">a[0..n&minus;1]</span> holds the values that started in <span class="prqx">a[0..n&minus;1]</span>, in order. That is the whole array, in order, with the same values. It is the right output of a sort.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <p class="bt">Termination has two jobs</p>
+    <ul class="tight" style="margin:0">
+      <li><b>The loop ends.</b> k grows by 1 every pass and n does not change. The inner loop ends too, because ptr falls by 1 every time.</li>
+      <li><b>The invariant then gives the goal.</b> A true invariant that does not give the goal proves nothing useful.</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-q="q5">
+    <div class="qh">Check yourself — 5 of 8</div>
+    <div class="qq">The array has one value, n = 1. What happens?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">One pass runs, and the proof works</button>
+      <button class="qopt" data-a="1" data-ok="1">No pass runs, and the proof still works</button>
+      <button class="qopt" data-a="2">No pass runs, so the proof does not cover this case</button>
+    </div>
+    <div class="qexp"><b>No pass runs, and the proof still works.</b> k = 1 and n = 1, so the first check is also the last one. Initialisation makes the invariant true there, and with k = n it is already the goal.</div>
+  </div>
+</article>
+
+<!-- ============ 6 · THE WHOLE PROOF ============ -->
+<article class="card numbered" id="s6" style="--accent:#4f46e5" data-min="4" data-key="Four paragraphs: the invariant, initialisation, maintenance, termination.">
+  <span class="badge">6</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 6</p><h2>The whole proof on one page</h2></div>
+    <span class="timechip">⏱ 4 min</span>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Write the proof in your notebook, without scrolling up. Four short paragraphs: the invariant, then the three parts. Then compare.</p></div>
+    <button class="tbtn" type="button" data-label="Show the proof">Show the proof</button>
+    <div class="ta">
+      <div class="lvpf">
+        <p><b>Invariant.</b> At every test of k &lt; n, a[0..k&minus;1] holds the values that started in a[0..k&minus;1], in order.</p>
+        <p><b>Initialisation.</b> At the first test k = 1. a[0..0] is one value, so it is in order. Nothing has moved, so it is the value that started there.</p>
+        <p><b>Maintenance.</b> Let the invariant be true at some k &lt; n. The pass saves a[k] in temp. Earlier passes wrote only to a[0..k&minus;1], so this is the value that started in a[k]. Going left from a[k&minus;1], it moves values one place right as long as they are bigger than temp. It stops at the first value that is not bigger, or when no values are left. a[0..k&minus;1] was in order, so everything left of the gap is not bigger than temp. Everything right of the gap, up to a[k], is bigger. Both groups keep their order. So with temp in the gap, a[0..k] is in order, and it holds the values that started in a[0..k]. After k++ this is the invariant for the new k.</p>
+        <p style="margin:0"><b>Termination.</b> k starts at 1 and grows by 1 every pass, so the loop ends, at k = n (n &ge; 1). Then the invariant says that a[0..n&minus;1] holds the values that started in a[0..n&minus;1], in order. The array is sorted, so insertion sort is correct. &#8718;</p>
+      </div>
+    </div>
+  </div>
+
+  <p>Many books, and our practice sheet, count from 1: the array is A[1 … n]. The proof is the same. Four things shift by one:</p>
+  <div class="tw lvsm">
+    <table>
+      <thead><tr><th></th><th>C++, from 0</th><th>From 1</th></tr></thead>
+      <tbody>
+        <tr><td>First check</td><td class="mono">k = 1</td><td class="mono">k = 2</td></tr>
+        <tr><td>The done part</td><td class="mono">a[0..k&minus;1]</td><td class="mono">A[1 … k&minus;1]</td></tr>
+        <tr><td>The loop ends at</td><td class="mono">k = n</td><td class="mono">k = n + 1</td></tr>
+        <tr><td>Then the done part is</td><td class="mono">a[0..n&minus;1]</td><td class="mono">A[1 … n]</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-bottom:0">The Exam tab has the proof written that way.</p>
+</article>
+
+<!-- ============ 7 · WRONG CLAIMS ============ -->
+<article class="card numbered" id="s7" style="--accent:#0369a1" data-min="8" data-key="A wrong invariant fails a part: false at the start, broken by a pass, or too weak at the end.">
+  <span class="badge">7</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 7</p><h2>Three ways to state it wrong</h2></div>
+    <span class="timechip">⏱ 8 min</span>
+  </div>
+
+  <p>The hard part of a proof is choosing the statement. Here are four claims about insertion sort. Each one is checked at every test of <span class="prqx">k &lt; n</span>.</p>
+  <div class="tw lvsm">
+    <table>
+      <tbody>
+        <tr><td><b>A</b></td><td>The first k boxes are in order and hold the values that started there.</td></tr>
+        <tr><td><b>B</b></td><td>The whole array is in order and holds the values that started in it.</td></tr>
+        <tr><td><b>C</b></td><td>a[0] holds the value it started with.</td></tr>
+        <tr><td><b>D</b></td><td>The first k boxes are in order.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq">
+      <p>A is our invariant. B, C and D are not. Test the three parts in order. Which part does each one fail <b>first</b>?</p>
+      <p class="hint">Hint: try each one on 4 9 6 2 7, at k = 1, then after each pass, then at the end.</p>
+    </div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0"><b>B fails initialisation. C passes that and fails maintenance. D passes both and fails termination.</b> Run each one below and see where it goes wrong.</p></div>
+  </div>
+
+  <div class="sim qm" id="cl-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">Test a claim</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="skmodes" id="cl-modes"><button class="skmb on" type="button" data-m="right" aria-pressed="true">A · our invariant</button><button class="skmb" type="button" data-m="whole" aria-pressed="false">B · whole array</button><button class="skmb" type="button" data-m="first" aria-pressed="false">C · a[0] stays</button><button class="skmb" type="button" data-m="weak" aria-pressed="false">D · only in order</button></div><div class="prqstage"><div class="qvtwo"><div id="cl-v1"></div><div class="qvtw" id="cl-t"></div></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#0369a1">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <p class="bt">Ask your own invariant three questions</p>
+    <ul class="tight" style="margin:0">
+      <li>Is it true <b>before the first pass</b>? If not, you may have written the goal.</li>
+      <li>Does a pass keep it true for <b>every</b> input, not only for your example?</li>
+      <li>At the last check, does it say <b>everything</b> you wanted?</li>
+    </ul>
+  </div>
+
+  <div class="quiz" data-q="q6">
+    <div class="qh">Check yourself — 6 of 8</div>
+    <div class="qq">A student writes: &ldquo;at every check, a[0..k] is in order&rdquo;. Which part fails first?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0" data-ok="1">Initialisation</button>
+      <button class="qopt" data-a="1">Maintenance</button>
+      <button class="qopt" data-a="2">None: it is a correct invariant</button>
+    </div>
+    <div class="qexp"><b>Initialisation.</b> At k = 1 it says a[0] &le; a[1], and nothing has compared those two yet. The input 9 4 makes it false. (Maintenance fails too: on 1 2 0 the claim is true at k = 1 and false at k = 2.) The claim is one box too long: the done part ends at a[k&minus;1].</div>
+  </div>
+</article>
+
+<!-- ============ 8 · THE LARGEST ============ -->
+<article class="card numbered" id="s8" style="--accent:#0e7490" data-min="9" data-key="To find an invariant, write the goal and put the loop counter where n was.">
+  <span class="badge">8</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 8</p><h2>A different loop: the largest value</h2></div>
+    <span class="timechip">⏱ 9 min</span>
+  </div>
+
+  <p>How do you find an invariant for a loop nobody has explained to you? Put the goal of insertion sort next to its invariant.</p>
+  <div class="tw lvsm">
+    <table>
+      <tbody>
+        <tr><td><b>Goal</b></td><td>a[0..n&minus;1] holds the values that started in a[0..n&minus;1], in order.</td></tr>
+        <tr><td><b>Invariant</b></td><td>a[0..k&minus;1] holds the values that started in a[0..k&minus;1], in order.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>What is the only difference? What does that tell you to do for a new loop?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0"><b>n became k.</b> The goal is about all n boxes. The invariant says the same about the boxes done so far. So for a loop that walks through an array, write the goal and put the loop counter where n was. It is a first try. The three parts tell you if it works.</p></div>
+  </div>
+
+  <p>Here is another loop. It finds the largest of n values, n &ge; 1. Its goal: <b>best is the largest value in a[0..n&minus;1]</b>.</p>
+  <div class="prqcw">
+    <button class="prqcp" type="button" data-src="mxf">Copy</button>
+    <pre class="code prqcode free" data-src="mxf"></pre>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Write its invariant.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0">At every test of i &lt; n, <b>best is the largest value in a[0..i&minus;1]</b>.</p></div>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq">
+      <p>Now prove it. Write the three parts yourself.</p>
+      <p class="hint">Hint: in maintenance, the if on line 5 has two outcomes. Cover both.</p>
+    </div>
+    <button class="tbtn" type="button" data-label="Show the proof">Show the proof</button>
+    <div class="ta">
+      <div class="lvpf">
+        <p><b>Initialisation.</b> i = 1 and best = a[0]. The largest of one value is that value.</p>
+        <p><b>Maintenance.</b> Let best be the largest of a[0..i&minus;1]. If a[i] &gt; best, then a[i] is bigger than all of them, and best becomes a[i]. If not, best is still the largest. Both ways, best is the largest of a[0..i]. After i++ this is the invariant for the new i.</p>
+        <p style="margin:0"><b>Termination.</b> i grows by 1 every pass, so the loop ends, at i = n. Then best is the largest value in a[0..n&minus;1], and the function returns it. &#8718;</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim qw" id="mx-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">The largest so far</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="prqgrid"><div class="prqstage"><div id="mx-v1"></div></div><div class="prqside"><pre class="code prqcode"></pre></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#0e7490">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simwatch"></div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <div class="quiz" data-q="q7">
+    <div class="qh">Check yourself — 7 of 8</div>
+    <div class="qq">Someone writes <span class="prqx">int best = 0;</span> on line 2. Which part of the proof fails?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0" data-ok="1">Initialisation</button>
+      <button class="qopt" data-a="1">Maintenance</button>
+      <button class="qopt" data-a="2">Termination</button>
+    </div>
+    <div class="qexp"><b>Initialisation.</b> At i = 1, best has to be the largest of a[0..0], which is a[0]. This version never looks at a[0]: on <span class="prqx">9 2 5</span> it returns 5.</div>
+  </div>
+
+  <div class="quiz" data-q="q8">
+    <div class="qh">Check yourself — 8 of 8</div>
+    <div class="qq"><a href="../../2321-theory/06-sorting/01-selection-sort.html">Selection sort</a> puts the smallest value left into box i, for i = 0, 1, 2 and so on. What is true about a[0..i&minus;1] at every check?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">It holds the values that started there, in order</button>
+      <button class="qopt" data-a="1" data-ok="1">It holds the i smallest values of the array, in order</button>
+      <button class="qopt" data-a="2">It holds the i largest values of the array, in order</button>
+    </div>
+    <div class="qexp"><b>The i smallest values, in order.</b> The first option is insertion sort's. There, a smaller value can still arrive and move the done part. In selection sort the done part is final.</div>
+  </div>
+
+  <div class="bridge" style="--accent:#0e7490">
+    <p class="lbl">Next class</p>
+    <p class="say">Insertion sort always gives the right answer. The proof does not say how long it takes.</p>
+    <p style="margin:0">Next we count its steps.</p>
+  </div>
+</article>
+
+<nav class="pagenav" aria-label="Course navigation">
+  <a class="pgn pv" href="01-what-is-an-algorithm.html"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>What an algorithm is</b></span></a>
+  <a class="pgn home" href="../../index.html"><span class="ar">&#9776;</span><b>All classes</b></a>
+  <a class="pgn nx" href="03-counting-operations.html"><span class="ar">&#8594;</span><span class="tx"><em>Next</em><b>Counting operations</b></span></a>
+</nav>
+</main>
+</section>
+
+<!-- ======================= EXAM ======================= -->
+<section class="panel" id="p-exam" hidden>
+<header class="hero" style="background:linear-gradient(160deg,#0f172a 0%,#4c0519 55%,#881337 100%)">
+  <div class="wrap">
+    <p class="eyebrow" style="color:#fda4af">Exam · Correctness and the loop invariant</p>
+    <h1>What to <em>prepare</em></h1>
+    <p class="hero-lede">No past exam on file asks for this proof. The current syllabus names it, and the current practice sheet asks for it. So prepare it.</p>
+  </div>
+</header>
+<main class="wrap">
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">From the practice sheet</p><h2>Prove that insertion sort is correct</h2></div></div>
+  <div class="box warn">
+    <p class="bt">Current practice sheet · not a past exam</p>
+    <p style="margin:0">Consider the standard Insertion Sort algorithm. State a valid loop invariant for the outer loop and use the three properties to prove that the algorithm correctly sorts an array A[1 … n].</p>
+  </div>
+  <h3>What to write</h3>
+  <p>The array counts from 1, so the first value to insert is A[2]. Write the algorithm first, so that your proof can name its steps.</p>
+  <pre class="code prqcode free alg" data-src="insalg"></pre>
+  <div class="lvpf" style="margin-top:1rem">
+    <p><b>Invariant.</b> At every test of k &le; n in Step 2, A[1 … k&minus;1] holds the values that started in A[1 … k&minus;1], in sorted order.</p>
+    <p><b>Initialisation.</b> At the first test k = 2. A[1 … 1] is one value, so it is sorted. Nothing has moved, so it is the value that started there.</p>
+    <p><b>Maintenance.</b> Let the invariant be true at some k &le; n. Step 3 saves A[k] in temp. Earlier passes wrote only to A[1 … k&minus;1], so this is the value that started in A[k]. Step 4 moves every value of A[1 … k&minus;1] that is bigger than temp one place right. It stops at ptr = 0, or at a value that is not bigger than temp. A[1 … k&minus;1] was sorted, so every value before that one is not bigger either. Step 5 puts temp after the values that are not bigger and before the values that are. So A[1 … k] is sorted, and it holds the values that started in A[1 … k]. Step 6 adds 1 to k, and this is the invariant for the new k.</p>
+    <p style="margin:0"><b>Termination.</b> k starts at 2 and grows by 1 every time, so the loop ends, at k = n + 1 (n &ge; 1). Then the invariant says that A[1 … n] holds the values that started in A[1 … n], in sorted order. So the algorithm sorts the array correctly. &#8718;</p>
+  </div>
+  <div class="box">
+    <p class="bt">Four mistakes to avoid</p>
+    <ul class="tight" style="margin:0">
+      <li>Writing &ldquo;the array is sorted&rdquo; as the invariant. That is the goal. For most inputs it is false at the first test.</li>
+      <li>Leaving out &ldquo;the values that started there&rdquo;. An array of zeros is sorted too.</li>
+      <li>Ending at k = n. When the array counts from 1, the loop ends at k = n + 1.</li>
+      <li>Proving maintenance with one example. It has to work for any k and any values.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="card" style="--accent:#0369a1">
+  <div class="hdr-row"><div><p class="kicker">Practice</p><h2>Two more loops to prove</h2></div></div>
+  <p>A question can name any simple loop. Write each proof before you open it.</p>
+  <div class="digwrap">
+    <details class="dig" style="--accent:#0369a1">
+      <summary>Linear search: return an index of x, or &minus;1</summary>
+      <div>
+        <pre class="code prqcode free" data-src="lin"></pre>
+        <p style="margin-top:.8rem"><b>Invariant.</b> At every test of i &lt; n, x is not in a[0..i&minus;1].</p>
+        <p><b>Initialisation.</b> i = 0, so there are no boxes to look in. x is not in an empty part.</p>
+        <p><b>Maintenance.</b> The pass goes on to i++ only if a[i] is not x. So x is not in a[0..i], and after i++ this is the invariant for the new i.</p>
+        <p style="margin:0"><b>Termination.</b> There are two ways out. If a[i] == x, the function returns i, which is right. If not, i grows by 1 until the loop ends at i = n. Then x is not in a[0..n&minus;1], so &minus;1 is right.</p>
+      </div>
+    </details>
+    <details class="dig" style="--accent:#0e7490">
+      <summary>Selection sort</summary>
+      <div>
+        <pre class="code prqcode free" data-src="sel"></pre>
+        <p style="margin-top:.8rem"><b>Invariant.</b> At every test of i &lt; n &minus; 1, a[0..i&minus;1] holds the i smallest values of the array, in order. The array as a whole holds the values it started with.</p>
+        <p><b>Initialisation.</b> i = 0. There are no boxes in the done part, and nothing has moved.</p>
+        <p><b>Maintenance.</b> The inner loop finds the smallest value of a[i..n&minus;1], and the swap puts it into a[i]. It is not smaller than any value of a[0..i&minus;1], because those were the i smallest. So a[0..i] holds the i + 1 smallest values, in order. A swap loses no value. After i++ this is the invariant for the new i.</p>
+        <p style="margin:0"><b>Termination.</b> i grows by 1 every pass and the loop ends at i = n &minus; 1, for n &ge; 1. The first n &minus; 1 boxes hold the n &minus; 1 smallest values, in order. The one value left is the largest, and it is in the last box. So the array is sorted.</p>
+      </div>
+    </details>
+  </div>
+</article>
+
+<article class="card" style="--accent:#4f46e5">
+  <div class="hdr-row"><div><p class="kicker">In an interview</p><h2>Short questions</h2></div></div>
+  <p><b>How do you know your code is right?</b> &ldquo;I tested it&rdquo; is half an answer. Add the invariant of the main loop in one sentence, and what it says when the loop ends.</p>
+  <p><b>Does the invariant have to be true inside the loop body?</b> No. It has to be true every time the loop test is reached. In the middle of a pass it may be false.</p>
+  <p><b>Your binary search sometimes misses a value. How do you look for the bug?</b> State the invariant: if x is in the array, it is in a[lo..hi]. Then check each line that changes lo or hi against it. A line that can throw x out of a[lo..hi] is a bug. Then check the loop test: when the loop ends, a[lo..hi] must be empty. With <span class="prqx">lo &lt; hi</span> it ends with one box not looked at. (<a href="../../2321-theory/07-searching/binary-search-1.html">Binary search</a> in Data Structures.)</p>
+  <p style="margin:0"><b>Can the program check its own invariant?</b> Yes, with an assert as the first line of the loop body, such as <span class="prqx">assert(is_sorted(a, a + k));</span>. The run then stops soon after the bug. This one checks only the &ldquo;in order&rdquo; half, and it is still a test, not a proof.</p>
+</article>
+</main>
+</section>
+
+<footer class="pagefoot">
+  <div class="wrap fin">
+    <div class="fw">
+      <span class="av">JA</span>
+      <span class="nm">Jamil As-ad<span>Assistant Professor, Dept. of CSE</span></span>
+    </div>
+    <p class="dept"><a href="../../index.html">&larr; All classes</a> &nbsp;·&nbsp; Computer Algorithms · CSE-2421 · International Islamic University Chittagong</p>
+  </div>
+</footer>
+
+<script src="../../2321-theory/assets/sim.js?v=3"></script>
+<script>
+/* ================= CORRECTNESS AND THE LOOP INVARIANT =================
+   Every listing lives once, in SRC. The panels are drawn from it, and every step
+   names its line by the line's own text, so the two cannot drift apart. The
+   steps come from running the code on a model, never typed out by hand. */
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
+var SRC={
+/* the lesson's insertion sort: the DS page's function, its for written as a while */
+ins:[
+'void insertionSort(int a[], int n) {',
+'    int k = 1;',
+'    while (k < n) {',
+'        int temp = a[k];',
+'        int ptr = k - 1;',
+'        while (ptr >= 0 && temp < a[ptr]) {',
+'            a[ptr + 1] = a[ptr];',
+'            ptr--;',
+'        }',
+'        a[ptr + 1] = temp;',
+'        k++;',
+'    }',
+'}',
+'',
+'int main() {',
+'    int a[5] = {4, 9, 6, 2, 7};',
+'    insertionSort(a, 5);',
+'    return 0;',
+'}'
+],
+/* the function alone, for the page */
+insf:[
+'void insertionSort(int a[], int n) {',
+'    int k = 1;',
+'    while (k < n) {',
+'        int temp = a[k];',
+'        int ptr = k - 1;',
+'        while (ptr >= 0 && temp < a[ptr]) {',
+'            a[ptr + 1] = a[ptr];',
+'            ptr--;',
+'        }',
+'        a[ptr + 1] = temp;',
+'        k++;',
+'    }',
+'}'
+],
+/* section 1: compiles, and is wrong */
+wrong:[
+'void insertionSort(int a[], int n) {',
+'    int k = 1;',
+'    while (k < n) {',
+'        int temp = a[k];',
+'        int ptr = k - 1;',
+'        while (ptr > 0 && temp < a[ptr]) {',
+'            a[ptr + 1] = a[ptr];',
+'            ptr--;',
+'        }',
+'        a[ptr + 1] = temp;',
+'        k++;',
+'    }',
+'}'
+],
+zeros:[
+'void zeroSort(int a[], int n) {',
+'    for (int i = 0; i < n; i++)',
+'        a[i] = 0;',
+'}'
+],
+mx:[
+'int maxOf(int a[], int n) {',
+'    int best = a[0];',
+'    int i = 1;',
+'    while (i < n) {',
+'        if (a[i] > best)',
+'            best = a[i];',
+'        i++;',
+'    }',
+'    return best;',
+'}',
+'',
+'int main() {',
+'    int a[5] = {5, 2, 8, 6, 9};',
+'    int m = maxOf(a, 5);',
+'    return 0;',
+'}'
+],
+mxf:[
+'int maxOf(int a[], int n) {',
+'    int best = a[0];',
+'    int i = 1;',
+'    while (i < n) {',
+'        if (a[i] > best)',
+'            best = a[i];',
+'        i++;',
+'    }',
+'    return best;',
+'}'
+],
+lin:[
+'int linearSearch(int a[], int n, int x) {',
+'    int i = 0;',
+'    while (i < n) {',
+'        if (a[i] == x)',
+'            return i;',
+'        i++;',
+'    }',
+'    return -1;',
+'}'
+],
+sel:[
+'void selectionSort(int a[], int n) {',
+'    int i = 0;',
+'    while (i < n - 1) {',
+'        int loc = i;',
+'        for (int j = i + 1; j < n; j++)',
+'            if (a[j] < a[loc]) loc = j;',
+'        swap(a[i], a[loc]);',
+'        i++;',
+'    }',
+'}'
+],
+/* the exam counts from 1, as A[1 … n] */
+insalg:[
+'INSERTION-SORT(A, n)',
+'1. Set k := 2.',
+'2. Repeat Steps 3 to 6 while k ≤ n:',
+'3.    Set temp := A[k] and ptr := k − 1.',
+'4.    Repeat while ptr ≥ 1 and temp < A[ptr]:',
+'         (a) Set A[ptr + 1] := A[ptr].',
+'         (b) Set ptr := ptr − 1.',
+'5.    Set A[ptr + 1] := temp.',
+'6.    Set k := k + 1.',
+'7. Exit.'
+]
+};
+
+/* ---------- a small C++ highlighter, so the listings stay plain text ---------- */
+var KW=/^(if|else|while|for|do|return|break|continue|switch|case|default|const|static|struct|class|public|private|new|delete|nullptr|using|namespace|include|define|typedef|auto|true|false|operator|template|typename|this)$/;
+/* a lesson may add its own type names: var TYPES=['Edge','DSU']; in src.js */
+var TYPES=TYPES||[];
+var TYRE=/^(int|char|void|bool|long|double|float|unsigned|string|vector|pair|queue|deque|stack|priority_queue|set|map|unordered_set|unordered_map|array|greater|less|Queue|Deque|Node|Edge)$/;
+var TY={test:function(w){ return TYRE.test(w) || TYPES.indexOf(w)>=0; }};
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function hl(src){
+  var out='', i=0, n=src.length, m;
+  while(i<n){
+    var c=src.charAt(i), rest=src.slice(i);
+    if(rest.indexOf('//')===0){ out+='<span class="c">'+esc(rest)+'</span>'; break; }
+    if(c==='"'||c==="'"){
+      var j=i+1;
+      while(j<n && src.charAt(j)!==c){ if(src.charAt(j)==='\\') j++; j++; }
+      j++;
+      out+='<span class="s">'+esc(src.slice(i,j))+'</span>'; i=j; continue;
+    }
+    if(c==='#' && (m=/^#\w+/.exec(rest))){ out+='<span class="k">'+m[0]+'</span>'; i+=m[0].length; continue; }
+    m=/^[A-Za-z_]\w*/.exec(rest);
+    if(m){
+      var w=m[0], after=src.slice(i+w.length);
+      if(KW.test(w)) out+='<span class="k">'+w+'</span>';
+      else if(TY.test(w)) out+='<span class="t">'+w+'</span>';
+      else if(/^\s*\(/.test(after)) out+='<span class="f">'+w+'</span>';
+      else out+=w;
+      i+=w.length; continue;
+    }
+    m=/^\d+/.exec(rest);
+    if(m){ out+='<span class="n">'+m[0]+'</span>'; i+=m[0].length; continue; }
+    out+=esc(c); i++;
+  }
+  return out;
+}
+/* a procedure line: the exam's own words, its step number in bold */
+function hlAlg(t){
+  var m=/^(\s*)(\d+\.|[ivx]+\)|\([a-h]\))(.*)$/.exec(t);
+  var body=m?esc(m[3]):esc(t);
+  body=body.replace(/\b(If|Else if|Else|then|Set|Write|Return|Exit|For|While|Repeat|Until)\b/g,'<span class="k">$1</span>');
+  /* a textbook procedure starts its lines in small letters */
+  body=body.replace(/^(\s*)(else if|if|else|for each|for|while|repeat|until|return|exchange)\b/,'$1<span class="k">$2</span>');
+  return m ? m[1]+'<b class="sn">'+esc(m[2])+'</b>'+body : body;
+}
+function plain(key){ return SRC[key].join('\n')+'\n'; }
+
+/* a static listing (reference, outside any simulator) */
+function listing(pre,key){
+  var src=SRC[key], h='';
+  for(var i=0;i<src.length;i++){
+    var t=src[i], blank=!/\S/.test(t);
+    h+='<span class="prql inert'+(blank?' bl':'')+'" data-i="'+i+'"><span class="g">'+(i+1)+'</span>'+
+       '<span class="x">'+(blank?' ':hl(t))+'</span><span class="pp"></span></span>';
+  }
+  pre.innerHTML=h;
+}
+$$('pre.prqcode[data-src]:not(.alg)').forEach(function(pre){ if(!pre.closest('.sim')) listing(pre,pre.getAttribute('data-src')); });
+
+/* copy buttons: the plain text, never the markup */
+function fallback(txt){
+  var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+$$('.prqcp').forEach(function(b){
+  b.addEventListener('click',function(){
+    var txt=plain(b.getAttribute('data-src'));
+    function done(){ b.textContent='Copied'; setTimeout(function(){ b.textContent='Copy'; },1300); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done,function(){ fallback(txt); done(); });
+    } else { fallback(txt); done(); }
+  });
+});
+
+/* A step names its line by its text: the whole trimmed line if exactly one
+   line is that, otherwise a piece that appears exactly once. Anything else
+   stops the build here rather than drawing a wrong picture that looks fine. */
+function finder(key){
+  var src=SRC[key];
+  return function(sub,from){
+    var hit=-1, i;
+    if(typeof from==='number'){
+      for(i=from;i<src.length;i++) if(src[i].trim()===sub) return i;
+      throw new Error('no line "'+sub+'" after '+from+' in '+key);
+    }
+    for(i=0;i<src.length;i++) if(src[i].trim()===sub){
+      if(hit>=0){ hit=-2; break; }
+      hit=i;
+    }
+    if(hit>=0) return hit;
+    hit=-1;
+    for(i=0;i<src.length;i++) if(src[i].indexOf(sub)>=0){
+      if(hit>=0) throw new Error('line "'+sub+'" is not unique in '+key);
+      hit=i;
+    }
+    if(hit<0) throw new Error('no line "'+sub+'" in '+key);
+    return hit;
+  };
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function fmt(v){ return typeof v==='number' && v<0 ? '−'+(-v) : String(v); }
+
+/* ---------- folding: a function the run is not inside shows as one line ----------
+   A foldable block is a function at the top level; main never folds, because
+   the call has to stay in view. While folding is on, the block the current
+   line is inside is open and the rest are closed. */
+function blocksOf(src){
+  var out=[], stack=[];
+  src.forEach(function(raw,i){
+    var t=raw.replace(/\/\/.*$/,'').replace(/"(\\.|[^"\\])*"/g,'""').replace(/'(\\.|[^'\\])*'/g,"''");
+    for(var c=0;c<t.length;c++){
+      var ch=t.charAt(c);
+      if(ch==='{'){
+        var parent=stack[stack.length-1], cls=/^\s*(class|struct)\b/.test(t);
+        var head=(/\)\s*\{\s*$/.test(t) || cls) && !/\bmain\s*\(/.test(t) && !/^\s*(if|for|while|else|switch|do)\b/.test(t);
+        stack.push({h:i,cls:cls,fold:head && (!parent || parent.cls)});
+      } else if(ch==='}'){
+        var b=stack.pop();
+        if(b && b.fold && i>b.h) out.push({h:b.h,e:i});      /* a one-line struct has nothing to hide */
+      }
+    }
+  });
+  return out.sort(function(a,b){ return a.h-b.h; });
+}
+
+/* ---------- a stepped simulator driving a generated listing ----------
+   The listing is a fixed set of line slots, so a simulator can load another
+   run with another listing (the four overflow runs, the exam presets) and
+   the shell's own list of line nodes stays true. */
+var SIMS=[];
+
+/* The caption keeps the height of the longest one of the run, at the width it
+   has now, so neither the buttons nor the block move from step to step. Every
+   caption is laid out once, out of sight; a min-height in a page.css still
+   counts as the least. watchCap measures again whenever the width changes: a
+   resize, Focus, or a tab that was hidden when the page loaded. `also` runs at
+   the same moments. */
+function capReserve(root,steps){
+  var msg=$('.simmsg',root), w=msg?msg.getBoundingClientRect().width:0;
+  if(!w) return;
+  var lab=document.createElement('div'), h='', best=0;
+  lab.setAttribute('aria-hidden','true');
+  lab.style.cssText='position:absolute;left:0;top:0;height:0;overflow:hidden;visibility:hidden;width:'+w+'px';
+  steps.forEach(function(s,i){
+    h+='<div class="'+msg.className+'" style="margin:0"><span class="smn">'+(i+1)+'</span>'+
+       (s.cond?'<span class="smv on '+(s.cond.ok?'tr':'fl')+'">'+(s.cond.ok?'TRUE':'FALSE')+'</span>':'')+'<p>'+(s.msg||'')+'</p></div>';
+  });
+  lab.innerHTML=h;
+  msg.parentNode.appendChild(lab);
+  for(var k=0;k<lab.children.length;k++) best=Math.max(best,lab.children[k].getBoundingClientRect().height);
+  msg.parentNode.removeChild(lab);
+  msg.style.minHeight=Math.ceil(best)+'px';
+}
+function watchCap(root,steps,also){
+  var msg=$('.simmsg',root), was=0;
+  if(!msg || !window.ResizeObserver) return;
+  new ResizeObserver(function(){
+    var w=msg.clientWidth; if(w===was) return;
+    was=w; requestAnimationFrame(function(){ if(also) also(); capReserve(root,steps); });
+  }).observe(msg);
+}
+
+function codeSim(o){
+  var root=$(o.el); if(!root) return null;
+  var pre=$('pre.prqcode',root), steps=o.steps.slice(), api=null;
+  var keys=o.keys, most=0;
+  keys.forEach(function(k){ most=Math.max(most,SRC[k].length); });
+  var h='';
+  for(var q=0;q<most;q++) h+='<span class="prql" data-i="'+q+'"><span class="g"></span><span class="x"></span><span class="pp"></span></span>';
+  pre.innerHTML=h;
+  var lines=$$('.prql',pre), key=null, blocks=[], used={}, foldOn=true, ov={};
+  if(o.alg) pre.classList.add('alg');
+
+  function fill(k){
+    key=k; ov={}; used={};
+    var src=SRC[k];
+    blocks=o.alg?[]:blocksOf(src);
+    lines.forEach(function(ln,i){
+      if(i>=src.length){ ln.className='prql gone'; $('.x',ln).innerHTML=''; $('.g',ln).innerHTML=''; return; }
+      var t=src[i], blank=!/\S/.test(t);
+      ln.className='prql'+(blank?' bl':'');
+      $('.g',ln).innerHTML=o.alg?'':String(i+1);
+      $('.x',ln).innerHTML=blank?' ':(o.alg?hlAlg(t):hl(t));
+      $('.pp',ln).innerHTML='';
+    });
+    pre.classList.toggle('hasfold',blocks.length>0);
+    blocks.forEach(function(b,j){
+      var hd=lines[b.h];
+      var fc=document.createElement('i'); fc.className='fc'; fc.setAttribute('data-b',j); fc.title='Fold or unfold';
+      $('.g',hd).appendChild(fc);
+      var fz=document.createElement('em'); fz.className='prqfz'; fz.setAttribute('data-b',j);
+      fz.textContent='\u22EF '+src[b.e].trim();
+      $('.x',hd).appendChild(fz);
+    });
+    var runs={}, top=1;
+    steps.forEach(function(s){ used[s.l]=1; if(!s.np){ runs[s.l]=(runs[s.l]||0)+1; top=Math.max(top,runs[s.l]); } });
+    pre.style.setProperty('--pipw',(Math.min(top,13)*8+14)+'px');
+    lines.forEach(function(ln,i){ if(i<src.length && !used[i]) ln.classList.add('inert'); });
+    if(fb) fb.style.display=blocks.length?'':'none';
+  }
+  function pips(i){
+    var cnt={};
+    for(var j=0;j<=i;j++){ var s=steps[j]; if(!s.np) cnt[s.l]=(cnt[s.l]||0)+1; }
+    lines.forEach(function(ln,k){
+      var c=cnt[k]||0, h2='';
+      if(c>12) h2='<b>'+c+'&times;</b>';
+      else for(var r=0;r<c;r++) h2+='<i></i>';
+      ln.lastChild.innerHTML=h2;
+    });
+  }
+  function isOpen(j,cur){
+    var b=blocks[j];
+    if(cur!==null && b.h<=cur && cur<=b.e) return true;
+    if(ov[j]) return ov[j]==='open';
+    return !foldOn;
+  }
+  function fold(cur){
+    var open=blocks.map(function(b,j){ return isOpen(j,cur); });
+    lines.forEach(function(ln,i){
+      var hid=false;
+      for(var j=0;j<blocks.length;j++) if(!open[j] && i>blocks[j].h && i<=blocks[j].e){ hid=true; break; }
+      ln.classList.toggle('fh',hid);
+    });
+    blocks.forEach(function(b,j){
+      lines[b.h].classList.toggle('fold',!open[j]);
+      $('.fc',lines[b.h]).textContent=open[j]?'\u25BE':'\u25B8';
+    });
+  }
+  /* The pane keeps the height of the tallest listing any step will show, so
+     a function opening or closing never moves the buttons below it. */
+  function contentH(){
+    var vis=lines.filter(function(l){ return !l.classList.contains('fh') && !l.classList.contains('gone'); });
+    if(!vis.length) return 0;
+    var a=vis[0].getBoundingClientRect(), z=vis[vis.length-1].getBoundingClientRect();
+    if(!a.height) return 0;
+    var cs=getComputedStyle(pre);
+    return z.bottom-a.top+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
+  }
+  /* On a wide screen the row is at least 56vh high, but never higher than the
+     listing needs (qu.css, --codeh). What it needs is measured once for every
+     listing the simulator may load, whole and unfolded, so the height is the same
+     at every step, whatever is folded. */
+  function paneFit(){
+    var grid=pre.closest('.prqgrid'), w=pre.getBoundingClientRect().width, best=0;
+    if(!grid || !w) return;
+    var lab=pre.cloneNode(false);
+    lab.setAttribute('aria-hidden','true');
+    lab.style.cssText+=';position:absolute;top:0;left:0;right:auto;bottom:auto;box-sizing:border-box;width:'+w+'px;height:auto;min-height:0;max-height:none;visibility:hidden';
+    pre.parentNode.appendChild(lab);
+    keys.forEach(function(k){
+      lab.classList.toggle('hasfold',!o.alg && blocksOf(SRC[k]).length>0);
+      lab.innerHTML=SRC[k].map(function(t){
+        var blank=!/\S/.test(t);
+        return '<span class="prql'+(blank?' bl':'')+'"><span class="g">1</span><span class="x">'+(blank?' ':(o.alg?hlAlg(t):hl(t)))+'</span><span class="pp"></span></span>';
+      }).join('');
+      best=Math.max(best,lab.getBoundingClientRect().height);
+    });
+    pre.parentNode.removeChild(lab);
+    grid.style.setProperty('--codeh',Math.ceil(best)+'px');
+  }
+  function reserve(){
+    if(!api) return;
+    paneFit();
+    var keep=steps[api.index()].l, seen={}, best=0;
+    pre.style.minHeight='';
+    if(!blocks.length){ return; }
+    steps.forEach(function(s){
+      var k=blocks.map(function(b,j){ return isOpen(j,s.l)?1:0; }).join('');
+      if(seen[k]) return; seen[k]=1;
+      fold(s.l); best=Math.max(best,contentH());
+    });
+    fold(keep);
+    if(!best) return;
+    var mx=parseFloat(getComputedStyle(pre).maxHeight);
+    pre.style.minHeight=Math.ceil(isNaN(mx)?best:Math.min(best,mx))+'px';
+  }
+  var fb=null;
+  if(!o.alg){
+    fb=document.createElement('button');
+    fb.type='button'; fb.className='btn ghost sm prqfold';
+    var at=$('.simmeter',root)||$('.simkeys',root);
+    at.parentNode.insertBefore(fb,at);
+    fb.addEventListener('click',function(){
+      foldOn=!foldOn; ov={}; label();
+      fold(steps[api.index()].l); reserve();
+    });
+  }
+  function label(){
+    if(!fb) return;
+    fb.textContent=foldOn?'Show all code':'Fold code';
+    fb.setAttribute('aria-pressed',foldOn?'true':'false');
+  }
+  label();
+  fill(o.key||keys[0]);
+
+  /* one listener for the whole pane: a fold chip, or a line to jump to */
+  pre.addEventListener('click',function(e){
+    var t=e.target, fz=t.closest && t.closest('.fc,.prqfz');
+    if(fz){
+      e.stopPropagation();
+      var j=+fz.getAttribute('data-b'), b=blocks[j], hd=lines[b.h];
+      var cur=api?steps[api.index()].l:null, closed=hd.classList.contains('fold');
+      if(!closed && cur!==null && b.h<=cur && cur<=b.e) return;      /* the run is inside it */
+      ov[j]=closed?'open':'closed';
+      fold(cur);
+      return;
+    }
+    var ln=t.closest && t.closest('.prql'); if(!ln) return;
+    var k=+ln.getAttribute('data-i'); if(!used[k]) return;
+    var i=api.index(), j2;
+    for(j2=i+1;j2<steps.length;j2++) if(steps[j2].l===k){ api.go(j2); return; }
+    for(j2=0;j2<=i;j2++) if(steps[j2].l===k){ api.go(j2); return; }
+  });
+
+  api=Sim.make({el:root, name:o.name, steps:steps, play:o.play||950,
+    lines:o.el+' .prql',
+    group:function(s){ return s.g; },
+    render:function(s,i,a){ fold(s.l); pips(i); o.render(s,i,a); },
+    onFit:function(a){ if(o.onFit) o.onFit(a); reserve(); capReserve(root,steps); }
+  });
+  api.load=function(k,ns){
+    steps.length=0;
+    Array.prototype.push.apply(steps,ns);
+    fill(k);
+    api.reset();
+    reserve(); capReserve(root,steps);
+  };
+  fold(steps[api.index()].l);
+  reserve(); capReserve(root,steps); watchCap(root,steps,reserve);
+  SIMS.push(api);
+  return api;
+}
+
+/* A drawing too wide for its column shrinks to fit rather than scrolling,
+   down to 62%; past that (a phone) it scrolls. */
+function fitBoard(wrap){
+  var bd=wrap && wrap.firstElementChild; if(!bd) return;
+  bd.style.zoom='';
+  var avail=wrap.clientWidth, need=bd.offsetWidth;
+  if(avail<=0 || !need) return;
+  if(need>avail) bd.style.zoom=String(Math.max(0.62,(avail-2)/need));
+}
+function fitAll(){ $$('.skfit').forEach(fitBoard); }
+if(window.ResizeObserver){
+  var ro=new ResizeObserver(function(es){
+    es.forEach(function(e){ var w=e.target, cw=w.clientWidth; if(w._fw!==cw){ w._fw=cw; fitBoard(w); } });
+  });
+  $$('.skfit').forEach(function(w){ ro.observe(w); });
+}
+var rsT=null;
+window.addEventListener('resize',function(){
+  clearTimeout(rsT);
+  rsT=setTimeout(function(){ fitAll(); SIMS.forEach(function(a){ a.refit(); }); },150);
+});
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitAll(); SIMS.forEach(function(a){ a.refit(); }); });
+
+/* the console reserves the height of the most it will ever print */
+function conReserve(el,list){
+  if(!el) return;
+  var most=1;
+  list.forEach(function(s){ most=Math.max(most,(s.out||'').replace(/\n$/,'').split('\n').length); });
+  /* on the simulator too: in Focus the drawing gives up this many lines (qu.css, --rc) */
+  (el.closest('.sim')||el).style.setProperty('--conl',most);
+}
+function con(el,out){
+  if(!el) return;
+  el.innerHTML='<em>console</em>'+(out ? '<span>'+esc(out)+'</span>' : '<span class="none">nothing printed yet</span>');
+}
+
+
+/* =================== THE QUEUE, DRAWN SO THAT IT MOVES ===================
+   Every passenger, badge and node is one piece of the drawing that lives for
+   the whole run. A step says where each piece IS; the stylesheet glides it
+   there. So Next moves the picture, and Back or a jump along the rail lands
+   on exactly the picture that step always has. Nothing is ever shown by a
+   timer: with motion switched off the pieces are simply already in place.
+
+   One step's state (indexes are always counted from 0 in here):
+     q:{a:{f,r,mem:[…]}}   the two indexes and what each cell holds in memory
+     i:{q:'a',k:2}         display's loop index, or absent
+     c:{13:{p:'cell',q:'a',k:0}}   where each passenger is:
+        wait,i · item · cell,q,k · out,i · away
+     h:{13:'w'}            w = just written · pick = leaving · rd = being read
+     no:22                 the one that was refused
+     q.a.lin = 1           a plain queue: past r means empty, never wrapped
+     q.a.none = 1          draw the indexes but nobody in the boxes
+     d:{13:.35}            a passenger's delay, so an index can move first  */
+var NS='http://www.w3.org/2000/svg';
+function sv(tag,at,par,txt){
+  var e=document.createElementNS(NS,tag);
+  for(var k in (at||{})) e.setAttribute(k,at[k]);
+  if(txt!==undefined) e.textContent=txt;
+  if(par) par.appendChild(e);
+  return e;
+}
+function at(e,x,y,sc){ e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'+(sc!==undefined?' scale('+sc+')':''); }
+function cls(e,c){ e.setAttribute('class',c); }
+function svgOf(host,w,h,label){
+  host.classList.add('qvhost');
+  host.style.setProperty('--qw',w+'px');
+  return sv('svg',{viewBox:'0 0 '+w+' '+h,'class':'qvsvg',role:'img','aria-label':label||'The queue'},host);
+}
+/* the row a chip sits in when it is not in a cell */
+var TRAY=.74;
+
+function mkChip(svg,id,lab){
+  var g=sv('g',{'class':'qva qvchip off'},svg), n=sv('g',{'class':'qvin'},g);
+  sv('rect',{x:-23,y:-19,width:46,height:38,rx:8},n);
+  sv('text',{x:0,y:6,'class':'qvt'},n,lab===undefined?id:lab);
+  return g;
+}
+function paintChip(g,s,id,vis){
+  var h=(s.h||{})[id]||'';
+  cls(g,'qva qvchip'+(vis?'':' off')+(h?' '+h:'')+(String(s.no)===String(id)?' no':''));
+  g.style.setProperty('--d',((s.d||{})[id]||0)+'s');
+}
+/* a badge: name = value, with a stem up to the box it indexes */
+function mkBadge(svg,kind){
+  var g=sv('g',{'class':'qva qvbadge '+kind},svg);
+  sv('line',{'class':'qvstem'},g); sv('path',{'class':'qvtip'},g);
+  sv('rect',{rx:5,height:19,y:0},g); sv('text',{x:0,y:13.5},g);
+  return g;
+}
+function paintBadge(g,kind,txt,chg){
+  cls(g,'qva qvbadge '+kind+(chg?' chg':''));
+  var w=Math.round(txt.length*7.1+13), r=g.childNodes[2];
+  r.setAttribute('width',w); r.setAttribute('x',-w/2);
+  g.childNodes[3].textContent=txt;
+}
+function stem(g,ox,y1,y2){          /* from the badge (y1) to the tip (y2) */
+  var l=g.childNodes[0], t=g.childNodes[1], up=y2<y1?1:-1;
+  l.setAttribute('x1',ox); l.setAttribute('x2',ox); l.setAttribute('y1',y1); l.setAttribute('y2',y2+5*up);
+  t.setAttribute('d','M'+ox+','+y2+' l-4.5,'+(7*up)+' h9 z');
+}
+/* Badges that point at one place, nearest first. Each gets its own arrow, and
+   a nearer badge steps aside so that it never covers a farther one's arrow. */
+function fan(gs,flip){
+  var n=gs.length, S=n===1?[0]:n===2?[-12,12]:n===3?[-17,0,17]:n===4?[-21,-7,7,21]:[-24,-12,0,12,24];
+  return gs.map(function(g,a){
+    var hw=g.childNodes[2].getAttribute('width')/2, x=a<n-1?Math.min(0,S[a+1]-5-hw):Math.max(0,S[a]-hw+7), ox=S[a]-x;
+    return flip?{x:-x,ox:-ox}:{x:x,ox:ox};
+  });
+}
+function idxName(o,k){ return k<0 ? (o.base?'NULL':'\u22121') : String(k+(o.base||0)); }
+function liveCells(q,n){
+  var L={}; if(!q || q.f===null || q.f<0 || q.none || (q.lin && q.f>q.r)) return L;
+  var k=q.f, c=0; while(c++<=n){ L[k]=1; if(k===q.r) break; k=(k+1)%n; }
+  return L;
+}
+
+/* those still to come stand in order, next to the label; each step closes up */
+function waitRank(s,ids){
+  var w=ids.filter(function(id){ var c=(s.c||{})[id]; return c&&c.p==='wait'; }).sort(function(a,b){ return s.c[a].i-s.c[b].i; }), r={n:w.length};
+  w.forEach(function(id,k){ r[id]=k; }); return r;
+}
+function anyOut(s){ for(var id in (s.c||{})) if(s.c[id].p==='out') return true; return false; }
+
+/* ---------- a queue as a row of boxes ----------
+   o: q ids · n cells · base (1 = the exam's counting) · more (the array goes
+   on) · lanes · names · item · wait [ids] · out (tray) · cw · blank */
+function RowView(host,o){
+  var cw=o.cw||54, gp=6, step=cw+gp, ids=o.ids||[], qs=o.q||['a'], lanes=o.lanes||['f','r'];
+  var nm=o.names||{f:'f',r:'r',i:'i'};
+  var x0=(o.label?30:8), gh=(o.ghost===false?0:step), xc=x0+gh;
+  var W=xc+o.n*step+(o.more?30:0)+(o.padr||12);
+  if(o.minw && W<o.minw){ xc+=(o.minw-W)/2; x0+=(o.minw-W)/2; W=o.minw; }
+  var top=(o.item||o.wait)?48:4, LH=24, blk=17+46+8+lanes.length*LH+(qs.length>1?12:4);
+  var H=top+blk*qs.length+(o.out?44:0);
+  var svg=svgOf(host,W,H,o.aria);
+  var cellY=function(j){ return top+blk*j+17; };
+  var cx=function(k){ return k<0 ? xc-gh/2-3 : xc+k*step+cw/2; };
+  var cells={}, badges={}, chips={}, cap={};
+
+  if(o.item){
+    sv('text',{x:W-62,y:26,'class':'qvcap e'},svg,'item');
+    sv('rect',{x:W-54,y:6,width:42,height:34,rx:7,'class':'qvslot'},svg);
+  }
+  if(o.wait){
+    cap.wait=sv('text',{x:W-14-o.wait.length*38-6,y:27,'class':'qvcap e'},svg,o.waitcap||'to come');
+  }
+  if(o.out) cap.out=sv('text',{x:x0,y:H-17,'class':'qvcap'},svg,o.outcap||'served');
+  qs.forEach(function(q,j){
+    var y=cellY(j); cells[q]=[];
+    if(o.label) sv('text',{x:x0-8,y:y+29,'class':'qvlab e'},svg,q);
+    if(gh){
+      sv('rect',{x:cx(-1)-cw/2+6,y:y+4,width:cw-12,height:38,rx:7,'class':'qvghost'},svg);
+      sv('text',{x:cx(-1),y:y-5,'class':'qvix'},svg,idxName(o,-1));
+    }
+    for(var k=0;k<o.n;k++){
+      var r=sv('rect',{x:cx(k)-cw/2,y:y,width:cw,height:46,rx:8,'class':'qvcell'},svg);
+      sv('text',{x:cx(k),y:y-5,'class':'qvix'},svg,idxName(o,k));
+      var t=sv('text',{x:cx(k),y:y+29,'class':'qvmem'},svg,'');
+      cells[q].push({r:r,t:t});
+    }
+    if(o.more) sv('text',{x:cx(o.n)-cw/2+10,y:y+27,'class':'qvmore'},svg,'\u22EF');
+  });
+  ids.forEach(function(id){ chips[id]=mkChip(svg,id,(o.lab||{})[id]); });
+  qs.forEach(function(q){
+    badges[q]={};
+    lanes.slice().reverse().forEach(function(b){ badges[q][b]=mkBadge(svg,b); });
+  });
+  var rank={};
+  function chipAt(c,id){
+    if(!c) return null;
+    if(c.p==='cell') return [cx(c.k),cellY(qs.indexOf(c.q||qs[0]))+23,1];
+    if(c.p==='wait') return o.wait ? [W-14-o.wait.length*38+21+(rank[id]||0)*38,22,TRAY] : null;
+    if(c.p==='item') return o.item ? [W-33,23,TRAY] : null;
+    if(c.p==='out')  return o.out ? [x0+(o.outx||54)+c.i*38+17,H-22,TRAY] : null;
+    return null;
+  }
+  function paint(s,prev){
+    qs.forEach(function(q,j){
+      var S=s.q[q]||{f:null,r:null,mem:[]}, P=prev&&prev.q[q], live=liveCells(S,o.n), y=cellY(j);
+      for(var k=0;k<o.n;k++){
+        var m=S.mem?S.mem[k]:undefined, has=!(m===undefined||m===null||m===''), c=cells[q][k];
+        cls(c.r,'qvcell'+(live[k]?' live':(has&&!o.blank?' dead':''))+((s.free&&s.free.indexOf(k)>=0)?' free':''));
+        c.t.textContent=(has&&!(o.blank&&!live[k]))?m:'';
+      }
+      var here={};
+      lanes.forEach(function(b,ln){
+        var g=badges[q][b], v=b==='i' ? (s.i&&(s.i.q||qs[0])===q?s.i.k:null) : S[b];
+        var hid=(v===null||v===undefined);
+        var pv=P ? (b==='i'?(prev.i&&(prev.i.q||qs[0])===q?prev.i.k:null):P[b]) : v;
+        if(hid){ cls(g,'qva qvbadge '+b+' off'); if(b!=='i') at(g,cx(-1),y+54+ln*LH); return; }
+        paintBadge(g,b,(nm[b]||b)+' = '+idxName(o,v),prev&&pv!==v);
+        var k=Math.min(v,o.n); (here[k]=here[k]||[]).push([g,ln]);
+      });
+      Object.keys(here).forEach(function(k){
+        fan(here[k].map(function(e){ return e[0]; }),k<0||(!gh&&+k===0)).forEach(function(w,a){
+          var g=here[k][a][0], ln=here[k][a][1];
+          at(g,cx(+k)+w.x,y+54+ln*LH); stem(g,w.ox,0,-6-ln*LH);
+        });
+      });
+    });
+    rank=waitRank(s,ids);
+    if(cap.wait) cls(cap.wait,'qvcap e'+(rank.n?'':' gone'));
+    if(cap.out) cls(cap.out,'qvcap'+(anyOut(s)?'':' gone'));
+    ids.forEach(function(id){
+      var c=(s.c||{})[id], p=chipAt(c,id), g=chips[id];
+      paintChip(g,s,id,!!p);
+      if(p) at(g,p[0],p[1],p[2]);
+      else at(g,(c&&c.p==='away')?W+30:W-33,22,TRAY);
+    });
+  }
+  return {paint:paint,svg:svg,prep:function(){}};
+}
+
+/* ---------- a circular queue as a ring ----------
+   Cells sit clockwise from 0 at the top. A badge's angle is worked out once,
+   for the whole run, so going from the last place to the first carries on
+   round the ring instead of flying back across it. */
+function RingView(host,o){
+  var n=o.n, RC=98, RB=147, RX=60, ids=o.ids||[], nm=o.names||{f:'f',r:'r'}, sp=360/n;
+  var W=400, top=o.item?0:0, H=(o.out?388:342), CX=200, CY=170;
+  var svg=svgOf(host,W,H,o.aria||'The queue as a ring');
+  var pol=function(a,R){ var t=a*Math.PI/180; return [CX+R*Math.sin(t),CY-R*Math.cos(t)]; };
+  var arcs=[], cells=[], chips={}, badges={}, ang=[], fl=[];
+  var ctr=sv('g',{},svg);
+  for(var k=0;k<n;k++){
+    var a1=k*sp+sp*.34, a2=(k+1)*sp-sp*.34, p1=pol(a1,RC), p2=pol(a2,RC), t2=(a2)*Math.PI/180;
+    var g=sv('g',{'class':'qvarc'+(k===n-1?' wrap':'')},svg);
+    sv('path',{d:'M'+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' A'+RC+','+RC+' 0 0 1 '+p2[0].toFixed(1)+','+p2[1].toFixed(1)},g);
+    sv('path',{'class':'hd',d:'M7,0 l-9,-5 v10 z',transform:'translate('+p2[0].toFixed(1)+','+p2[1].toFixed(1)+') rotate('+a2.toFixed(1)+')'},g);
+    arcs.push(g);
+  }
+  if(o.item){
+    sv('text',{x:14,y:20,'class':'qvcap'},svg,'item');
+    sv('rect',{x:12,y:27,width:42,height:34,rx:7,'class':'qvslot'},svg);
+  }
+  var capOut=o.out?sv('text',{x:14,y:H-13,'class':'qvcap'},svg,o.outcap||'served'):null;
+  var gp=[25,228];
+  sv('rect',{x:gp[0]-20,y:gp[1]-17,width:40,height:34,rx:7,'class':'qvghost'},svg);
+  sv('text',{x:gp[0],y:gp[1]+4,'class':'qvix'},svg,idxName(o,-1));
+  for(k=0;k<n;k++){
+    var c=pol(k*sp,RC), x=pol(k*sp,RX);
+    var r=sv('rect',{x:c[0]-27,y:c[1]-23,width:54,height:46,rx:8,'class':'qvcell'},svg);
+    var t=sv('text',{x:c[0],y:c[1]+6,'class':'qvmem'},svg,'');
+    sv('text',{x:x[0],y:x[1]+4,'class':'qvix big'},svg,idxName(o,k));
+    cells.push({r:r,t:t});
+  }
+  ids.forEach(function(id){ chips[id]=mkChip(svg,id,(o.lab||{})[id]); });
+  ['r','f'].forEach(function(b){
+    var g=sv('g',{'class':'qva qvbadge '+b},svg);
+    sv('line',{'class':'qvstem'},g); sv('path',{'class':'qvtip'},g);
+    sv('rect',{rx:5,height:19,y:-9.5},g); sv('text',{x:0,y:4},g);
+    badges[b]=g;
+  });
+  /* where a badge stands: an angle and a distance from the middle. At −1 it
+     parks beside the dashed box. f keeps a little anticlockwise of its cell
+     and r a little clockwise, so they never cover each other. */
+  /* a badge is wider than it is tall, so it stands further out at the sides */
+  function out(a){ var t=Math.sin(a*Math.PI/180); return RB+22*t*t; }
+  function want(b,v){
+    if(v===null||v===undefined||v<0){ return b==='f' ? {a:260,R:173,park:1} : {a:243.7,R:190,park:1}; }
+    var a=v*sp+(b==='f'?-13.5:13.5); return {a:a,R:out(a)};
+  }
+  function prep(steps){
+    ang=[]; var cur={f:null,r:null};
+    steps.forEach(function(s){
+      var S=s.q[o.q||'a']||{f:-1,r:-1}, row={};
+      ['f','r'].forEach(function(b){
+        var w=want(b,S[b]), a=w.a;
+        if(cur[b]!==null) a+=360*Math.round((cur[b]-a)/360);
+        cur[b]=a; row[b]={a:a,R:w.R,park:w.park};
+      });
+      ang.push(row);
+    });
+  }
+  function paint(s,prev,i){
+    var S=s.q[o.q||'a'], P=prev&&prev.q[o.q||'a'], live=liveCells(S,n);
+    cells.forEach(function(c,k){
+      var m=S.mem?S.mem[k]:undefined, has=!(m===undefined||m===null||m==='');
+      cls(c.r,'qvcell'+(live[k]?' live':(has&&!o.blank?' dead':''))+((s.free&&s.free.indexOf(k)>=0)?' free':''));
+      c.t.textContent=(has&&!(o.blank&&!live[k]))?m:'';
+    });
+    arcs.forEach(function(g,k){
+      var hot=P && ((P.f===k&&S.f===(k+1)%n)||(P.r===k&&S.r===(k+1)%n)||(P.f===(k+1)%n&&S.f===k&&s.bk)||(P.r===(k+1)%n&&S.r===k&&s.bk));
+      cls(g,'qvarc'+(k===n-1?' wrap':'')+(hot?' on':'')+(s.look===k?' on':''));
+    });
+    ['f','r'].forEach(function(b){
+      var g=badges[b], w=ang[i][b], none=S[b]===null||S[b]===undefined, txt=none?'':(nm[b]||b)+' = '+idxName(o,S[b]);
+      cls(g,'qva qvbadge '+b+(P&&P[b]!==S[b]?' chg':'')+(w.park?' parked':'')+(none?' off':''));
+      var wd=Math.round(txt.length*7.1+13), r=g.childNodes[2];
+      r.setAttribute('width',wd); r.setAttribute('x',-wd/2); g.childNodes[3].textContent=txt;
+      /* the same list of functions every time, so the glide follows the ring */
+      g.style.transform='translate('+CX+'px,'+CY+'px) rotate('+w.a.toFixed(2)+'deg) translate(0px,'+(-w.R)+'px) rotate('+(-w.a).toFixed(2)+'deg)';
+      /* the stem points from the badge to its own cell */
+      if(w.park){ g.childNodes[0].setAttribute('visibility','hidden'); g.childNodes[1].setAttribute('visibility','hidden'); }
+      else{
+        var bp=pol(w.a,w.R), cp=pol(S[b]*sp,RC), dx=cp[0]-bp[0], dy=cp[1]-bp[1], L=Math.sqrt(dx*dx+dy*dy);
+        var ux=dx/L, uy=dy/L, ex=edge(bp,cp);
+        var l=g.childNodes[0], t=g.childNodes[1];
+        l.setAttribute('visibility','visible'); t.setAttribute('visibility','visible');
+        l.setAttribute('x1',0); l.setAttribute('y1',0); l.setAttribute('x2',(ex[0]-bp[0]-ux*4).toFixed(1)); l.setAttribute('y2',(ex[1]-bp[1]-uy*4).toFixed(1));
+        t.setAttribute('d','M0,0 l-8,-4.5 v9 z');
+        t.setAttribute('transform','translate('+(ex[0]-bp[0]).toFixed(1)+','+(ex[1]-bp[1]).toFixed(1)+') rotate('+(Math.atan2(uy,ux)*180/Math.PI).toFixed(1)+')');
+      }
+    });
+    if(capOut) cls(capOut,'qvcap'+(anyOut(s)?'':' gone'));
+    ids.forEach(function(id){
+      var c=(s.c||{})[id], g=chips[id], p=null;
+      if(c&&c.p==='cell'){ var q=pol(c.k*sp,RC); p=[q[0],q[1],1]; }
+      else if(c&&c.p==='item'&&o.item) p=[33,44,TRAY];
+      else if(c&&c.p==='out'&&o.out) p=[14+(o.outx||54)+c.i*37+17,H-18,TRAY];
+      paintChip(g,s,id,!!p);
+      if(p) at(g,p[0],p[1],p[2]); else at(g,o.item?33:CX,o.item?44:-24,TRAY);
+    });
+  }
+  /* where the line from the badge meets the cell's box */
+  function edge(bp,cp){
+    var dx=bp[0]-cp[0], dy=bp[1]-cp[1], hx=28.5, hy=24.5;
+    var k=Math.min(hx/Math.max(Math.abs(dx),.01),hy/Math.max(Math.abs(dy),.01));
+    return [cp[0]+dx*k,cp[1]+dy*k];
+  }
+  return {paint:paint,prep:prep,svg:svg};
+}
+
+/* ---------- a queue as a linked list ----------
+   s.L = {nodes:{id:{s:slot, y:'row'|'new', d:'?'|value, n:'?'|null|id, st}},
+          nul:slot of the NULL box, front:id|null, rear:…, temp:…, nw:…, p:…}
+   A pointer that is not in s.L does not exist yet at that step. */
+function ListView(host,o){
+  var NW=84, NH=44, DX=56, ST=o.step||122, X0=o.x0||26, ROW=o.top||74, NEW=ROW+104;
+  var W=X0*2+ST*(o.slots-1)+NW, H=o.h||(o.staged===false?ROW+NH+44:NEW+NH+34);
+  var svg=svgOf(host,W,H,o.aria||'The queue as a linked list');
+  var nx=function(k){ return X0+k*ST; };
+  var links={}, nodes={}, ptr={};
+  var plate=sv('g',{'class':'qva qvnull'},svg);
+  sv('rect',{x:0,y:-15,width:52,height:30,rx:6},plate); sv('text',{x:26,y:4.5},plate,'NULL');
+  o.ids.forEach(function(id){
+    links[id]=sv('g',{'class':'qvlink off'},svg);
+    sv('path',{'class':'ln'},links[id]); sv('path',{'class':'hd'},links[id]);
+  });
+  o.ids.forEach(function(id){
+    var g=sv('g',{'class':'qva qvnode off'},svg);
+    sv('rect',{width:NW,height:NH,rx:8,'class':'bx'},g);
+    sv('line',{x1:DX,x2:DX,y1:0,y2:NH,'class':'dv'},g);
+    sv('text',{x:DX/2,y:28,'class':'dt'},g,''); sv('text',{x:DX+14,y:28,'class':'nt'},g,'');
+    sv('circle',{cx:DX+14,cy:NH/2,r:4.5,'class':'dot'},g);
+    nodes[id]=g;
+  });
+  ['nw','temp','p','rear','front'].forEach(function(k){ ptr[k]=mkBadge(svg,'p'+k); });
+  function paint(s,prev){
+    var L=s.L, P=prev&&prev.L;
+    var yOf=function(nd){ return nd.y==='new'?NEW:ROW; };
+    var xNul=nx(L.nul)+4;
+    at(plate,xNul,ROW+NH/2);
+    cls(plate,'qva qvnull'+(L.nul===undefined?' off':''));
+    o.ids.forEach(function(id){
+      var nd=L.nodes[id], g=nodes[id], k=links[id];
+      if(!nd){ cls(g,'qva qvnode off'); cls(k,'qvlink off'); at(g,nx((o.home||{})[id]||0),NEW+26); return; }
+      cls(g,'qva qvnode'+(nd.st?' '+nd.st:''));
+      at(g,nx(nd.s),yOf(nd)+(nd.st==='gone'?-34:0));
+      g.childNodes[2].textContent=nd.d===undefined?id:nd.d;
+      var inrow=nd.y!=='new', drawn=(nd.n!==null && nd.n!=='?') || (nd.n===null && inrow && L.nul===nd.s+1);
+      g.childNodes[3].textContent=nd.n==='?'?'?':(nd.n===null&&!drawn?'\u2715':'');
+      g.childNodes[4].setAttribute('visibility',drawn?'visible':'hidden');
+      if(!drawn||nd.st==='gone'){ cls(k,'qvlink off'); return; }
+      var x1=nx(nd.s)+DX+14, y1=yOf(nd)+NH/2, x2, y2;
+      if(nd.n===null){ x2=xNul-2; y2=ROW+NH/2; } else { var to=L.nodes[nd.n]; x2=nx(to.s)-2; y2=yOf(to)+NH/2; }
+      cls(k,'qvlink'+(P&&P.nodes[id]&&P.nodes[id].n!==nd.n?' chg':'')+(nd.st==='temp'?' fade':''));
+      k.childNodes[0].setAttribute('d',y1===y2?'M'+x1+','+y1+' H'+(x2-6):'M'+x1+','+y1+' C'+(x1+40)+','+y1+' '+(x2-46)+','+y2+' '+(x2-6)+','+y2);
+      k.childNodes[1].setAttribute('d','M'+x2+','+y2+' l-9,-5 v10 z');
+    });
+    var here={};
+    ['front','rear','temp','nw','p'].forEach(function(k){
+      var g=ptr[k];
+      if(!L.hasOwnProperty(k)){ cls(g,'qva qvbadge p'+k+' off'); return; }
+      var v=L[k], nd=v===null?null:L.nodes[v];
+      paintBadge(g,'p'+k,k,P&&P[k]!==v);
+      var x=v===null ? xNul+26 : nx(nd.s)+DX/2, y, tip, y0=v===null?ROW+7:(yOf(nd)), yb=v===null?ROW+NH-7:(yOf(nd)+NH), up=k==='rear'||k==='nw';
+      if(k==='front'){ y=ROW-37; tip=y0-3; }
+      else if(k==='temp'||k==='p'){ y=ROW-65; tip=y0-3; }
+      else if(k==='rear'){ y=ROW+NH+18; tip=yb+3; }
+      else { y=yb+(nd&&nd.y==='new'?12:42); tip=yb+3; }
+      var at_=(up?'u':'d')+v; (here[at_]=here[at_]||[]).push({g:g,x:x,y:y,tip:tip});
+    });
+    /* front is nearer than temp and p, rear is nearer than nw: the order above */
+    Object.keys(here).forEach(function(h){
+      fan(here[h].map(function(e){ return e.g; })).forEach(function(w,a){
+        var e=here[h][a]; at(e.g,e.x+w.x,e.y); stem(e.g,w.ox,e.tip>e.y?19:0,e.tip-e.y);
+      });
+    });
+  }
+  return {paint:paint,prep:function(){},svg:svg};
+}
+
+/* ---------- a trace table that fills in as the run goes ----------
+   rows: [[cells…]…]; asis = 1 keeps the heads in their own letters (P.s, not
+   P.S). A step's `row` is the last row that may be read; a step without one
+   keeps the row of the step before it (picSim), row:-1 empties the table. Every
+   row is laid out from the start, hidden, so nothing below it moves. */
+function traceTable(host,heads,rows,asis){
+  if(!host) return function(){};
+  var h='<table class="qvtt'+(asis?' asis':'')+'"><thead><tr>'+heads.map(function(x){ return '<th>'+x+'</th>'; }).join('')+'</tr></thead><tbody>';
+  rows.forEach(function(r){ h+='<tr class="fut">'+r.map(function(c){ return '<td>'+c+'</td>'; }).join('')+'</tr>'; });
+  host.innerHTML=h+'</tbody></table>';
+  var trs=$$('tbody tr',host);
+  return function(k){
+    trs.forEach(function(t,i){ t.className=i>k?'fut':(i===k?'now':''); });
+  };
+}
+
+/* ---------- a picture-only simulator (no listing) ---------- */
+/* the live table row of step i: its own, or that of the last step before it that has one */
+function rowAt(steps,i){
+  while(i>=0 && (steps[i].row===undefined || steps[i].row===null)) i--;
+  return i<0?-1:steps[i].row;
+}
+function picSim(o){
+  var root=$(o.el); if(!root) return null;
+  var steps=o.steps, api;
+  o.views.forEach(function(v){ v.prep(steps); });
+  api=Sim.make({el:root,name:o.name,steps:steps,play:o.play||1500,
+    group:function(s){ return s.g||''; },
+    render:function(s,i,a){
+      o.views.forEach(function(v){ v.paint(s,i?steps[i-1]:null,i); });
+      if(o.table) o.table(rowAt(steps,i));
+      if(o.after) o.after(s,i);
+      a.msg(s.msg);
+      if(s.w) a.watch(s.w);
+    },
+    onFit:function(){ capReserve(root,steps); }});
+  api.load=function(ns){
+    steps.length=0; Array.prototype.push.apply(steps,ns);
+    o.views.forEach(function(v){ v.prep(steps); });
+    api.reset(); capReserve(root,steps);
+  };
+  capReserve(root,steps); watchCap(root,steps);
+  SIMS.push(api);                                   /* refitted when the window or the fonts change */
+  settle(root);
+  return api;
+}
+/* a simulator with a listing: the same drawing, driven line by line */
+/* alg:1 = the listing is numbered steps in words, not C++ */
+function runSim(o){
+  var root=$(o.el); if(!root) return null;
+  var cn=$('.prqcon',root), cur=o.steps;
+  conReserve(cn,cur);
+  o.views.forEach(function(v){ v.prep(cur); });
+  var api=codeSim({el:o.el,alg:o.alg,keys:o.keys,key:o.key,name:o.name,steps:cur,play:o.play||1100,
+    render:function(s,i,a){
+      o.views.forEach(function(v){ v.paint(s,i?cur[i-1]:null,i); });
+      if(cn) con(cn,s.out);
+      a.msg(s.msg); a.watch(s.w||[]);
+    }});
+  var ld=api.load;
+  api.load=function(k,ns){ cur=ns; conReserve(cn,ns); o.views.forEach(function(v){ v.prep(ns); }); ld(k,ns); };
+  settle(root);
+  return api;
+}
+/* the first picture is simply there; only later steps glide */
+function settle(root){
+  root.classList.add('qvstill');
+  void root.offsetWidth;
+  setTimeout(function(){ root.classList.remove('qvstill'); },60);
+}
+
+/* ---------- writing a run down ----------
+   A Run keeps the state and appends a copy of it for every step. */
+function Run(key){ this.L=key?finder(key):null; this.steps=[]; this.s={q:{},c:{},out:''}; this.g=''; }
+Run.prototype.add=function(line,msg,x){
+  var t=clone(this.s);
+  /* a line is its text, or [text, from] for one that stands more than once */
+  if(line!==null) t.l=typeof line==='number'?line:(typeof line==='string'?this.L(line):this.L(line[0],line[1]));
+  t.msg=msg; t.g=this.g;
+  if(this.watch) t.w=this.watch(t);
+  for(var k in (x||{})) t[k]=x[k];
+  this.steps.push(t);
+  return t;
+};
+function X(s){ return '<span class="prqx">'+s+'</span>'; }
+
+/* a mode bar: one button per run */
+function modeBar(sel,fn){
+  var bar=$(sel); if(!bar) return;
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.skmb'); if(!b) return;
+    $$('.skmb',bar).forEach(function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); });
+    fn(b.getAttribute('data-m'));
+  });
+}
+/* procedures in the exam's own words, printed as they stand */
+$$('pre.prqcode.alg[data-src]').forEach(function(pre){
+  pre.innerHTML=SRC[pre.getAttribute('data-src')].map(function(t){
+    return '<span class="prql inert"><span class="g"></span><span class="x">'+hlAlg(t)+'</span><span class="pp"></span></span>';
+  }).join('');
+});
+
+/* ================= the drawings of this page =================
+   ArrView: rows of boxes. A value is one piece (a chip) that lives for the
+   whole run, so a shift is seen as a slide. A box whose value was copied away
+   keeps a faded old copy until something is written over it, as in memory.
+
+   One step's state:
+     c:{9:{r:'now',k:2}}   where each moving chip is; k may also be lifted:
+                           {r:'now',k:2,up:1} floats above box k (that is temp)
+     m:['',…]              the faded old copies in the moving row
+     fx:{in:[1,2,3]}       the values of a row whose chips never move
+     h:{9:'rd'}            chip colours: pick moved · rd being inserted · no wrong
+     fh:{in:{0:'no'}}      the same for a fixed row, by box
+     bd:{k:1,ptr:0}        badges; absent = the variable does not exist now
+     band:{now:[0,2,'ok']} the boxes the claim is about, and whether it holds
+     best:8                the value in the slot, where there is one            */
+function ArrView(host,o){
+  var cw=50, gp=6, st=cw+gp, LH=24, rows=o.rows, lanes=o.lanes||[], n=o.n, nm=o.names||{};
+  var hov=(o.hover||o.slot)?52:0, xc=o.ghost?st+10:14;
+  var W=xc+n*st+(o.past?st-6:8), y=hov, top={}, j;
+  rows.forEach(function(r){ y+=r.label?36:22; top[r.k]=y; y+=46+(r===rows[rows.length-1]?8:16); });
+  var last=top[rows[rows.length-1].k], H=lanes.length?last+46+14+lanes.length*LH:y+2;
+  var svg=svgOf(host,W,H,o.aria);
+  var cx=function(k){ return k<0?xc-st/2+3:xc+k*st+cw/2; };
+  var bands={}, mem=[], fixed={}, chips={}, badges={}, cells={}, tag=null, slot=null;
+  rows.forEach(function(r){
+    bands[r.k]=sv('rect',{y:top[r.k]-20,height:72,rx:10,'class':'lvband off'},svg);
+  });
+  rows.forEach(function(r){
+    var t=top[r.k];
+    if(r.label) sv('text',{x:xc-4,y:t-25,'class':'qvcap'},svg,r.label);
+    if(o.ghost && !r.fix){
+      sv('rect',{x:cx(-1)-20,y:t+4,width:40,height:38,rx:7,'class':'qvghost'},svg);
+      sv('text',{x:cx(-1),y:t-5,'class':'qvix'},svg,'\u22121');
+    }
+    cells[r.k]=[];
+    for(var k=0;k<n;k++){
+      cells[r.k].push([sv('rect',{x:cx(k)-cw/2,y:t,width:cw,height:46,rx:8,'class':'qvcell'},svg),
+                       sv('text',{x:cx(k),y:t-5,'class':'qvix'},svg,String(k))]);
+      if(!r.fix) mem.push(sv('text',{x:cx(k),y:t+29,'class':'qvmem'},svg,''));
+    }
+  });
+  rows.forEach(function(r){
+    if(!r.fix) return;
+    fixed[r.k]=[];
+    for(var k=0;k<n;k++){ var g=mkChip(svg,'',''); at(g,cx(k),top[r.k]+23,1); fixed[r.k].push(g); }
+  });
+  if(o.slot){
+    var sl=sv('g',{'class':'lvtag','data-ov':'label:slot'},svg);
+    sv('text',{x:cx(0)-cw/2+34,y:29},sl,o.slot);
+    sv('rect',{x:cx(0)-cw/2+42,y:2,width:50,height:42,rx:8,'class':'qvslot'},svg);
+    slot=mkChip(svg,'',''); at(slot,cx(0)-cw/2+67,23,1);
+  }
+  (o.ids||[]).forEach(function(id){ chips[id]=mkChip(svg,id,(o.lab||{})[id]); });
+  if(o.hover){
+    tag=sv('g',{'class':'qva lvtag off','data-ov':'label:temp'},svg);
+    sv('text',{x:0,y:5},tag,o.hover);
+  }
+  lanes.slice().reverse().forEach(function(b){ badges[b]=mkBadge(svg,b); });
+  function lab(g,t){ g.childNodes[0].childNodes[1].textContent=t; }
+  function paint(s,prev){
+    var P=prev||null, up=null;
+    rows.forEach(function(r){
+      var b=(s.band||{})[r.k], e=bands[r.k];
+      cls(e,'lvband '+(b?b[2]:'off'));
+      if(b){ e.setAttribute('x',cx(b[0])-cw/2-4); e.setAttribute('width',(b[1]-b[0])*st+cw+8); }
+      cells[r.k].forEach(function(c,k){
+        var live=r.len===undefined || !s.len || k<s.len;
+        cls(c[0],'qvcell'+(live?' live':' gone')); cls(c[1],'qvix'+(live?'':' gone'));
+      });
+      if(r.fix){
+        var v=(s.fx||{})[r.k]||[];
+        fixed[r.k].forEach(function(g,k){
+          var on=v[k]!==undefined&&v[k]!==null, h=((s.fh||{})[r.k]||{})[k]||'';
+          cls(g,'qva qvchip'+(on?'':' off')+(h?' '+h:'')); lab(g,on?v[k]:'');
+        });
+      }
+    });
+    mem.forEach(function(t,k){ t.textContent=(s.m&&s.m[k]!==undefined&&s.m[k]!==null)?s.m[k]:''; });
+    (o.ids||[]).forEach(function(id){
+      var c=(s.c||{})[id], g=chips[id], h=(s.h||{})[id]||'';
+      cls(g,'qva qvchip'+(c?'':' off')+(h?' '+h:''));
+      if(c){ at(g,cx(c.k),c.up?24:top[c.r||rows[rows.length-1].k]+23,1); if(c.up) up=c; }
+    });
+    if(tag){ cls(tag,'qva lvtag'+(up?'':' off')); if(up) at(tag,cx(up.k)-31,24); }
+    if(slot){ var has=s.best!==undefined&&s.best!==null; cls(slot,'qva qvchip'+(has?'':' off')+(s.bh?' '+s.bh:'')); lab(slot,has?s.best:''); }
+    var here={};
+    lanes.forEach(function(b,ln){
+      var g=badges[b], v=(s.bd||{})[b];
+      if(v===undefined||v===null){ cls(g,'qva qvbadge '+b+' off'); return; }
+      paintBadge(g,b,(nm[b]||b)+' = '+fmt(v),P&&(P.bd||{})[b]!==v);
+      (here[v]=here[v]||[]).push([g,ln]);
+    });
+    Object.keys(here).forEach(function(k){
+      fan(here[k].map(function(e){ return e[0]; }),k<0).forEach(function(w,a){
+        var g=here[k][a][0], ln=here[k][a][1];
+        at(g,cx(+k)+w.x,last+46+14+ln*LH); stem(g,w.ox,0,-7-ln*LH);
+      });
+    });
+  }
+  return {paint:paint,svg:svg,prep:function(){}};
+}
+
+/* ChainView: the five checks as boxes, and what joins them.
+   s.on = the checks known to be true · s.ln = the link that has just worked
+   s.m = are the maintenance links proved · s.init · s.end
+   s.no = every check is known to be false                                   */
+function ChainView(host,o){
+  var n=o.n, bw=56, bh=46, gap=34, x0=50, top=36, W=x0+n*bw+(n-1)*gap+gap+62, H=top+bh+34;
+  var svg=svgOf(host,W,H,o.aria), bx=function(k){ return x0+(k-1)*(bw+gap); }, mid=top+bh/2, box=[], lk=[], lt=[];
+  function arrow(x1,x2,key,ends,t){
+    var g=sv('g',{'class':'lvlink'},svg);
+    sv('path',{'class':'ln',d:'M'+x1+','+mid+' H'+(x2-6),'data-ovline':'link:'+key,'data-ends':ends},g);
+    sv('path',{'class':'hd',d:'M'+x2+','+mid+' l-9,-5 v10 z'},g);
+    lt.push(sv('text',{x:(x1+x2)/2-2,y:mid-10,'class':'lvlet','data-ov':'label:'+key},g,t));
+    return g;
+  }
+  var init=arrow(14,x0-3,'I','node:k1','I');
+  for(var k=1;k<=n;k++){
+    var g=sv('g',{'class':'lvnode','data-ov':'node:k'+k},svg);
+    sv('rect',{x:bx(k),y:top,width:bw,height:bh,rx:9,'data-ovbox':''},g);
+    box.push([g,sv('text',{x:bx(k)+bw/2,y:top+29,'class':'lvst'},g,'?')]);
+    sv('text',{x:bx(k)+bw/2,y:top-9,'class':'qvix'},svg,'k = '+k);
+    if(k<n) lk.push(arrow(bx(k)+bw+3,bx(k+1)-3,'M'+k,'node:k'+k+' node:k'+(k+1),'M'));
+  }
+  var fin=arrow(bx(n)+bw+3,bx(n)+bw+gap-3,'T','node:k'+n+' node:goal','T');
+  var goal=sv('g',{'class':'lvnode goal','data-ov':'node:goal'},svg);
+  sv('rect',{x:bx(n)+bw+gap,y:top,width:56,height:bh,rx:9,'data-ovbox':''},goal);
+  sv('text',{x:bx(n)+bw+gap+28,y:top+28,'class':'lvst sm'},goal,'goal');
+  sv('text',{x:W/2,y:H-8,'class':'lvkey'},svg,'I  initialisation      M  maintenance      T  termination');
+  function paint(s){
+    cls(init,'lvlink'+(s.init?' on':'')+(s.ln==='I'?' chg':''));
+    box.forEach(function(b,i){
+      var t=s.on.indexOf(i+1)>=0, w;
+      w=t?'true':s.no?'false':'?';
+      cls(b[0],'lvnode'+(t?' ok':s.no?' bad':'')+(s.now===i+1?' now':'')); b[0].setAttribute('data-st','k'+(i+1)+'='+w);
+      b[1].textContent=w;
+    });
+    lk.forEach(function(g,i){ cls(g,'lvlink'+(s.m?' on':'')+(s.ln===i+1?' chg':'')); });
+    cls(fin,'lvlink'+(s.end?' on chg':'')); cls(goal,'lvnode goal'+(s.end?' ok':'')); goal.setAttribute('data-st','goal='+(s.end?'true':'?'));
+  }
+  return {paint:paint,svg:svg,prep:function(){}};
+}
+
+/* ================= small helpers ================= */
+var V=[4,9,6,2,7], N=V.length;
+function list(a){ return a.map(fmt).join(' '); }
+function sortedUpTo(a,cnt){ for(var i=0;i+1<cnt;i++) if(a[i]>a[i+1]) return false; return true; }
+function sameSet(a,b){ return a.slice().sort(function(x,y){return x-y;}).join()===b.slice().sort(function(x,y){return x-y;}).join(); }
+function words(k){ return k===1?'The first box holds':'The first '+k+' boxes hold'; }
+function ptr0(a,k,temp){ var p=k-1; while(p>=0 && temp<a[p]) p--; return p; }
+/* one pass of the real function; gives back what moved */
+function pass(a,k){
+  var temp=a[k], p=k-1, moved=[];
+  while(p>=0 && temp<a[p]){ a[p+1]=a[p]; moved.unshift(a[p]); p--; }
+  a[p+1]=temp;
+  return {temp:temp,ptr:p,moved:moved};
+}
+function put(a){ var c={}; a.forEach(function(x,k){ c[x]={r:'now',k:k}; }); return c; }
+function hue(ids,k,h){ h=h||{}; ids.forEach(function(x){ h[x]=k; }); return h; }
+function Steps(){ this.L=[]; }
+Steps.prototype.add=function(s){ this.L.push(clone(s)); return this; };
+
+/* ================= 1 · five tests ================= */
+var TESTS=[[1,2,3],[2,9,4,7],[3,8,5,6,4],[1,6,6,2],V];
+function wrongSort(v){
+  var a=v.slice(), k=1, n=a.length;
+  while(k<n){
+    var temp=a[k], p=k-1;
+    while(p>0 && temp<a[p]){ a[p+1]=a[p]; p--; }
+    a[p+1]=temp; k++;
+  }
+  return a;
+}
+function testRows(){ return TESTS.map(function(t){ var o=wrongSort(t); return [list(t),list(o),sortedUpTo(o,o.length)?'yes':'<b class="lvno">no</b>',sameSet(t,o)?'yes':'<b class="lvno">no</b>']; }); }
+function genTests(){
+  var S=new Steps();
+  TESTS.forEach(function(t,i){
+    var o=wrongSort(t), ok=sortedUpTo(o,o.length), g='Test '+(i+1), bad={};
+    S.add({g:g,row:i-1,len:t.length,fx:{'in':t},msg:'Test '+(i+1)+'. The input is <b>'+list(t)+'</b>. What will come out?'});
+    if(!ok) for(var j=0;j+1<o.length;j++) if(o[j]>o[j+1]){ bad[j]='no'; bad[j+1]='no'; }
+    S.add({g:g,row:i,len:t.length,fx:{'in':t,out:o},fh:{out:bad},
+      msg:ok?'The output is <b>'+list(o)+'</b>. In order, and the same values. Test '+(i+1)+' passes.'
+            :'The output is <b>'+list(o)+'</b>. '+o[0]+' stands before '+o[1]+', so the values are not in order. Four tests passed, and the function is still <b>wrong</b>.'});
+  });
+  return S.L;
+}
+
+/* ================= 2 · check it at the top of every pass ================= */
+function holdRows(){
+  var a=V.slice(), R=[];
+  for(var k=1;k<=N;k++){
+    var A=a.slice(0,k);
+    R.push([k,list(A),sortedUpTo(a,k)?'yes':'no',sameSet(A,V.slice(0,k))?'yes':'no']);
+    if(k<N) pass(a,k);
+  }
+  return R;
+}
+function checkMsg(k,a){
+  if(k===1) return 'Check at k = 1, before the first pass. The first box holds <b>'+a[0]+'</b> now, and it held '+V[0]+' at the start.';
+  if(k===N) return 'Check at k = '+N+'. Now k &lt; n is false, so the loop ends here. The invariant is still true, and it covers <b>all '+N+' boxes</b>.';
+  return 'Check at k = '+k+'. '+words(k)+' <b>'+list(a.slice(0,k))+'</b>: in order, and the same values that started there.';
+}
+function genHold(){
+  var S=new Steps(), a=V.slice();
+  for(var k=1;k<=N;k++){
+    S.add({g:k<N?'k = '+k:'end',row:k-1,c:put(a),fx:{start:V},bd:{k:k},band:{start:[0,k-1,'ok'],now:[0,k-1,'ok']},msg:checkMsg(k,a)});
+    if(k===N) break;
+    var p=pass(a,k);
+    S.add({g:'k = '+k,row:k-1,c:put(a),fx:{start:V},bd:{k:k},h:hue([p.temp],'rd',hue(p.moved,'pick')),
+      msg:'The pass runs. '+(p.moved.length?'<b>'+p.temp+'</b> goes in front of '+(p.moved.length>1?p.moved.slice(0,-1).join(', ')+' and ':'')+p.moved[p.moved.length-1]+', and '+(p.moved.length>1?'they move':'the '+p.moved[0]+' moves')+' one place right.'
+        :'<b>'+p.temp+'</b> is not smaller than '+a[k-1]+', so it stays where it is.')});
+  }
+  return S.L;
+}
+
+/* ================= 3 · the chain ================= */
+function genChain(mode){
+  var S=new Steps(), on=[], k;
+  if(mode==='both'){
+    S.add({on:[],g:'start',msg:'Five checks, k = 1 to 5. At the start we know nothing about any of them.'});
+    on=[1]; S.add({on:on,init:1,ln:'I',now:1,g:'I',msg:'<b>Initialisation</b> proves the first check: true at k = 1.'});
+    for(k=2;k<=N;k++){
+      on=on.concat(k);
+      S.add({on:on,init:1,m:1,ln:k-1,now:k,g:'M',msg:'<b>Maintenance</b> says: true at one check makes it true at the next. It is true at k = '+(k-1)+', so it is true at <b>k = '+k+'</b>.'});
+    }
+    S.add({on:on,init:1,m:1,end:1,g:'T',msg:'At k = 5 the loop ends. <b>Termination</b> reads the invariant once more, and what it says there is the goal.'});
+  } else if(mode==='init'){
+    S.add({on:[],g:'start',msg:'Suppose we prove initialisation, and forget maintenance.'});
+    S.add({on:[1],init:1,ln:'I',now:1,g:'I',msg:'The first check is true at k = 1.'});
+    S.add({on:[1],init:1,now:2,g:'stop',msg:'Is it true at k = 2? A pass has run since then, and nothing we proved says what a pass does. <b>The chain stops at the first box.</b>'});
+  } else {
+    S.add({on:[],g:'start',msg:'Suppose we prove maintenance, and forget initialisation.'});
+    S.add({on:[],m:1,g:'M',msg:'Take the claim &ldquo;one of the first k boxes holds 50&rdquo;. A pass never loses a value, so if this is true at one check, it is true at the next. Maintenance is fine.'});
+    S.add({on:[],m:1,no:1,now:1,g:'stop',msg:'But in 4 9 6 2 7 it is false at k = 1, and at every other check. The links are there, and <b>nothing starts them</b>.'});
+  }
+  return S.L;
+}
+
+/* ================= 4 · one pass keeps it true, line by line ================= */
+function genIns(){
+  var R=new Run('ins'), S=R.s, a=V.slice(), n=N, k, temp, ptr, inv='&mdash;', D='&mdash;';
+  k=temp=ptr=undefined;
+  S.c={}; S.m=[]; S.bd={}; S.h={};
+  R.watch=function(){ return [['k',k===undefined?D:k],['temp',temp===undefined?D:temp],['ptr',ptr===undefined?D:fmt(ptr)],['invariant',inv]]; };
+  function bd(){ S.bd={}; if(k!==undefined) S.bd.k=k; if(ptr!==undefined) S.bd.ptr=ptr; }
+  R.g='main';
+  S.c=put(a);
+  R.add('int a[5] = {4, 9, 6, 2, 7};','Five values.');
+  R.add(['insertionSort(a, 5);',0],'main calls the function.');
+  R.add('void insertionSort(int a[], int n) {','n = 5.');
+  k=1; bd(); R.add('int k = 1;','k starts at 1. Box 0 is the part already done.');
+  while(true){
+    R.g=k<n?'k = '+k:'end'; inv='true'; S.h={};
+    R.add('while (k < n) {',(k===1?'<b>Initialisation.</b> ':k<n?'<b>The pass kept it true.</b> ':'<b>Termination.</b> ')+
+      (k<n?(k===1?'The first box holds '+a[0]+': in order, and the value that started there.':'The first '+k+' boxes hold '+list(a.slice(0,k))+': in order, and the values that started there.')
+          :'k &lt; n is false: k = 5 = n. The loop ends, and all 5 boxes hold '+list(a)+': in order, and the values that started there.'),
+      {cond:{ok:k<n},band:{now:[0,k-1,'ok']}});
+    if(!(k<n)) break;
+    inv='not promised here';
+    temp=a[k]; S.m=[]; S.m[k]=temp; S.c[temp]={r:'now',k:k,up:1}; S.h=hue([temp],'rd');
+    R.add('int temp = a[k];','temp takes <b>'+temp+'</b>. Box '+k+' keeps an old copy until something is written over it.');
+    ptr=k-1; bd();
+    R.add('int ptr = k - 1;','ptr starts at the last box of the done part.');
+    while(true){
+      var ok=ptr>=0 && temp<a[ptr];
+      R.add('while (ptr >= 0 && temp < a[ptr]) {',ptr<0?'ptr = &minus;1: there is no box left to look at. Everything in the done part was bigger than '+temp+'.'
+        :ok?temp+' &lt; '+a[ptr]+', so '+a[ptr]+' has to move right.'
+           :temp+' &lt; '+a[ptr]+' is false. '+(ptr===0?a[ptr]+' stays.':'The done part was in order, so everything left of '+a[ptr]+' is not bigger either.'),{cond:{ok:ok}});
+      if(!ok) break;
+      var v=a[ptr];
+      a[ptr+1]=v; S.c[v]={r:'now',k:ptr+1}; S.m[ptr+1]=null; S.m[ptr]=v; S.c[temp]={r:'now',k:ptr,up:1}; S.h[v]='pick';
+      R.add('a[ptr + 1] = a[ptr];',v+' is copied one place right. Box '+ptr+' now holds an old copy.'+(ptr===0?' The array reads <b>'+list(a)+'</b>, and '+temp+' is only in temp.':''));
+      ptr--; bd();
+      R.add('ptr--;','ptr moves one place left.');
+    }
+    a[ptr+1]=temp; S.c[temp]={r:'now',k:ptr+1}; S.m=[]; S.h=hue([temp],'rd',S.h);
+    R.add('a[ptr + 1] = temp;',ptr+1===k?'<b>'+temp+'</b> goes back into box '+k+'. Nothing had to move.':'<b>'+temp+'</b> goes into the gap. '+(ptr>=0?'Left of it nothing is bigger. ':'It is in box 0, so nothing is left of it. ')+'Right of it, up to box '+k+', everything is bigger.');
+    k++; bd();
+    R.add('k++;','k becomes <b>'+k+'</b>. Now &ldquo;the first k boxes&rdquo; takes in box '+(k-1)+' as well.');
+    temp=undefined; ptr=undefined; bd();                     /* the pass is over: both are gone at the next test */
+  }
+  k=undefined; bd(); inv='&mdash;'; S.h={};
+  R.add(['return 0;',0],'Back in main, and a is sorted.');
+  return R.steps;
+}
+
+/* ================= 7 · test a claim ================= */
+var CLAIM={
+  right:{of:function(a,k){ return sortedUpTo(a,k)&&sameSet(a.slice(0,k),V.slice(0,k)); },from:0,to:function(k){ return k-1; },show:function(a,k){ return list(a.slice(0,k)); }},
+  whole:{of:function(a){ return sortedUpTo(a,N)&&sameSet(a,V); },from:0,to:function(){ return N-1; },show:function(a){ return list(a); }},
+  first:{of:function(a){ return a[0]===V[0]; },from:0,to:function(){ return 0; },show:function(a){ return 'a[0] = '+a[0]; }},
+  weak:{of:function(a,k){ return sortedUpTo(a,k); },from:0,to:function(k){ return k-1; },show:function(a,k){ return list(a.slice(0,k)); }}
+};
+function claimRows(m){
+  var a=V.slice(), R=[], C=CLAIM[m], dead=false;
+  for(var k=1;k<=N;k++){
+    var ok=C.of(a,k);
+    R.push(dead?['','','']:[k,C.show(a,k),ok?'yes':'<b class="lvno">no</b>']);
+    if(!ok) dead=true;
+    if(k<N) pass(a,k);
+  }
+  return R;
+}
+function genClaim(m){
+  var S=new Steps(), a=V.slice(), C=CLAIM[m], T, k, ok;
+  function msg(){
+    if(m==='right') return k===1?'k = 1. One box, holding '+a[0]+'. True.':'k = '+k+'. '+words(k)+' '+list(a.slice(0,k))+': in order, and the values that started there. True.';
+    if(m==='whole') return 'k = 1. The array is still '+list(a)+'. It is <b>not</b> in order: 9 stands before 6.';
+    if(m==='first') return ok?'k = '+k+'. a[0] is '+a[0]+', the value it started with. True'+(k===1?', and it would be true at k = 1 for any input.':'.')
+                             :'k = 4. The pass before this check put 2 at the front. a[0] is '+a[0]+', and it started as '+V[0]+'. <b>False.</b>';
+    return k===1?'k = 1. One box is in order. True.':'k = '+k+'. '+list(a.slice(0,k))+' is in order. True.';
+  }
+  for(k=1;k<=N;k++){
+    ok=C.of(a,k); T={fx:{start:V},c:put(a),bd:{k:k},row:k-1,band:{now:[C.from,C.to(k),ok?'ok':'bad']}};
+    if(m==='right') T.band.start=[0,k-1,'ok'];
+    if(m==='first') T.band.start=[0,0,ok?'ok':'bad'];
+    if(!ok) T.h=m==='whole'?hue([9,6],'no'):hue([a[0]],'no');
+    T.g='check'; T.msg=msg(); S.add(T);
+    if(!ok) break;
+    if(k<N) pass(a,k);
+  }
+  T=clone(T); T.g='verdict';
+  T.msg={
+    right:'Now put k = n into it: all n boxes are in order and hold the values that started in them. That is the goal. <b>This claim passes all three parts</b>, as we proved.',
+    whole:'It fails before the first pass, so <b>initialisation</b> fails. This is the goal itself. It describes the end of the work, and an invariant has to be true at every check.',
+    first:'It was true three times and then a pass broke it, so <b>maintenance</b> fails. Three true checks proved nothing about the fourth.',
+    weak:'It never fails. But put k = n into it: the array is in order, and nothing says it holds the same values. zeroSort passes this claim too. It does not give the goal, so <b>termination</b> fails.'
+  }[m];
+  S.add(T);
+  return S.L;
+}
+
+/* ================= 8 · the largest so far ================= */
+var M=[5,2,8,6,9];
+function genMax(){
+  var R=new Run('mx'), S=R.s, a=M, n=a.length, i, best, inv='&mdash;', D='&mdash;', m;
+  S.fx={a:a.slice()}; S.fh={a:{}}; S.bd={}; S.best=null;
+  R.watch=function(){ return [['i',i===undefined?D:i],['best',best===undefined?D:best],['invariant',inv]]; };
+  R.g='main';
+  R.add('int a[5] = {5, 2, 8, 6, 9};','Five values.');
+  R.add('int m = maxOf(a, 5);','main calls the function.');
+  R.add('int maxOf(int a[], int n) {','n = 5.');
+  best=a[0]; S.best=best; R.add('int best = a[0];','best starts as the first value, <b>5</b>.',{bh:'pick',fh:{a:{0:'rd'}}});
+  i=1; S.bd={i:i}; R.add('int i = 1;','One box has been looked at.');
+  while(true){
+    R.g=i<n?'i = '+i:'end'; inv='true';
+    m=Math.max.apply(null,a.slice(0,i));
+    R.add('while (i < n) {',(i===1?'<b>Initialisation.</b> The first box holds 5, and best is 5.'
+        :i<n?'<b>The pass kept it true.</b> The largest of '+list(a.slice(0,i))+' is '+m+', and best is '+best+'.'
+        :'<b>Termination.</b> i &lt; n is false: i = 5 = n. The loop ends. The largest of all 5 values is '+m+', and best is '+best+'.'),
+      {cond:{ok:i<n},band:{a:[0,i-1,'ok']}});
+    if(!(i<n)) break;
+    inv='not promised here';
+    var up=a[i]>best, h={}; h[i]='rd';
+    R.add('if (a[i] > best)',a[i]+' &gt; '+best+(up?', so best is too small now.':' is false. best is still the largest.'),{cond:{ok:up},fh:{a:h}});
+    if(up){ best=a[i]; S.best=best; R.add('best = a[i];','best becomes <b>'+best+'</b>.',{fh:{a:h},bh:'pick'}); }
+    i++; S.bd={i:i};
+    R.add('i++;','i becomes '+i+'. &ldquo;The first i boxes&rdquo; takes in the box just compared.');
+  }
+  inv='&mdash;';
+  R.add('return best;','The function returns <b>'+best+'</b>.');
+  i=undefined; S.bd={};
+  best=undefined; S.best=null;
+  R.add('return 0;','m is '+m+' in main.');
+  return R.steps;
+}
+
+/* gentest.js runs these */
+var GEN={
+  tt:genTests, hd:genHold,
+  'ch:both':function(){ return genChain('both'); }, 'ch:init':function(){ return genChain('init'); }, 'ch:step':function(){ return genChain('step'); },
+  ln:genIns,
+  'cl:right':function(){ return genClaim('right'); }, 'cl:whole':function(){ return genClaim('whole'); },
+  'cl:first':function(){ return genClaim('first'); }, 'cl:weak':function(){ return genClaim('weak'); },
+  mx:genMax
+};
+
+/* ================= on the page ================= */
+/* what the colours mean, under the picture of a run */
+function legend(sel,items){
+  var host=$(sel); if(!host) return;
+  var p=document.createElement('p'); p.className='lvleg';
+  p.innerHTML=items.map(function(x){ return '<span><i class="'+x[0]+'"></i>'+x[1]+'</span>'; }).join('');
+  host.parentNode.appendChild(p);
+}
+var TWO=[{k:'start',label:'at the start',fix:1},{k:'now',label:'now'}];
+if($('#tt-sim')) picSim({el:'#tt-sim',name:'Five tests',steps:GEN.tt(),table:traceTable($('#tt-t'),['input','output','in order','same values'],testRows()),
+  views:[ArrView($('#tt-v1'),{n:N,rows:[{k:'in',label:'input',fix:1,len:1},{k:'out',label:'output',fix:1,len:1}],aria:'The input of a test, and the output below it'})]});
+if($('#hd-sim')) picSim({el:'#hd-sim',name:'Check it at every loop test',steps:GEN.hd(),play:1900,
+  table:traceTable($('#hd-t'),['k','first k boxes','in order','same values'],holdRows()),
+  views:[ArrView($('#hd-v1'),{n:N,rows:TWO,ids:V,lanes:['k'],past:1,aria:'The array at the start and now, with the first k boxes marked'})]});
+if($('#ch-sim')){
+  var chain=picSim({el:'#ch-sim',name:'The chain',steps:GEN['ch:both'](),play:1700,views:[ChainView($('#ch-v1'),{n:N,aria:'The five checks, k = 1 to 5, joined by the three proofs'})]});
+  modeBar('#ch-modes',function(m){ chain.load(GEN['ch:'+m]()); });
+}
+if($('#ln-sim')) runSim({el:'#ln-sim',keys:['ins'],name:'One pass keeps it true',steps:GEN.ln(),
+  views:[ArrView($('#ln-v1'),{n:N,rows:[{k:'now'}],ids:V,lanes:['k','ptr'],hover:'temp',ghost:1,past:1,aria:'The array, with k and ptr under it and temp above it'})]});
+if($('#cl-sim')){
+  var heads=['k','the claim is about','true?'], show=traceTable($('#cl-t'),heads,claimRows('right'));
+  var claim=picSim({el:'#cl-sim',name:'Test a claim',steps:GEN['cl:right'](),play:1900,table:function(k){ show(k); },
+    views:[ArrView($('#cl-v1'),{n:N,rows:TWO,ids:V,lanes:['k'],past:1,aria:'The array at the start and now, with the boxes the claim is about'})]});
+  modeBar('#cl-modes',function(m){ show=traceTable($('#cl-t'),heads,claimRows(m)); claim.load(GEN['cl:'+m]()); });
+}
+if($('#mx-sim')) runSim({el:'#mx-sim',keys:['mx'],name:'The largest so far',steps:GEN.mx(),
+  views:[ArrView($('#mx-v1'),{n:M.length,rows:[{k:'a',fix:1}],lanes:['i'],slot:'best',past:1,aria:'The array, with i under it and best above it'})]});
+legend('#ln-v1',[['ok','the invariant, checked at line 3'],['rd','the value being inserted'],['pick','moved right in this pass']]);
+legend('#mx-v1',[['ok','the invariant, checked at line 4'],['rd','compared now'],['pick','best has just changed']]);
+
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var el=function(t,c,h){var n=document.createElement(t);if(c)n.className=c;if(h!==undefined)n.innerHTML=h;return n;};
+
+/* TABS */
+$$('.tab').forEach(function(t){t.addEventListener('click',function(){
+  $$('.tab').forEach(function(x){x.setAttribute('aria-selected','false');});
+  t.setAttribute('aria-selected','true');
+  $$('.panel').forEach(function(p){p.hidden=true;});
+  $('#p-'+t.dataset.tab).hidden=false;
+  document.body.classList.toggle('onexam', t.dataset.tab!=='lesson'); window.scrollTo({top:0,behavior:'instant'});
+});});
+
+/* RAIL */
+window.addEventListener('scroll',function(){
+  var h=document.documentElement,m=h.scrollHeight-h.clientHeight;
+  $('#rail').style.right=(100-(m>0?(h.scrollTop/m)*100:0))+'%';
+},{passive:true});
+
+function jump(d){
+  var s=$$('.panel:not([hidden]) .card'); if(!s.length)return;
+  var y=window.scrollY, cur=0, i;
+  for(i=0;i<s.length;i++){ if(s[i].offsetTop-120<=y) cur=i; }
+  var t=cur+d;
+  if(d<0 && y>s[cur].offsetTop-60) t=cur;      /* scrolled inside a card -> snap to its top first */
+  if(t<0){window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(t>s.length-1)t=s.length-1;
+  window.scrollTo({top:Math.max(s[t].offsetTop-80,0),behavior:'smooth'});
+}
+window.cardJump=jump;
+
+/* ---------- YOUR TURN: ask before showing ----------
+   The question comes first and the answer is one button away. It is never
+   hidden from someone revising at home — the reveal is a prompt, not a gate. */
+(function(){
+  $$('.turn').forEach(function(t){
+    var btn=t.querySelector('.tbtn'), ans=t.querySelector('.ta');
+    if(!btn||!ans) return;
+    btn.addEventListener('click',function(){
+      var on=ans.classList.toggle('on');
+      btn.textContent = on ? 'Hide it again' : (btn.dataset.label||'Show me');
+    });
+  });
+})();
+
+
+/* ================= THE TAKEAWAY RAIL =================
+   Each lesson card carries one sentence in data-key. As you reach a card the
+   sentence is added to a rail on the right — forward only, so going back to
+   re-explain something never removes it. By the end it is the revision list. */
+(function(){
+  var cards=$$('#p-lesson .card[data-key]');
+  if(!cards.length) return;
+  var KEY='cse2421-a1c2-keys';
+  var rail=el('div','keyrail');
+  rail.innerHTML='<div class="krhd" role="button" tabindex="0" aria-expanded="true">'+
+      '<span class="kt">So far</span><span class="kn" id="kr-n">0</span>'+
+      '<span class="kv">&#9662;</span></div>'+
+    '<div class="kbody" id="kr-body"></div>';
+  document.body.appendChild(rail);
+  var kbody=$('#kr-body'), num=$('#kr-n'), hd=$('.krhd',rail);
+
+  var shown=0;
+  try{ if(localStorage.getItem(KEY)==='hid') rail.classList.add('hid'); }catch(e){}
+
+  function add(upto){
+    if(upto<=shown) return;
+    for(var i=shown;i<upto;i++){
+      var c=cards[i];
+      var b=(c.querySelector('.badge')||{}).textContent||String(i+1);
+      kbody.appendChild(el('div','kitem new','<span class="kx">'+b+'</span>'+c.getAttribute('data-key')));
+    }
+    shown=upto;
+    num.textContent=shown;
+    $$('.kitem',kbody).forEach(function(k,i){ k.classList.toggle('new',i===shown-1); });
+    kbody.scrollTop=kbody.scrollHeight;
+  }
+  hd.addEventListener('click',function(){
+    rail.classList.toggle('hid');
+    hd.setAttribute('aria-expanded', rail.classList.contains('hid')?'false':'true');
+    try{ localStorage.setItem(KEY, rail.classList.contains('hid')?'hid':'open'); }catch(e){}
+  });
+  hd.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); hd.click(); }
+  });
+
+  /* A card's takeaway IS its answer. Where a card carries a "Your turn", hold
+     the takeaway back until the LAST one is opened or has scrolled past —
+     otherwise the rail answers it before anyone has had a chance to think.
+     A question inside a closed fold is not on the page, so it does not count. */
+  function reached(c,y){
+    var t=$$('.turn',c).filter(function(q){ return !q.closest('details:not([open])'); }).pop();
+    if(!t) return c.getBoundingClientRect().top<=y;
+    var a=t.querySelector('.ta');
+    return !!(a && a.classList.contains('on')) || t.getBoundingClientRect().bottom<=y;
+  }
+  var tick=null;
+  function scan(){
+    if(document.body.classList.contains('onexam')) return;      /* the cards are hidden: every position reads 0 */
+    var y=window.innerHeight*0.55, n=0;
+    for(var i=0;i<cards.length;i++) if(reached(cards[i],y)) n=i+1;
+    add(n);
+  }
+  window.addEventListener('scroll',function(){
+    if(tick) return;
+    tick=setTimeout(function(){ tick=null; scan(); },180);
+  },{passive:true});
+  document.addEventListener('click',function(e){ if(e.target.closest && e.target.closest('.tbtn')) scan(); });
+  scan();
+})();
+
+/* ---------- QUIZZES, WITH PROGRESS ----------
+   Which checks have been answered is remembered, so someone coming back to
+   revise sees where they got to rather than a blank page. The count shows in
+   the ribbon under the hero and again as a chip in the tab bar. */
+(function(){
+  var KEY='cse2421-a1c2-quiz';
+  var done={}; try{done=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){done={};}
+  var QS=$$('.quiz'), total=QS.length;
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}}
+
+  var qc=null, tabs=document.querySelector('.tabs');
+  if(tabs){ qc=el('span','qchip','<i></i>Quiz <b>0/'+total+'</b>'); tabs.appendChild(qc); }
+
+  function show(){
+    var n=Object.keys(done).length;
+    var bar=$('#pbar'), num=$('#pnum');
+    if(bar) bar.style.width=(total?Math.round(n/total*100):0)+'%';
+    if(num) num.textContent=n+' / '+total;
+    if(qc) qc.innerHTML='<i></i>Quiz <b>'+n+'/'+total+'</b>';
+  }
+  QS.forEach(function(q){
+    var id=q.dataset.q, o=$$('.qopt',q), e=$('.qexp',q);
+    function lock(picked){
+      o.forEach(function(x){x.disabled=true; if(x.dataset.ok)x.classList.add('ok');});
+      if(picked!==null && picked>=0 && o[picked] && !o[picked].dataset.ok) o[picked].classList.add('no');
+      e.classList.add('show');
+    }
+    if(done[id]) lock(done[id].p===undefined?-1:done[id].p);
+    o.forEach(function(b,i){b.addEventListener('click',function(){
+      done[id]={ok:!!b.dataset.ok,p:i}; save(); show(); lock(i);
+    });});
+  });
+  var rb=$('#preset');
+  if(rb) rb.onclick=function(){
+    done={}; save(); show();
+    QS.forEach(function(q){
+      $$('.qopt',q).forEach(function(x){x.disabled=false;x.classList.remove('ok','no');});
+      $('.qexp',q).classList.remove('show');
+    });
+  };
+  show();
+})();
+
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.key==='j'||e.key==='ArrowDown'){e.preventDefault();jump(1);}
+  if(e.key==='k'||e.key==='ArrowUp'){e.preventDefault();jump(-1);}
+});
+})();
+
+
+/* ---------- FLOATING JUMP DRAWER ---------- */
+(function(){
+  var CLASSES=[["1", "What an algorithm is", "01-what-is-an-algorithm.html"], ["2", "Correctness and the loop invariant", "02-loop-invariant.html"], ["3", "Counting operations", "03-counting-operations.html"], ["4", "Asymptotic notation", "04-asymptotic-notation.html"], ["5", "Merge sort and divide and conquer", "05-merge-sort.html"], ["6", "Solving recurrences", "06-solving-recurrences.html"], ["7", "The master method", "07-master-method.html"], ["8", "Quicksort and randomised quicksort", ""], ["9", "The lower bound of sorting", ""]];
+  var here=(location.pathname.split('/').pop()||'');
+  var base = '';
+  var root = '../../index.html';
+
+  var scrim=document.createElement('div'); scrim.className='scrim';
+  var dr=document.createElement('aside'); dr.className='drawer';
+  dr.setAttribute('aria-hidden','true');
+
+  var secs='';
+  var cards=document.querySelectorAll('.panel:not([hidden]) .card');
+  for(var i=0;i<cards.length;i++){
+    var h=cards[i].querySelector('h2');
+    if(!h)continue;
+    var b=cards[i].querySelector('.badge');
+    secs+='<button class="dl dsec" data-jump="'+i+'"><span class="dn2">'+(b?b.textContent:(i+1))+'</span>'+
+          h.textContent.trim()+'</button>';
+  }
+
+  var links=CLASSES.map(function(c){
+    var on = c[2] && here===c[2];
+    if(!c[2]) return '<span class="dl" style="opacity:.45;cursor:default"><span class="dn2">'+c[0]+'</span>'+c[1]+' — soon</span>';
+    return '<a class="dl'+(on?' here':'')+'" href="'+base+c[2]+'"><span class="dn2">'+c[0]+'</span>'+c[1]+'</a>';
+  }).join('');
+
+  dr.innerHTML='<div class="dh"><p>CSE-2421 · Segment 1</p><b>Jump to</b>'+
+    '<button class="dx" aria-label="Close">✕</button></div>'+
+    '<div class="db">'+
+      '<a class="dl home2" href="'+root+'">☰ &nbsp;All classes &amp; the full course</a>'+
+      '<p class="grp">Segment 1 · Algorithm analysis and divide and conquer<span></span></p>'+links+
+      (secs?'<p class="grp">On this page<span></span></p>'+secs:'')+
+    '</div>';
+
+  var fab=document.createElement('div'); fab.className='fab';
+  fab.innerHTML='<button class="fup" aria-label="Previous section">↑</button>'+
+                '<button class="fdn" aria-label="Next section">↓</button>'+
+                '<button class="fmenu" aria-label="Open navigation">☰</button>';
+  document.body.appendChild(scrim); document.body.appendChild(dr); document.body.appendChild(fab);
+
+  function open(v){
+    dr.classList.toggle('on',v); scrim.classList.toggle('on',v);
+    dr.setAttribute('aria-hidden', v?'false':'true');
+    document.body.style.overflow = v?'hidden':'';
+  }
+  fab.querySelector('.fmenu').onclick=function(){open(!dr.classList.contains('on'));};
+  fab.querySelector('.fup').onclick=function(){window.cardJump(-1);};
+  fab.querySelector('.fdn').onclick=function(){window.cardJump(1);};
+  dr.querySelector('.dx').onclick=function(){open(false);};
+  scrim.onclick=function(){open(false);};
+  dr.addEventListener('click',function(e){
+    var b=e.target.closest('[data-jump]'); if(!b)return;
+    open(false);
+    var c=document.querySelectorAll('.panel:not([hidden]) .card')[+b.dataset.jump];
+    if(c) setTimeout(function(){window.scrollTo({top:Math.max(c.offsetTop-80,0),behavior:'smooth'});},180);
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') open(false); });
+})();
+
+
+/* ---------- CODE THEME TOGGLE ---------- */
+(function(){
+  var KEY='dsa-code-theme';
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(saved!=='dark') document.body.classList.add('codelight');
+  var tabs=document.querySelector('.tabs');
+  if(!tabs)return;
+  var b=document.createElement('button');
+  b.className='codetog'; b.type='button';
+  function label(){ b.textContent = document.body.classList.contains('codelight') ? '🌙 Dark code' : '☀ Light code'; }
+  label();
+  window.__syncCodeTog=label;
+  b.addEventListener('click',function(){
+    document.body.classList.toggle('codelight');
+    try{localStorage.setItem(KEY, document.body.classList.contains('codelight')?'light':'dark');}catch(e){}
+    label();
+    if(window.__syncFsTheme) window.__syncFsTheme();
+  });
+  tabs.appendChild(b);
+})();
+
+/* ---------- REVISION MODE ----------
+   Every "Show the answer" on the page, opened at once and remembered. The
+   details blocks holding model answers are opened too, but never re-closed:
+   turning the switch off should not shut something the reader opened. */
+(function(){
+  var KEY='dsa-reveal-all';
+  var host=document.querySelector('.tabs')||document.querySelector('.topbar-in')||document.querySelector('.topbar');
+  var solo=false;
+  if(!host){ host=document.querySelector('main.wrap'); solo=true; }
+  if(!host) return;
+  var b=document.createElement('button');
+  b.className='revtog'+(solo?' solo':''); b.type='button';
+  b.title='Open every hidden answer on this page';
+  function paint(){
+    var on=document.body.classList.contains('revealall');
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.textContent = on ? '\uD83D\uDC41 Answers shown' : '\uD83D\uDC41 Show all answers';
+    if(on) Array.prototype.forEach.call(document.querySelectorAll('details.dig'),function(d){d.open=true;});
+  }
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(saved==='on') document.body.classList.add('revealall');
+  paint();
+  b.addEventListener('click',function(){
+    var on=document.body.classList.toggle('revealall');
+    try{localStorage.setItem(KEY,on?'on':'off');}catch(e){}
+    paint();
+  });
+  if(solo) host.insertBefore(b, host.firstChild); else host.appendChild(b);
+})();
+
+
+/* ---------- HIDE THE BAR ON THE WAY DOWN ---------- */
+(function(){
+  var bar=document.querySelector('.topbar'); if(!bar) return;
+  function measure(){ document.documentElement.style.setProperty('--barh', bar.offsetHeight+'px'); }
+  measure(); window.addEventListener('resize',measure);
+  var last=window.scrollY, tick=null;
+  function upd(){
+    tick=null;
+    var y=window.scrollY, dy=y-last;
+    if(Math.abs(dy)<6) return;                       /* ignore the jitter */
+    last=y;
+    /* never tuck it away over an open overlay, drawer, or near the top */
+    var blocked=document.body.classList.contains('fsopen')||
+                document.body.classList.contains('noscroll')||
+                document.querySelector('.drawer.on');
+    if(blocked){ bar.classList.remove('tucked'); return; }
+    var away = dy>0 && y>bar.offsetHeight+40;
+    bar.classList.toggle('tucked', away);
+    document.body.classList.toggle('tucked', away);
+  }
+  window.addEventListener('scroll',function(){
+    if(!tick) tick=requestAnimationFrame(upd);
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
