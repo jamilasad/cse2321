@@ -922,6 +922,14 @@ th .prqx{text-transform:none;letter-spacing:0}
 .btr-k.down rect{fill:#fed7aa;stroke:#ea580c;stroke-width:2.6}.qvsvg .btr-k.down text{fill:#7c2d12}
 .btr-k.bad rect{fill:#e11d48;stroke:#9f1239;stroke-width:2}.qvsvg .btr-k.bad text{fill:#fff}
 
+.btr-k.sign rect{fill:#f8fafc;stroke:#64748b;stroke-width:1.6;stroke-dasharray:4 3}.qvsvg .btr-k.sign text{fill:#334155}
+.btr-l.off{opacity:0}
+.btr-l .ln{fill:none;stroke:#0369a1;stroke-width:2}.btr-l .hd{fill:#0369a1}
+.btr-l.path .ln{stroke:#0f766e;stroke-width:3.4}.btr-l.path .hd{fill:#0f766e}
+.fsov:not(.lit) .fsbody .btr-l:not(.path) .ln{stroke:#7dd3fc}.fsov:not(.lit) .fsbody .btr-l:not(.path) .hd{fill:#7dd3fc}
+.fsov:not(.lit) .fsbody .btr-l.path .ln{stroke:#2dd4bf}.fsov:not(.lit) .fsbody .btr-l.path .hd{fill:#2dd4bf}
+.fsov:not(.lit) .fsbody .btr-k.sign rect{fill:#1b2238;stroke:#8f9ac2}.fsov:not(.lit) .fsbody .qvsvg .btr-k.sign text{fill:#e6e9f7}
+
 .btr-e{transition:opacity .3s}
 .btr-e .ln{fill:none;stroke:#64748b;stroke-width:1.8;transition:d .62s cubic-bezier(.45,.05,.2,1),stroke .3s}
 .btr-e .pt{fill:#475569;stroke:none;transition:cx .62s cubic-bezier(.45,.05,.2,1),cy .62s cubic-bezier(.45,.05,.2,1)}
@@ -1285,7 +1293,7 @@ th .prqx{text-transform:none;letter-spacing:0}
   <div class="digwrap"><details class="dig" style="--accent:#be123c">
     <summary>Why 2t &minus; 1?</summary>
     <div>
-      <p style="margin:0">Cut a full node at its middle key: (t &minus; 1) + 1 + (t &minus; 1) = 2t &minus; 1. Both halves have t &minus; 1 keys, which is just enough for rule 4, and one key is left over. The next class uses this. Other limits are possible, as Section 5 shows.</p>
+      <p style="margin:0">Cut a full node at its middle key: (t &minus; 1) + 1 + (t &minus; 1) = 2t &minus; 1. Both halves have t &minus; 1 keys, which is just enough for rule 4, and one key is left over. The <a href="02-b-tree-insertion.html">next class</a> uses this. Other limits are possible, as Section 5 shows.</p>
     </div>
   </details></div>
   <div class="quiz" data-q="q3">
@@ -1528,7 +1536,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     <div class="qexp"><b>199.</b> 2 &times; 10&sup2; &minus; 1 = 199: 1 key in the root, 2 nodes with 9 keys, 20 nodes with 9 keys. 7,999 = 20&sup3; &minus; 1 is the most.</div>
   </div>
 
-  <div class="bridge" style="--accent:#334155"><p class="lbl">Next class</p><p class="say">The leaf is full, and one more key belongs in it.</p><p style="margin:0">The leaf cannot take the key, and a new child below the leaf would break the rules. The next class, B-tree insertion, solves this.</p></div>
+  <div class="bridge" style="--accent:#334155"><p class="lbl">Next class</p><p class="say">The leaf is full, and one more key belongs in it.</p><p style="margin:0">The leaf cannot take the key, and a new child below the leaf would break the rules. The next class, <a href="02-b-tree-insertion.html">B-tree insertion</a>, solves this.</p></div>
 </article>
 
 <!-- ============ 8 · THE PAGE TO KEEP ============ -->
@@ -1555,9 +1563,9 @@ th .prqx{text-transform:none;letter-spacing:0}
 </article>
 
 <nav class="pagenav" aria-label="Course navigation">
-  <span class="pgn pv off" aria-disabled="true"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>Matrix chain multiplication II</b></span></span>
+  <a class="pgn pv" href="../04-dp-advanced/05-matrix-chain-2.html"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>Matrix chain multiplication II</b></span></a>
   <a class="pgn home" href="../../index.html"><span class="ar">&#9776;</span><b>All classes</b></a>
-  <span class="pgn nx off" aria-disabled="true"><span class="ar">&#8594;</span><span class="tx"><em>Next</em><b>B-tree insertion</b></span></span>
+  <a class="pgn nx" href="02-b-tree-insertion.html"><span class="ar">&#8594;</span><span class="tx"><em>Next</em><b>B-tree insertion</b></span></a>
 </nav>
 </main>
 </section>
@@ -1566,12 +1574,17 @@ th .prqx{text-transform:none;letter-spacing:0}
 <main class="wrap">
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">The exam</p><h2>No past question on B-trees yet</h2></div></div>
-  <p>Segment 5 is part of the <b>final</b>, Group A. None of the 12 exams we have on file asks about it: the newest final among them is from Spring 2023, and it follows an older syllabus.</p>
-  <p>The current practice sheet has 17 questions on M-way trees and B-trees. The ones about the <b>shape</b> are worked below, in the sheet&rsquo;s own words. They are <b>not past exam questions</b>. Insertion and deletion come in the next two classes.</p>
+  <div class="hdr-row"><div><p class="kicker">The exam</p><h2>One past exam asks about B-trees</h2></div></div>
+  <p>Of the 18 exams we have on file, one asks about B-trees: the <b>final of Spring 2026</b>. It is the first final on the current syllabus, so it is the best guide we have. None of its B-tree questions is about the shape alone, but all of them need this class.</p>
+  <ul class="tight">
+    <li><b>Question 2 b, second choice:</b> why the middle key goes up when a full node is split. The reason is rule 4, &ldquo;not too few&rdquo;. It is worked in <a href="02-b-tree-insertion.html">B-tree insertion</a>.</li>
+    <li><b>Question 2 c:</b> build a B-tree with t = 3 and delete three keys. It is worked in <a href="03-b-tree-deletion.html">B-tree deletion</a>. Its second choice, eleven keys with t = 2, is worked in <a href="02-b-tree-insertion.html">B-tree insertion</a>.</li>
+  </ul>
+  <p>For 2 c, write the limits of <b>this</b> class first. With t = 3, a node has 2 to 5 keys. Without this line, every tree after it is a guess.</p>
+  <p>The current practice sheet has 17 questions on M-way trees and B-trees. The ones about the <b>shape</b> are worked below, in the sheet&rsquo;s own words. They are <b>not past exam questions</b>.</p>
   <div class="box warn">
     <p class="bt">Two definitions in one course</p>
-    <p style="margin:0">The course slides define a B-tree by its order m. The practice sheet says &ldquo;order&rdquo; in some questions and &ldquo;minimum degree&rdquo; in others. So begin every answer with the limits: &ldquo;t = 3: 2 to 5 keys in a node&rdquo;.</p>
+    <p style="margin:0"><b>The final of Spring 2026 gives the minimum degree t</b>, as this page does. The course slides define a B-tree by its order m. The practice sheet says &ldquo;order&rdquo; in some questions and &ldquo;minimum degree&rdquo; in others. So begin every answer with the limits: &ldquo;t = 3: 2 to 5 keys in a node&rdquo;.</p>
     <p style="margin:.6rem 0 0">The slides take an odd m, such as 5. Then there is no t: use &lceil;m/2&rceil; &minus; 1 to m &minus; 1 keys. The slides give no lower limit for a leaf. Textbooks use the same limit for leaves, and so do we.</p>
   </div>
 </article>
@@ -2634,6 +2647,8 @@ $$('pre.prqcode.alg[data-src]').forEach(function(pre){
      e:{n2:{t:'< 20', st:'path'}}      the pointer above a node: a label, a state
      f:{55:{by:'n1'}, 7:{w:0}}         keys that are in no node: above one, or waiting in line
      loose:{n9:'n3'}                   a node with no parent yet: it stands to the right of n3
+     o:{'50~z':50}                     a copy: the key '50~z' is printed 50, and glides out of key 50
+     ln:{n4:'n5'}, ls:{n4:'path'}      B+ tree: an arrow from leaf n4 to the next leaf, and its state
      lv:[{t:'4', s:'nodes', l:'level 0', st:'on'}, null], tot:{t:'63', s:'keys'}
    A node or key that is not there at that step is not drawn. null in k is a hole. */
 var BTF=.602;                                             /* width of one mono letter, in ems */
@@ -2667,7 +2682,7 @@ function btFind(B,id,x){ var k=B.n[id].k, i=0; while(i<k.length&&x>k[i]) i++; re
 function btWalk(B,fn){ (function go(id,d){ if(!id) return; fn(id,d,B.n[id]); (B.n[id].kids||[]).forEach(function(c){ go(c,d+1); }); })(B.root,0); }
 function btLevels(B){ var m=0; btWalk(B,function(id,d){ m=Math.max(m,d+1); }); return m; }
 /* all marks away: key states, pointer states, floating keys, and what stands on a node */
-function btPlain(B){ B.k={}; B.e={}; B.f={}; for(var id in B.n) ['st','cap','s','from','into'].forEach(function(x){ delete B.n[id][x]; }); return B; }
+function btPlain(B){ B.k={}; B.e={}; B.f={}; delete B.o; delete B.ls; for(var id in B.n) ['st','cap','s','from','into'].forEach(function(x){ delete B.n[id][x]; }); return B; }
 
 /* The moves of a B-tree. Each changes B in pictures, and after each picture calls say(phase, info),
    where the author adds a step with their own line and words. Without say they just do it. */
@@ -2752,14 +2767,14 @@ function btPlaces(B,wid,gap){
   return {x:x,d:dep,lo:lo,hi:hi,rows:F.L.length};
 }
 
-/* o: cw · ch · fs · gap · gapy · base 'top' | 'bottom' · blank · lab · waitcap · lvcap · lfs · runs · runw · minw · aria */
+/* o: cw · ch · fs · gap · gapy · base 'top' | 'bottom' · blank · nulls · lab · waitcap · lvcap · lfs · runs · runw · minw · aria */
 function BTreeView(host,o){
   o=o||{};
   if(!host) return {paint:function(){},prep:function(){},svg:null};
   var svg=svgOf(host,10,10,o.aria||'A B-tree'), CW=o.cw||34, CH=o.ch||32, fs=o.fs||15, P=4, NH=CH+2*P, RX=Math.min(6,(CW-4)/4), LF=o.lfs||11, GAP=o.gap===undefined?14:o.gap, M=null, dom=null;
   function tw(t,f){ return t===undefined||t===null?0:String(t).length*f*BTF; }
   function key(v){ return String(v).replace(/\s+/g,'_'); }
-  function label(v){ return o.lab&&o.lab[v]!==undefined?o.lab[v]:typeof v==='number'?fmt(v):v; }
+  function label(v){ if(typeof v==='string'&&v.indexOf('~')>0) v=v.split('~')[0]; return o.lab&&o.lab[v]!==undefined?o.lab[v]:typeof v==='number'?fmt(v):v; }
   function cells(nd){ return Math.max(1,nd.k.length,nd.room||0); }
   function wide(nd){ return cells(nd)*CW+2*P; }
   function gapX(nd,i){ var w=wide(nd); return Math.max(-w/2+7,Math.min(w/2-7,-w/2+P+i*CW)); }
@@ -2814,14 +2829,14 @@ function BTreeView(host,o){
   function spot(list,i,id,nodes){
     if(list[i][id]) return list[i][id];
     var j, nd;
-    for(j=i+1;j<list.length;j++) if(list[j][id]){ nd=nodes&&M.steps[j].B.n[id]; return nd&&nd.from&&list[i][nd.from]||list[j][id]; }
+    for(j=i+1;j<list.length;j++) if(list[j][id]){ nd=nodes&&M.steps[j].B.n[id]; var of=!nodes&&M.steps[j].B.o&&M.steps[j].B.o[id]; return nd&&nd.from&&list[i][nd.from]||of&&list[i][of]||list[j][id]; }
     for(j=i-1;j>=0;j--) if(list[j][id]){ nd=nodes&&M.steps[j].B.n[id]; return nd&&nd.into&&list[i][nd.into]||list[j][id]; }
     return nodes?[0,0]:{x:0,y:0};
   }
 
   function build(steps){
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    dom={n:{},e:{},p:{},k:{},lv:[],tot:null,cap:null};
+    dom={n:{},e:{},p:{},k:{},l:{},lv:[],tot:null,cap:null};
     var gl=sv('g',{},svg), ge=sv('g',{},svg), gn=sv('g',{},svg), gk=sv('g',{},svg), gp=sv('g',{},svg), S={}, K={}, d;
     steps.forEach(function(s){ for(var id in s.B.n){ S[id]=Math.max(S[id]||0,cells(s.B.n[id])); s.B.n[id].k.forEach(function(v){ if(v!==null) K[v]=label(v); }); } for(var f in s.B.f||{}) K[f]=s.B.f[f].t!==undefined?s.B.f[f].t:label(isNaN(+f)?f:+f); });
     var cx=M.sx+8+M.left+M.tw+22;
@@ -2848,8 +2863,9 @@ function BTreeView(host,o){
       N.cap=sv('text',{x:0,y:-NH/2-5,'class':'btr-c','data-ov':'cap:'+key(id)},n,''); N.s=sv('text',{x:0,y:NH/2+12,'class':'btr-c','data-ov':'sub:'+key(id)},n,'');
       dom.n[id]=N;
     });
+    steps.forEach(function(s){ for(var a in s.B.ln||{}) if(!dom.l[a]){ var g=sv('g',{'class':'btr-l off'},ge); dom.l[a]={g:g,l:sv('path',{'class':'ln','data-ovline':'link:'+key(a)},g),h:sv('path',{'class':'hd'},g)}; } });
     Object.keys(K).forEach(function(v){
-      var g=sv('g',{'class':'qva btr-k off'},gk); sv('rect',{x:-CW/2+2,y:-CH/2+1,width:CW-4,height:CH-2,rx:RX,'data-ovbox':''},g);
+      var g=sv('g',{'class':'qva btr-k off'},gk); var kw=Math.max(CW-4,String(K[v]).length>3?tw(K[v],fs)+12:0); sv('rect',{x:-kw/2,y:-CH/2+1,width:kw,height:CH-2,rx:RX,'data-ovbox':''},g);
       if(!o.blank) sv('text',{x:0,y:fs*.35,style:'font-size:'+fs+'px'},g,K[v]);
       dom.k[v]=g;
     });
@@ -2866,7 +2882,7 @@ function BTreeView(host,o){
         var w=wide(nd), no='';
         N.sh.setAttribute('x',f1(-w/2)); N.sh.setAttribute('width',f1(w));
         N.sl.forEach(function(r,j){ r.setAttribute('x',f1(-w/2+P+j*CW+2)); cls(r,'sl'+(j<cells(nd)&&(nd.k[j]===undefined||nd.k[j]===null)?(nd.k[j]===null?' hole':''):' off')); });
-        if((nd.kids||[]).some(Boolean)) nd.kids.forEach(function(c,j){ if(!c){ var x=gapX(nd,j); no+='M'+f1(x)+','+f1(NH/2)+'v8m-4,0h8'; } });
+        if(o.nulls!==false&&(nd.kids||[]).some(Boolean)) nd.kids.forEach(function(c,j){ if(!c){ var x=gapX(nd,j); no+='M'+f1(x)+','+f1(NH/2)+'v8m-4,0h8'; } });
         N.no.setAttribute('d',no); N.cap.textContent=nd.cap||''; N.s.textContent=nd.s||'';
         N.g.setAttribute('data-st','node:'+key(id)+'='+[nd.k.map(function(v){ return v===null?'_':v; }).join(' '),(nd.kids||[]).map(function(c){ return c||'-'; }).join(' '),nd.st||'',nd.cap||'',nd.s||''].join('|'));
       } else N.g.removeAttribute('data-st');
@@ -2874,12 +2890,17 @@ function BTreeView(host,o){
       var E=dom.e[id], L=dom.p[id], u=up[id], e=(B.e||{})[id]||{}, es=e.st||(here&&/\b(dim|disk)\b/.test(nd.st||'')?'dim':'');
       if(!here||!u){ cls(E.g,'btr-e off'); cls(L.g,'qva btr-p off'); continue; }
       var a=M.xy[i][u[0]], pn=B.n[u[0]], x1=a[0]+gapX(pn,Math.min(u[1],pn.k.length)), y1=a[1]+NH/2, x2=xy[0], y2=xy[1]-NH/2-(nd.cap?M.cap:0);
-      cls(E.g,'btr-e'+(es?' '+es:''));
+      cls(E.g,'btr-e'+(es?' '+es:'')); E.g.setAttribute('data-st','ptr:'+key(id)+'='+u[0]+'|'+es);
       E.l.setAttribute('d','M'+f1(x1)+','+f1(y1)+' L'+f1(x2)+','+f1(y2)); E.c.setAttribute('cx',f1(x1)); E.c.setAttribute('cy',f1(y1));
       E.l.setAttribute('data-ends',['node:'+key(id),'node:'+key(u[0]),'edgelabel:'+key(id),'cap:'+key(id)].join(' '));
       if(e.t===undefined||e.t===''){ cls(L.g,'qva btr-p off'); at(L.g,(x1+x2)/2,(y1+y2)/2); continue; }
       var pw=Math.max(18,tw(e.t,12)+10); cls(L.g,'qva btr-p'+(es?' '+es:'')); L.t.textContent=e.t; L.r.setAttribute('width',f1(pw)); L.r.setAttribute('x',f1(-pw/2));
       at(L.g,x1+(x2-x1)*.62,y1+(y2-y1)*.62); L.g.setAttribute('data-st','edge:'+key(id)+'='+e.t);
+    }
+    for(id in dom.l){
+      var q=dom.l[id], to=(B.ln||{})[id]; if(!to||!B.n[id]||!B.n[to]){ cls(q.g,'btr-l off'); continue; }
+      var A=M.xy[i][id], C=M.xy[i][to], xa=A[0]+wide(B.n[id])/2, xc=C[0]-wide(B.n[to])/2, yl=A[1]; cls(q.g,'btr-l'+((B.ls||{})[id]?' '+B.ls[id]:''));
+      q.l.setAttribute('d','M'+f1(xa+1)+','+f1(yl)+' L'+f1(xc-7)+','+f1(C[1])); q.h.setAttribute('d','M'+f1(xc-1)+','+f1(C[1])+' l-8,-5 v10 z'); q.l.setAttribute('data-ends','node:'+key(id)+' node:'+key(to)); q.g.setAttribute('data-st','link:'+key(id)+'='+to+'|'+((B.ls||{})[id]||''));
     }
     for(var v in dom.k){
       var g=dom.k[v], z=M.kx[i][v], p=z||spot(M.kx,i,v), st=(B.k||{})[v]||'', un=z&&z.in&&/\bdisk\b/.test(B.n[z.in].st||'');
@@ -3306,7 +3327,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- FLOATING JUMP DRAWER ---------- */
 (function(){
-  var CLASSES=[["1", "M-way trees and the shape of a B-tree", "01-b-tree-shape.html"], ["2", "B-tree insertion", ""], ["3", "B-tree deletion and where B-trees live", ""], ["4", "Amortised analysis and the dynamic array", ""]];
+  var CLASSES=[["1", "M-way trees and the shape of a B-tree", "01-b-tree-shape.html"], ["2", "B-tree insertion", "02-b-tree-insertion.html"], ["3", "B-tree deletion and where B-trees live", "03-b-tree-deletion.html"], ["4", "Amortised analysis and the dynamic array", "04-amortised-analysis.html"]];
   var here=(location.pathname.split('/').pop()||'');
   var base = '';
   var root = '../../index.html';

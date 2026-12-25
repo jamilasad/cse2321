@@ -923,6 +923,12 @@ th .prqx{text-transform:none;letter-spacing:0}
 .gvsvg .gvv.c0 text,.gvsvg .gvv.c1 text,.gvsvg .gvv.c2 text,.gvsvg .gvv.c3 text,.gvsvg .gvv.c4 text,.gvsvg .gvv.c5 text,.gvsvg .gvv.c6 text,.gvsvg .gvv.c7 text,.gvsvg .gvv.s text,.gvsvg .gvv.t text{fill:#fff}
 .gvring{fill:none;stroke:var(--ins);stroke-width:3.2}
 
+/* a line across the map, behind every edge: a river (water), or the line of a cut */
+.gvwater{fill:none;stroke:#38bdf8;stroke-width:9;stroke-linecap:round;opacity:.42;transition:opacity .3s}
+.gvcut{fill:none;stroke:#475569;stroke-width:2.6;stroke-dasharray:3 6;stroke-linecap:round;transition:opacity .3s}
+.fsov:not(.lit) .fsbody .gvcut{stroke:#cbd5e1}
+.gvwater.off,.gvcut.off{opacity:0}
+
 /* edges */
 .gve{--ec:var(--ln);--ew:2.2;transition:opacity .3s}
 .gvl{fill:none;stroke:var(--ec);stroke-width:var(--ew);stroke-linecap:round;transition:stroke .3s,stroke-width .3s}
@@ -1625,7 +1631,7 @@ th .prqx{text-transform:none;letter-spacing:0}
   <div class="wrap">
     <p class="eyebrow" style="color:#fda4af">Exam · Components, topological sort and bipartite</p>
     <h1>What the finals <em>ask</em></h1>
-    <p class="hero-lede">One final on file asks for a topological sort by hand. Work it to the end, and see what happens.</p>
+    <p class="hero-lede">Two finals on file ask for a topological sort by hand. Work each one to the end, and see what happens.</p>
   </div>
 </header>
 <main class="wrap">
@@ -1674,6 +1680,30 @@ th .prqx{text-transform:none;letter-spacing:0}
     <li>The part that can be sorted: a b d g h.</li>
   </ul>
   <p style="margin:0">The arrow c &rarr; e is no misprint: Question 4 b uses the same figure and names this edge too. The cycle was probably not noticed when this question was set. If you turn the arrow round, to e &rarr; c, one order is <b>a b d g h e f c</b>. You may add this line, but say which arrow you changed.</p>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Question 2</p><h2>Can you find one?</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2026 · Q3 b</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">In what order will the vertices of graph <b>G1</b> of <b>question 3a</b> be visited in a depth first search? Can you find a topological sort of the graph? Justify your answer.</p>
+  </div>
+  <p>G1 has the edges (A,B), (A,C), (B,D), (C,D), (C,E), (D,F), (E,F) and (F,A). The <a href="03-dfs.html">last class</a> answers the first half with DFS. Here is the second half with Kahn&rsquo;s method.</p>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Write the in-degree of every vertex. Which vertices are ready at the start?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <div class="tw qvsm fit" id="t-sp26i"><table class="asis">
+        <thead><tr><th>vertex</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
+        <tbody>
+          <tr><td>in-degree</td><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>2</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>No vertex has in-degree 0</b>, so nothing is ready and the method stops at once. No vertex can be the first.</p>
+      <p style="margin:0"><b>So there is no topological sort.</b> The reason is a cycle: A &rarr; B &rarr; D &rarr; F &rarr; A. Name the cycle in your answer. Without the edge (F,A) there would be one: A B C D E F.</p>
+    </div>
+  </div>
 </article>
 
 <article class="card" style="--accent:#64748b">
@@ -2917,6 +2947,11 @@ function grLine(P,Q,R,dir,bend,Q2){
     head:dir?'translate('+f(h[0])+','+f(h[1])+') rotate('+(Math.atan2(h[1]-bk[1],h[0]-bk[0])*180/Math.PI).toFixed(1)+')':null,
     pts:pts,at:function(k){ return grBez(P,C,Q,a+(tip-a)*k); }};
 }
+function grSmooth(q){                /* a soft line through the points q: a cut, or a river */
+  var f=function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }, d='M'+f(q[0]), i;
+  for(i=1;i<q.length-1;i++) d+=' Q'+f(q[i])+' '+f(i===q.length-2?q[i+1]:[(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2]);
+  return q.length<3?d+' L'+f(q[1]):d;
+}
 function grSelfLoop(P,R){          /* an edge from a vertex to itself, above it */
   var x=P[0], y=P[1], f=function(v){ return v.toFixed(1); }, pts=[], i, A=[x-R*.62,y-R*.8], B=[x+R*.62,y-R*.8-2], c1=[x-R*1.7,y-R*2.9], c2=[x+R*1.7,y-R*2.9];
   var z=function(t){ var u=1-t; return [0,1].map(function(k){ return u*u*u*A[k]+3*u*u*t*c1[k]+3*u*t*t*c2[k]+t*t*t*B[k]; }); };
@@ -2983,6 +3018,7 @@ GrParts.graph=function(o){
         if(s.ord) sizes.ord=1;
         (s.x||[]).forEach(function(x){ extra[x[0]]=1; });
       });
+      var cuts=[]; grScan(runs,id,function(s){ if((s.map||keyOf(list[0],0))!==key) return; if(s.cut) cuts.push(s.cut); if(s.water) cuts.push(s.water); });
       if(o.weights!==0) es.forEach(function(e){ if(e.w!==null) sizes.w[e.key]=Math.max(sizes.w[e.key]||0,e.w.length); });
       var ex=Object.keys(extra).map(grEdge);
       /* one layout, or several when the map can be redrawn */
@@ -3026,10 +3062,11 @@ GrParts.graph=function(o){
         ob.lines.forEach(function(l){ l.pts.forEach(function(p){ bb[0]=Math.min(bb[0],p[0]-3); bb[1]=Math.min(bb[1],p[1]-3); bb[2]=Math.max(bb[2],p[0]+3); bb[3]=Math.max(bb[3],p[1]+3); }); });
         lays[ln]=L;
       });
-      maps[key]={key:key,M:M,ids:ids,es:es,ex:ex,have:have,lays:lays,bb:bb,sizes:sizes};
+      cuts.forEach(function(c){ c.forEach(function(p){ var x=p[0]*S, y=p[1]*S*(o.sy||1); bb[0]=Math.min(bb[0],x-3); bb[1]=Math.min(bb[1],y-3); bb[2]=Math.max(bb[2],x+3); bb[3]=Math.max(bb[3],y+3); }); });
+      maps[key]={cuts:cuts.length,key:key,M:M,ids:ids,es:es,ex:ex,have:have,lays:lays,bb:bb,sizes:sizes};
       W=Math.max(W,bb[2]-bb[0]); H=Math.max(H,bb[3]-bb[1]+top);
     });
-    if(o.cap) sv('text',{x:2,y:10,'class':'qvcap'},g,o.cap);
+    if(o.cap) sv('text',{x:2,y:12,'class':'qvcap'},g,o.cap);
     for(var mk in maps) draw(maps[mk],top,FS,usesAt);
     return [Math.ceil(W),Math.ceil(H)];
   }
@@ -3037,6 +3074,7 @@ GrParts.graph=function(o){
   function draw(m,top,FS,usesAt){
     var g=m.g=sv('g',{'class':'gvmap',transform:'translate('+((W-(m.bb[2]-m.bb[0]))/2-m.bb[0]).toFixed(1)+','+(top+(H-top-(m.bb[3]-m.bb[1]))/2-m.bb[1]).toFixed(1)+')'},root);
     m.eg={}; m.wg={}; m.vg={}; m.lg={}; m.og={}; m.ng={};
+    if(m.cuts) m.cl=['water','cut'].map(function(k){ return [k,sv('path',{'class':'gv'+k+' off'},g)]; });
     m.ex.concat(m.es).forEach(function(e){
       var q=sv('g',{'class':'gve'},g);
       sv('path',{'class':'gvl','data-ovline':'edge:'+pre+e.key,'data-ends':'node:'+pre+e.a+' node:'+pre+e.b,'data-ok':'weight:'+pre+e.key},q);
@@ -3081,6 +3119,7 @@ GrParts.graph=function(o){
       var was=pv&&pv.w?(pv.w[k]!==undefined?pv.w[k]:t):t;
       cls(q,'qva gvw '+ec+(t===''||ec==='gone'?' off':'')+(String(was)!==String(t)?' chg':'')); q.childNodes[1].textContent=fmtW(t); grMark(q,id+'.w'+k,t); at(q,z[0],z[1]);
     }
+    (m.cl||[]).forEach(function(x){ var q=st[x[0]]; cls(x[1],'gv'+x[0]+(q?'':' off')); if(q) x[1].setAttribute('d',grSmooth(q.map(function(p){ return [p[0]*S,p[1]*S*(o.sy||1)]; }))); grMark(x[1],id+'.'+x[0],q?'on':''); });
     if(m.ring){ var on=st.at!==undefined&&st.at!==null; cls(m.ring,'qva gvring'+(on?'':' off')); if(on){ at(m.ring,L.P[st.at][0],L.P[st.at][1]); grMark(m.ring,id+'.at',st.at); } }
     m.ids.forEach(function(v){
       var c=(st.v||{})[v]||st.dv||'', q=m.vg[v];
@@ -3883,7 +3922,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- FLOATING JUMP DRAWER ---------- */
 (function(){
-  var CLASSES=[["1", "Representing a graph", "01-representing-a-graph.html"], ["2", "Breadth-first search", "02-bfs.html"], ["3", "Depth-first search", "03-dfs.html"], ["4", "Components, topological sort and bipartite", "04-topological-sort.html"], ["5", "Disjoint sets (union-find)", "05-union-find.html"], ["6", "Kruskal and the cut property", ""], ["7", "Prim, and Kruskal against Prim", ""]];
+  var CLASSES=[["1", "Representing a graph", "01-representing-a-graph.html"], ["2", "Breadth-first search", "02-bfs.html"], ["3", "Depth-first search", "03-dfs.html"], ["4", "Components, topological sort and bipartite", "04-topological-sort.html"], ["5", "Disjoint sets (union-find)", "05-union-find.html"], ["6", "Kruskal and the cut property", "06-kruskal.html"], ["7", "Prim, and Kruskal against Prim", "07-prim.html"]];
   var here=(location.pathname.split('/').pop()||'');
   var base = '';
   var root = '../../index.html';

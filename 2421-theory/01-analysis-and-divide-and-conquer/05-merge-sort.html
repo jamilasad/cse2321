@@ -907,6 +907,11 @@ th .prqx{text-transform:none;letter-spacing:0}
 .tvn.path .sh{fill:#ccfbf1;stroke:#0f766e;stroke-width:2.6}
 .tvn.cut .sh{fill:#f1f5f9;stroke:#cbd5e1;stroke-dasharray:4 3}
 .tvn.dim .sh{fill:#f8fafc;stroke:#cbd5e1}
+/* one colour for each group, the same eight as on a map (draw-graph.css) */
+.tvn.c0 .sh{fill:#0369a1;stroke:#075985}.tvn.c1 .sh{fill:#b45309;stroke:#92400e}.tvn.c2 .sh{fill:#15803d;stroke:#166534}.tvn.c3 .sh{fill:#be123c;stroke:#9f1239}
+.tvn.c4 .sh{fill:#7c3aed;stroke:#6d28d9}.tvn.c5 .sh{fill:#0f766e;stroke:#115e59}.tvn.c6 .sh{fill:#a21caf;stroke:#86198f}.tvn.c7 .sh{fill:#475569;stroke:#334155}
+.qvsvg .tvn.c0 text,.qvsvg .tvn.c1 text,.qvsvg .tvn.c2 text,.qvsvg .tvn.c3 text,.qvsvg .tvn.c4 text,.qvsvg .tvn.c5 text,.qvsvg .tvn.c6 text,.qvsvg .tvn.c7 text{fill:#fff}
+.qvsvg .tvn.c0 .tvcap,.qvsvg .tvn.c1 .tvcap,.qvsvg .tvn.c2 .tvcap,.qvsvg .tvn.c3 .tvcap,.qvsvg .tvn.c4 .tvcap,.qvsvg .tvn.c5 .tvcap,.qvsvg .tvn.c6 .tvcap,.qvsvg .tvn.c7 .tvcap{fill:#475569}
 .qvsvg .tvn.cut .tvt,.qvsvg .tvn.cut .tvs,.qvsvg .tvn.dim .tvt,.qvsvg .tvn.dim .tvs{fill:#64748b}
 .tvn.ghost .sh{fill:none;stroke:#cbd5e1;stroke-dasharray:4 3}
 .tvn.ghost text{visibility:hidden}
@@ -964,6 +969,10 @@ th .prqx{text-transform:none;letter-spacing:0}
 .fsov:not(.lit) .fsbody .tvrule{stroke:#8f9ac2}
 .fsov:not(.lit) .fsbody .tvcut{stroke:#fb7185}
 .fsov:not(.lit) .fsbody .tvn.ghost .sh{stroke:#3a4570}
+/* dark:true: a node without a colour of its own is dark on the dark bench, as on a map */
+.fsov:not(.lit) .fsbody .tvdark .tvn.tvu:not(.plain):not(.cells) .sh{fill:#1b2238}
+.fsov:not(.lit) .fsbody .tvdark .tvn.tvb:not(.plain):not(.cells) .sh{stroke:#8f9ac2}
+.fsov:not(.lit) .fsbody .tvdark .qvsvg .tvn.tvu .tvt,.fsov:not(.lit) .fsbody .tvdark .qvsvg .tvn.tvu .tvs{fill:#e6e9f7}
 
 /* the merge pictures: the row b, and which half a value came from */
 .mgb{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1.6;stroke-dasharray:4 3;transition:fill .3s,stroke .3s}
@@ -1468,7 +1477,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     <div class="pqh"><span class="pqs">Mid</span><span class="pqw">Spring 2025 · Q2 b</span><span class="pqm">3 marks</span></div>
     <p class="pqt">When does Quicksort perform much slower than Merge-Sort? Why does this happen? Illustrate with an example.</p>
   </div>
-  <p class="subtle">Quicksort has its own class: Quicksort and randomised quicksort.</p>
+  <p class="subtle">Quicksort has its own class: <a href="08-quicksort.html">Quicksort and randomised quicksort</a>.</p>
   <h3>What to write</h3>
   <p><b>When.</b> When every partition of quicksort is as uneven as possible. This happens on a sorted row if the last value is always the pivot.</p>
   <p><b>Why.</b> Quicksort cuts where the pivot lands. If the pivot is always the largest value, one part is empty and the other has n &minus; 1 values. Then T(n) = T(n &minus; 1) + n, which is O(n²). Merge sort always cuts in the middle, whatever the values are. So T(n) = 2T(n/2) + n, which is O(n log n) for every input.</p>
@@ -1489,7 +1498,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     <div class="pqh"><span class="pqs">Mid</span><span class="pqw">Spring 2025 · Q3 c</span><span class="pqm">3 marks</span></div>
     <p class="pqt">Discuss the key differences between Divide &amp; Conquer and Dynamic Programming. In what scenarios would each of these algorithms be preferable, and why? Provide examples to support your answer.</p>
   </div>
-  <p class="subtle">Dynamic programming starts in segment 3, and its last class comes back to this question.</p>
+  <p class="subtle">Dynamic programming starts in segment 3, and <a href="../03-dp-foundation/05-knapsack-01.html">its last class</a> comes back to this question.</p>
   <h3>What to write</h3>
   <p><b>The difference.</b> In divide and conquer the smaller problems are separate, so each one is solved once. In dynamic programming the same smaller problem comes back many times, so its answer is stored and looked up.</p>
   <p><b>Prefer divide and conquer</b> when the problem splits into separate parts and the answers are cheap to combine. Example: merge sort. The two halves share no value, so no work is done twice. A merge of n steps gives O(n log n).</p>
@@ -2503,12 +2512,14 @@ function treePlaces(T,half,gap,rootgap){
 }
 
 /* o: kind 'box' | 'leaf' | 'dot' | 'cells' | 'plain' (a node's own k wins) · move · arrow 'up' | 'down'
-      base 'bottom' · gap · rootgap · gapy · fs · nw · r · cw · ch · cols · lvcap · et · runs · runw · minw · aria */
+      base 'bottom' · gap · rootgap · gapy · fs · nw · r · cw · ch · cols · lvcap · et · runs · runw · minw · dark · links · aria */
 function TreeView(host,o){
   o=o||{};
   if(!host) return {paint:function(){},prep:function(){},svg:null};
   var svg=svgOf(host,10,10,o.aria||'A tree'), fs=o.fs||15, CW=o.cw||30, CH=o.ch||CW;
   var GAP=o.gap===undefined?12:o.gap, M=null, dom=null;
+  var OWN=/\b(live|wait|todo|done|pick|dup|memo|path|cut|dim|ghost|c[0-7])\b/;     /* states that bring their own light fill */
+  if(o.dark) host.classList.add('tvdark');
   function kindOf(nd){ return nd.k||o.kind||'box'; }
   function key(id){ return String(id).replace(/\s+/g,'_'); }
   function tw(t,f){ return t===undefined||t===null?0:String(t).length*f*TVF; }
@@ -2657,8 +2668,9 @@ function TreeView(host,o){
     each(T,function(p,nd){ (nd.kids||[]).forEach(function(k){ if(T.n[k]) up[k]=p; }); });
     for(id in dom.n){
       var nd=T.n[id], N=dom.n[id], z=N.z, xy=placeOf(i,id), here=!!nd, st=here?(nd.st||''):'';
-      cls(N.g,'qva tvn '+z.k+(here?(st?' '+st:''):' off')); at(N.g,xy[0],xy[1]);
+      cls(N.g,'qva tvn '+z.k+(here?(st?' '+st:'')+(OWN.test(st)?'':' tvu')+(st?'':' tvb'):' off')); at(N.g,xy[0],xy[1]);
       if(!here) N.g.removeAttribute('data-st');
+      if(o.links){ if(here&&nd.cap) N.cap.setAttribute('data-st','cap:'+key(id)+'='+nd.cap); else N.cap.removeAttribute('data-st'); dom.e[id].g.removeAttribute('data-st'); }
       if(here){
         var two=nd.s!==undefined&&nd.s!==''&&nd.s!==null;
         N.t.textContent=z.k==='cells'?'':(nd.t===undefined?'':nd.t); N.t.setAttribute('y',two&&z.k!=='dot'?-3:fs*.35);
@@ -2679,6 +2691,7 @@ function TreeView(host,o){
       if(ar==='down'){ E.h.setAttribute('d',head(x2-w.ux,y2-w.uy,w.ux,w.uy)); x2-=w.ux*8; y2-=w.uy*8; }
       cls(E.g,'tve'+(es?' '+es:'')+(ar?'':' nohd'));
       E.l.setAttribute('d','M'+f1(x1)+','+f1(y1)+' L'+f1(x2)+','+f1(y2));
+      if(o.links) E.g.setAttribute('data-st','up:'+key(id)+'='+key(pa));
       E.l.setAttribute('data-ends',['node:'+key(id),'node:'+key(pa),'edgelabel:'+key(id)].join(' '));
       var cut=/\bcut\b/.test(es), tx=(e.t===undefined?'':String(e.t))+(cut?(e.t===undefined?'':' ')+'\u2715':'');
       if(!tx){ cls(L.g,'qva tvp off'); at(L.g,(w.p[0]+w.q[0])/2,(w.p[1]+w.q[1])/2); continue; }
@@ -3177,7 +3190,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- FLOATING JUMP DRAWER ---------- */
 (function(){
-  var CLASSES=[["1", "What an algorithm is", "01-what-is-an-algorithm.html"], ["2", "Correctness and the loop invariant", "02-loop-invariant.html"], ["3", "Counting operations", "03-counting-operations.html"], ["4", "Asymptotic notation", "04-asymptotic-notation.html"], ["5", "Merge sort and divide and conquer", "05-merge-sort.html"], ["6", "Solving recurrences", "06-solving-recurrences.html"], ["7", "The master method", "07-master-method.html"], ["8", "Quicksort and randomised quicksort", ""], ["9", "The lower bound of sorting", ""]];
+  var CLASSES=[["1", "What an algorithm is", "01-what-is-an-algorithm.html"], ["2", "Correctness and the loop invariant", "02-loop-invariant.html"], ["3", "Counting operations", "03-counting-operations.html"], ["4", "Asymptotic notation", "04-asymptotic-notation.html"], ["5", "Merge sort and divide and conquer", "05-merge-sort.html"], ["6", "Solving recurrences", "06-solving-recurrences.html"], ["7", "The master method", "07-master-method.html"], ["8", "Quicksort and randomised quicksort", "08-quicksort.html"], ["9", "The lower bound of sorting", "09-sorting-lower-bound.html"]];
   var here=(location.pathname.split('/').pop()||'');
   var base = '';
   var root = '../../index.html';

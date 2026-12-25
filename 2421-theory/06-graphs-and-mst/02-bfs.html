@@ -923,6 +923,12 @@ th .prqx{text-transform:none;letter-spacing:0}
 .gvsvg .gvv.c0 text,.gvsvg .gvv.c1 text,.gvsvg .gvv.c2 text,.gvsvg .gvv.c3 text,.gvsvg .gvv.c4 text,.gvsvg .gvv.c5 text,.gvsvg .gvv.c6 text,.gvsvg .gvv.c7 text,.gvsvg .gvv.s text,.gvsvg .gvv.t text{fill:#fff}
 .gvring{fill:none;stroke:var(--ins);stroke-width:3.2}
 
+/* a line across the map, behind every edge: a river (water), or the line of a cut */
+.gvwater{fill:none;stroke:#38bdf8;stroke-width:9;stroke-linecap:round;opacity:.42;transition:opacity .3s}
+.gvcut{fill:none;stroke:#475569;stroke-width:2.6;stroke-dasharray:3 6;stroke-linecap:round;transition:opacity .3s}
+.fsov:not(.lit) .fsbody .gvcut{stroke:#cbd5e1}
+.gvwater.off,.gvcut.off{opacity:0}
+
 /* edges */
 .gve{--ec:var(--ln);--ew:2.2;transition:opacity .3s}
 .gvl{fill:none;stroke:var(--ec);stroke-width:var(--ew);stroke-linecap:round;transition:stroke .3s,stroke-width .3s}
@@ -1032,14 +1038,14 @@ th .prqx{text-transform:none;letter-spacing:0}
   <div class="wrap">
     <p class="eyebrow" style="color:#5eead4">Algorithms · Segment 6 · Class 2</p>
     <h1>Breadth-first <em>search</em></h1>
-    <p class="hero-lede">Arif wants the fewest moves from his hall to the tea stall. Today you learn the search that finds it, on a grid and then on any graph.</p>
+    <p class="hero-lede">LinkedIn writes 1st, 2nd or 3rd beside a name. Today you learn the search that finds this number, first between friends and then on a map.</p>
     <div class="arc">
-      <span>Road Blocks</span><span>The ripple</span><span>One at a time</span><span>The code</span><span>Why it works</span><span>Junctions</span><span>The tree</span><span>The cost</span><span>Its limit</span>
+      <span>Levels</span><span>Who is next?</span><span>The code</span><span>Why it works</span><span>The tree</span><span>The cost</span><span>Many starts</span><span>A grid</span><span>Its limit</span>
     </div>
     <div class="hero-meta">
+      <div><b>8</b>people in the network</div>
       <div><b>3</b>maps with road blocks</div>
-      <div><b>8</b>junctions on the campus</div>
-      <div><b>56 min</b>10 sections</div>
+      <div><b>56 min</b>11 sections</div>
     </div>
     <div class="byline">
       <span class="av">JA</span>
@@ -1060,82 +1066,47 @@ th .prqx{text-transform:none;letter-spacing:0}
 <div class="goals">
   <p class="gh"><i>🎯</i><b>By the end of this class you will be able to</b></p>
   <ol>
-    <li>Find the <b>fewest moves</b> on a grid with blocks, by hand and in C++</li>
-    <li>Explain why the answer is really the smallest one</li>
-    <li>Run breadth-first search on a drawn graph and write the <b>order</b> and the <b>distances</b></li>
+    <li>Run breadth-first search by hand and write the <b>order</b> and the <b>distances</b></li>
+    <li>Write it in C++ on adjacency lists, and explain why each distance is really the smallest one</li>
     <li>Draw the <b>BFS tree</b> and read a shortest route from it</li>
+    <li>Start <b>one search from many vertices</b> at once</li>
+    <li>Find the <b>fewest moves</b> on a grid with blocks</li>
     <li>State the running time, and say when this search is the wrong one</li>
   </ol>
 </div>
 
-<!-- ============ 1 · ROAD BLOCKS ============ -->
-<article class="card numbered" id="s1" style="--accent:#0f766e" data-min="4" data-key="Fewest moves from S to T, or −1 if T cannot be reached.">
+<!-- ============ 1 · LEVELS OF CONNECTION ============ -->
+<article class="card numbered" id="s1" style="--accent:#0369a1" data-min="5" data-key="A layer is everybody at the same distance. Finish one layer before you start the next.">
   <span class="badge">1</span>
   <div class="hdr-row">
-    <div><p class="kicker">Section 1</p><h2>Road Blocks</h2></div>
-    <span class="timechip">⏱ 4 min</span>
+    <div><p class="kicker">Section 1</p><h2>Levels of connection</h2></div>
+    <span class="timechip">⏱ 5 min</span>
   </div>
 
-  <p>It is 4 pm. Arif leaves his hall, <b>S</b>, for the tea stall, <b>T</b>. The campus map is a grid of squares. The dark squares are closed by road blocks.</p>
-  <p>One move takes him one square up, down, left or right. He cannot enter a block or leave the map. Print the <b>fewest moves</b> from S to T. If he cannot reach T, print &minus;1.</p>
-  <div class="qvpair">
-    <div><h4>The input</h4><pre class="code prqcode free alg" data-src="gin"></pre><p>5 rows and 7 columns. A dot is open and # is a block.</p></div>
-    <div><h4>The map</h4><div class="gvfig" id="f-road1"></div><p>Rows and columns are counted from 0. (2, 5) means row 2, column 5.</p></div>
-  </div>
+  <p>LinkedIn writes a small number beside a name. <b>1st</b> means that you two are connected. <b>2nd</b> means that you are not, but you share a connection. <b>3rd</b> is one step farther. LinkedIn stops there, and we go on counting. So the number is how many friendships there are in the shortest chain from you to that person.</p>
+  <p>Here is the network of the last class again.</p>
+  <div class="gvfig" id="f-net"></div>
 
   <div class="turn">
     <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>What is the fewest number of moves here? Trace the route with your finger.</p></div>
+    <div class="tq"><p>Arif, 1, opens the app. Write 0 beside him. Who is 1st, who is 2nd and who is 3rd? Is anybody farther than that? What rule gives you the next number?</p></div>
     <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
     <div class="ta">
-      <div class="gvfig" id="f-route"></div>
-      <p style="margin:0"><b>10 moves.</b> Go down column 2, along row 2, and then round the block at (2, 5). The number in a square is the moves made so far.</p>
+      <p><b>1st:</b> 2 and 3. <b>2nd:</b> 4 and 6. <b>3rd:</b> 5 and 7. Tanvir, 8, is one step farther: <b>4th</b>.</p>
+      <p style="margin:0"><b>The rule.</b> Take a person with no number who is a friend of somebody with the number d. He gets d + 1. First finish everybody with d. Only then start with d + 1.</p>
     </div>
   </div>
 
-  <p>Here are two more maps.</p>
-  <div class="qvpair">
-    <div><h4>Sample 2</h4><div class="gvfig" id="f-road2"></div></div>
-    <div><h4>Sample 3</h4><div class="gvfig" id="f-road3"></div></div>
-  </div>
-  <div class="turn">
-    <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>What should the program print for each one?</p></div>
-    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta"><p style="margin:0"><b>Sample 2: &minus;1.</b> The blocks in column 2 and row 2 close S into the top left corner. <b>Sample 3: 5.</b> There are two routes of 5 moves, one on each side of the blocks.</p></div>
-  </div>
-  <p style="margin:0">You looked at the whole map at once. A program cannot do that, and a real map may have 100 rows and 100 columns. It needs a rule.</p>
-</article>
+  <p>Think of a stone dropped in a pond. The ripple reaches the near people first, then the next ones. Press Next for one ring of the ripple.</p>
 
-<!-- ============ 2 · THE RIPPLE ============ -->
-<article class="card numbered" id="s2" style="--accent:#0369a1" data-min="6" data-key="A layer is all the squares at the same distance. Finish one layer before you start the next.">
-  <span class="badge">2</span>
-  <div class="hdr-row">
-    <div><p class="kicker">Section 2</p><h2>Drop a stone in a pond</h2></div>
-    <span class="timechip">⏱ 6 min</span>
-  </div>
-
-  <p>Do not look for T yet. Ask a bigger question: how many moves does <b>every</b> open square need? S needs 0.</p>
-  <div class="turn">
-    <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>Use sample 3, the small map with two routes. Write 0 in S. Which squares need 1 move? Which need 2, and which need 3? What rule gives you the next number?</p></div>
-    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta">
-      <p>1 move: (0, 1) and (1, 0). 2 moves: (0, 2) and (2, 0). 3 moves: (0, 3) and (2, 1).</p>
-      <p style="margin:0"><b>The rule.</b> Take an open square with no number that touches a square with the number d. It gets d + 1. Do every d before any d + 1.</p>
-    </div>
-  </div>
-
-  <p>Think of a stone dropped in a pond at S. The ripple reaches the near squares first, then the next ones. It goes round a block, not through it. Press Next for one ring of the ripple.</p>
-
-  <div class="sim qm" id="rp-sim">
+  <div class="sim qm" id="lv-sim">
     <div class="simhd">
       <span class="simttl">Simulator</span>
-      <span class="simnm">The ripple, one layer at a time</span>
+      <span class="simnm">Levels of connection</span>
       <button class="focusb" type="button">&#9974; Focus</button>
     </div>
     <div class="simbd">
-      <div class="skmodes" id="rp-modes"><button class="skmb on" type="button" data-m="road1" aria-pressed="true">Sample 1</button><button class="skmb" type="button" data-m="road2" aria-pressed="false">Sample 2</button><button class="skmb" type="button" data-m="road3" aria-pressed="false">Sample 3</button></div><div class="prqstage"><div id="rp-v1"></div></div>
+      <div class="skmodes" id="lv-modes"><button class="skmb on" type="button" data-m="1" aria-pressed="true">From Arif, 1</button><button class="skmb" type="button" data-m="5" aria-pressed="false">From Sakib, 5</button></div><div class="prqstage"><div id="lv-v1"></div></div>
       <div class="simrail"></div>
       <div class="simctl">
         <button class="btn" data-k="next" style="background:#0369a1">Next &#9656;</button>
@@ -1151,63 +1122,51 @@ th .prqx{text-transform:none;letter-spacing:0}
 
   <div class="box info">
     <p class="bt">Words</p>
-    <p>The <b>distance</b> of a square is the fewest moves from S to it. All squares at the same distance form a <b>layer</b>.</p>
+    <p>The <b>distance</b> from the start to a vertex is the fewest edges on a path between them. All vertices at the same distance form a <b>layer</b>.</p>
     <p style="margin:0">A search that finishes one layer before it starts the next is called <b>breadth-first search</b>, or <b>BFS</b>.</p>
   </div>
-
-  <p>The grid is a graph. Each open square is a vertex. Two open squares that share a side are joined by an edge, and every edge costs one move. So the fewest moves is the length of a <b>shortest path</b> in an unweighted graph. You need no <a href="01-representing-a-graph.html">adjacency list</a> here, because the neighbours of a square are easy to work out.</p>
-
-  <div class="quiz" data-q="q1">
-    <div class="qh">Check yourself — 1 of 6</div>
-    <div class="qq">Look at sample 3 as a graph. How many vertices and edges does it have?</div>
-    <div class="qopts">
-      <button class="qopt" data-a="0">12 vertices and 17 edges</button>
-      <button class="qopt" data-a="1" data-ok="1">10 vertices and 10 edges</button>
-      <button class="qopt" data-a="2">10 vertices and 20 edges</button>
-    </div>
-    <div class="qexp"><b>10 and 10.</b> The two blocks are not vertices. The ten open squares form one ring, and each is joined to the next. Count an edge once, not once from each side.</div>
-  </div>
+  <p style="margin:0">Level 2 is something you know already. A person there is not your friend, but shares a friend with you. These are exactly the people whom the <a href="01-representing-a-graph.html">friend suggestion</a> of the last class finds.</p>
 </article>
 
-<!-- ============ 3 · THE QUEUE ============ -->
-<article class="card numbered" id="s3" style="--accent:#b45309" data-min="5" data-key="First found, first served: the squares that wait stand in a queue.">
-  <span class="badge">3</span>
+<!-- ============ 2 · THE QUEUE ============ -->
+<article class="card numbered" id="s2" style="--accent:#b45309" data-min="4" data-key="First found, first served: the people who wait stand in a queue.">
+  <span class="badge">2</span>
   <div class="hdr-row">
-    <div><p class="kicker">Section 3</p><h2>One square at a time</h2></div>
-    <span class="timechip">⏱ 5 min</span>
+    <div><p class="kicker">Section 2</p><h2>One person at a time</h2></div>
+    <span class="timechip">⏱ 4 min</span>
   </div>
 
-  <p>A program cannot write a whole layer at once. It takes one square, looks at the four squares beside it, and gives a number to each new one. The new squares must wait until it is their turn.</p>
+  <p>A program cannot write a whole layer at once. It takes one person, reads his friend list, and gives a number to each new friend. The new ones must wait until it is their turn.</p>
   <div class="turn">
     <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>In sample 1, the square (2, 2) has 4. It finds (2, 1) and then (2, 3), and both get 5. The program takes (2, 1), which finds (2, 0). Now two squares wait: (2, 3) and (2, 0). Which one must be next? Which data structure gives it to you?</p></div>
+    <div class="tq"><p>Arif has 0. He finds 2 and then 3, and both get 1. The program takes 2, who finds 4. Now two people wait: 3 and 4. Who must be next? Which data structure gives him to you?</p></div>
     <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta"><p style="margin:0"><b>(2, 3).</b> It has 5 and (2, 0) has 6, and we finish the 5s first. It was also found first. The first one in must be the first one out, so the squares wait in a <a href="../../2321-theory/05-queues/01-queue.html"><b>queue</b></a>.</p></div>
+    <div class="ta"><p style="margin:0"><b>3.</b> He has 1 and 4 has 2, and we finish the 1s first. He was also found first. The first one in must be the first one out, so the people wait in a <a href="../../2321-theory/05-queues/01-queue.html"><b>queue</b></a>.</p></div>
   </div>
 
   <div class="box info">
     <p class="bt">The algorithm</p>
     <ol class="tight" style="margin:0">
-      <li>Write &minus;1 in every square. It means <b>not visited</b>.</li>
-      <li>Write 0 in S and push S into the queue.</li>
-      <li>While the queue is not empty, pop the front square and look at its four neighbours.</li>
-      <li>Skip a neighbour that is off the map, is a block, or already has a number.</li>
-      <li>Give every other neighbour one more than the popped square, and push it.</li>
-      <li>When the queue is empty, print the number of T.</li>
+      <li>Write &minus;1 beside every vertex. It means <b>not visited</b>.</li>
+      <li>Write 0 beside the start and push the start into the queue.</li>
+      <li>While the queue is not empty, pop the front vertex and look at its neighbours.</li>
+      <li>Skip a neighbour that already has a number.</li>
+      <li>Give every other neighbour one more than the popped vertex, and push it.</li>
+      <li>When the queue is empty, every number is final.</li>
     </ol>
   </div>
   <p>Many books keep a second array called <span class="prqx">visited</span>. Here the number does that job too: anything except &minus;1 means visited.</p>
 
-  <p>Orange squares wait in the queue. The blue square is the one just popped. Green squares are finished. While you press Next, watch the two values under the buttons: the number at the front of the queue and the number at the back. You will need them in Section 5.</p>
+  <p>Orange people wait in the queue. The blue one was just popped. Green ones are finished. While you press Next, watch the two values under the buttons: the number at the front of the queue and the number at the back. You will need them in Section 4.</p>
 
-  <div class="sim qw" id="gq-sim">
+  <div class="sim qw" id="lq-sim">
     <div class="simhd">
       <span class="simttl">Simulator</span>
-      <span class="simnm">One square at a time</span>
+      <span class="simnm">One person at a time</span>
       <button class="focusb" type="button">&#9974; Focus</button>
     </div>
     <div class="simbd">
-      <div class="prqstage"><div id="gq-v1"></div></div>
+      <div class="prqstage"><div id="lq-v1"></div></div>
       <div class="simrail"></div>
       <div class="simctl">
         <button class="btn" data-k="next" style="background:#b45309">Next &#9656;</button>
@@ -1223,14 +1182,430 @@ th .prqx{text-transform:none;letter-spacing:0}
   </div>
 </article>
 
-<!-- ============ 4 · THE CODE ============ -->
-<article class="card numbered" id="s4" style="--accent:#4338ca" data-min="9" data-key="Give the number and push in the same visit. The number is also the visited mark.">
-  <span class="badge">4</span>
+<!-- ============ 3 · THE CODE ============ -->
+<article class="card numbered" id="s3" style="--accent:#6d28d9" data-min="10" data-key="The neighbours of u are adj[u]. Give the number and push in the same visit.">
+  <span class="badge">3</span>
   <div class="hdr-row">
-    <div><p class="kicker">Section 4</p><h2>The code</h2></div>
-    <span class="timechip">⏱ 9 min</span>
+    <div><p class="kicker">Section 3</p><h2>The code, on the friend lists</h2></div>
+    <span class="timechip">⏱ 10 min</span>
   </div>
 
+  <p>The program reads the graph into adjacency lists, as in the last class. The neighbours of u are the entries of <span class="prqx">adj[u]</span>. It keeps two arrays. <span class="prqx">dist[v]</span> is the number of v. <span class="prqx">par[v]</span> is the person who found v, and we call him the <b>parent</b> of v.</p>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Steps 4 and 5 of the algorithm become one loop: <span class="prqx">for(int v : adj[u])</span>. Write its body in C++. You need one test and three more lines.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p><b>The test:</b> <span class="prqx">if(dist[v] != -1) continue;</span> v was visited, so skip him.</p>
+      <p style="margin:0"><b>For a new v:</b> <span class="prqx">dist[v] = dist[u] + 1;</span> then <span class="prqx">par[v] = u;</span> and <span class="prqx">q.push(v);</span></p>
+    </div>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn: by hand</b></div>
+    <div class="tq"><p>Now be the program. Start at Sakib, 5, and keep a queue on your page. When a person finds several new friends, push the smallest number first. In what order do the people leave the queue? What is the distance of each one?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p><b>Order: 5 4 7 2 3 6 8 1.</b></p>
+      <div class="tw fit qvsm"><table>
+        <thead><tr><th>person</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+        <tbody><tr><td>distance</td><td>3</td><td>2</td><td>2</td><td>1</td><td>0</td><td>2</td><td>1</td><td>2</td></tr></tbody>
+      </table></div>
+      <p style="margin:0">Arif, 1, is the farthest: 3 edges.</p>
+    </div>
+  </div>
+
+  <p>Watch the program from Arif, line by line. The other start has one step for each person. Use it to check your own run.</p>
+
+  <div class="sim qw qm qside" id="cb-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">Breadth-first search on the friend lists</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="skmodes" id="cb-modes"><button class="skmb on" type="button" data-m="1" aria-pressed="true">From Arif, 1</button><button class="skmb" type="button" data-m="5" aria-pressed="false">From Sakib, 5</button></div><div class="prqgrid"><div class="prqstage"><div id="cb-v1"></div><div class="prqcon"></div></div><div class="prqside"><pre class="code prqcode"></pre></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#6d28d9">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simwatch"></div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <p>Three things to notice.</p>
+  <ul class="tight">
+    <li><b>The order depends on the lists.</b> If list 1 were 3, 2, then 3 would come out before 2. So a question must say which order to use, such as &ldquo;smallest first&rdquo;. The distances do not depend on it.</li>
+    <li><b>One-way edges do not change the search.</b> Only the reading changes: delete <span class="prqx">adj[b].push_back(a);</span>. Then <span class="prqx">adj[u]</span> holds only the arrows that leave u, as on an app where you follow people.</li>
+    <li><b>A person who is never found keeps &minus;1.</b> No chain of friends leads to him.</li>
+  </ul>
+
+  <p>The course book tells the same story with other names. Know both.</p>
+  <div class="tw fit"><table>
+    <thead><tr><th>In our code</th><th>In the book</th><th>In our pictures</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="prqx">dist[v]</span></td><td>d[v] or v.d</td><td>the small dark label</td><td>fewest edges from the start to v</td></tr>
+      <tr><td><span class="prqx">par[v]</span></td><td>&pi;[v] or v.&pi;</td><td>a green edge from par[v] to v</td><td>the vertex that found v; NIL for the start, and for a vertex not found</td></tr>
+      <tr><td><span class="prqx">dist[v]</span> is &minus;1</td><td>v is <b>white</b></td><td>white</td><td>not found yet; the book writes d[v] = &infin;</td></tr>
+      <tr><td>v has been pushed</td><td>v is <b>grey</b></td><td>orange, then blue</td><td>found, but its list is not finished</td></tr>
+      <tr><td>v has been popped and its list read</td><td>v is <b>black</b></td><td>green</td><td>finished</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="quiz" data-q="q1">
+    <div class="qh">Check yourself — 1 of 6</div>
+    <div class="qq">BFS starts at Nabil, 6. Neighbours are taken smallest first. What is the order?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">6 3 1 2 4 7 5 8</button>
+      <button class="qopt" data-a="1" data-ok="1">6 3 7 1 2 4 5 8</button>
+      <button class="qopt" data-a="2">6 3 7 5 8 1 2 4</button>
+    </div>
+    <div class="qexp"><b>6 3 7 1 2 4 5 8.</b> 6 finds 3 and 7. Then 3 finds 1, 2 and 4. Only after that does 7 find 5 and 8. In the first answer, 1, 2 and 4 leave before 7, but 7 was found before them.</div>
+  </div>
+</article>
+
+<!-- ============ 4 · WHY IT IS THE SHORTEST ============ -->
+<article class="card numbered" id="s4" style="--accent:#be123c" data-min="5" data-key="Vertices leave the queue in order of distance, so the first number written is the smallest one.">
+  <span class="badge">4</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 4</p><h2>Why the first number is the smallest</h2></div>
+    <span class="timechip">⏱ 5 min</span>
+  </div>
+
+  <p>The people wait in a queue. Would a stack do the job as well?</p>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Replace the queue with a stack and change nothing else. Now the newest person goes first. Everybody is still found. So what goes wrong?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0"><b>The numbers.</b> The search runs far along one chain before it looks at the other people near the start. Somebody can then get his number at the end of a long chain, and that number is never corrected. Run both and compare.</p></div>
+  </div>
+
+  <div class="sim qm" id="sq-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">Queue or stack</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="skmodes" id="sq-modes"><button class="skmb on" type="button" data-m="q" aria-pressed="true">With a queue</button><button class="skmb" type="button" data-m="s" aria-pressed="false">With a stack</button></div><div class="prqstage"><div id="sq-v1"></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#be123c">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <p>The code writes a number once and never improves it. With a queue the first number is always right. Here is the reason, in three steps.</p>
+  <ol class="tight">
+    <li><b>The queue holds at most two different numbers, d and d + 1, with the d&rsquo;s in front.</b> You saw it in Section 2. Popping a d only adds a d + 1 at the back.</li>
+    <li><b>So people leave in order of their numbers.</b> All the d&rsquo;s leave before the first d + 1.</li>
+    <li><b>So a person is found by the friend who is nearest to the start.</b> That friend leaves the queue first. Any other friend leaves later, with the same number or a larger one, and could not offer less.</li>
+  </ol>
+
+  <div class="digwrap">
+    <details class="dig" style="--accent:#be123c">
+      <summary><span class="dicon">P</span>The same reason, as a proof by induction</summary>
+      <div>
+        <p><b>Claim.</b> When BFS ends, every vertex at distance d has the number d.</p>
+        <p><b>Base.</b> Only the start is at distance 0, and it has 0.</p>
+        <p><b>Step.</b> Suppose the claim holds for every distance up to d. Take a vertex v at distance d + 1. The vertex before v on a shortest path is at distance d. Call it u. It has the number d, so u was pushed, and later it is popped.</p>
+        <p>Can v have a number before that? Only from a neighbour w that was popped earlier. Vertices leave in order of their numbers, so w has at most d. A vertex never gets a number smaller than its distance, because each number counts the edges of a real path. So w is at distance at most d. It cannot be closer than d, or v would be closer than d + 1. So w also has d.</p>
+        <p style="margin:0">Either way v gets d + 1. &#8718;</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="quiz" data-q="q2">
+    <div class="qh">Check yourself — 2 of 6</div>
+    <div class="qq">BFS is running. The vertex at the front of the queue has 6. Which numbers can the other vertices in the queue have?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0" data-ok="1">Only 6 or 7</button>
+      <button class="qopt" data-a="1">5, 6 or 7</button>
+      <button class="qopt" data-a="2">6 or anything larger</button>
+    </div>
+    <div class="qexp"><b>6 or 7.</b> Every 5 has left already. An 8 is pushed only when a 7 is popped, and no 7 leaves while a 6 waits.</div>
+  </div>
+</article>
+
+<!-- ============ 5 · THE TREE ============ -->
+<article class="card numbered" id="s5" style="--accent:#0e7490" data-min="5" data-key="The edges from par[v] to v form the BFS tree. Its path from the start to v is a shortest path.">
+  <span class="badge">5</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 5</p><h2>The BFS tree, and the chain of friends</h2></div>
+    <span class="timechip">⏱ 5 min</span>
+  </div>
+
+  <p>Arif wants to meet Tanvir. The search gives <span class="prqx">dist[8] = 4</span>, so a chain of four friendships joins them. But who are the people in the chain? The search from Arif also filled this array:</p>
+  <div class="tw fit qvsm"><table>
+        <thead><tr><th>v</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+        <tbody><tr><td><span class="prqx">par[v]</span></td><td>0</td><td>1</td><td>1</td><td>2</td><td>4</td><td>3</td><td>6</td><td>7</td></tr></tbody>
+      </table></div>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Use <span class="prqx">par</span> to write the whole chain from 1 to 8. Where do you start?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0"><b>Start at the end.</b> 8 was found by 7, 7 by 6, 6 by 3, and 3 by 1. That is 8 7 6 3 1. Turn it round: <b>1 3 6 7 8</b>, four edges. So Arif asks Emon, who asks Nabil, who asks Rafi.</p></div>
+  </div>
+
+  <div class="sim qm" id="bt-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">The BFS tree and a shortest route</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="skmodes" id="bt-modes"><button class="skmb on" type="button" data-m="1" aria-pressed="true">From Arif, 1</button><button class="skmb" type="button" data-m="5" aria-pressed="false">From Sakib, 5</button></div><div class="prqstage"><div id="bt-v1"></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#0e7490">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <div class="box info">
+    <p class="bt">Definition</p>
+    <p>The edges from <span class="prqx">par[v]</span> to v form the <b>BFS tree</b>. Its root is the start, and v stands in the row of its distance.</p>
+    <p style="margin:0">Every vertex that was reached, except the start, has exactly one parent. So a tree of k vertices has k &minus; 1 edges.</p>
+  </div>
+  <p>In code, the walk back is one loop. The start has parent 0, and there the loop stops. <span class="prqx">reverse</span> turns the vector round. It needs <span class="prqx">#include &lt;algorithm&gt;</span>.</p>
+  <p>A vertex that was never found has parent 0 too. So first check that <span class="prqx">dist[8]</span> is not &minus;1. If it is, there is no route.</p>
+  <div class="prqcw">
+    <button class="prqcp" type="button" data-src="rte">Copy</button>
+    <pre class="code prqcode free" data-src="rte"></pre>
+  </div>
+
+  <div class="quiz" data-q="q3">
+    <div class="qh">Check yourself — 3 of 6</div>
+    <div class="qq">An undirected graph has 20 vertices and 45 edges, and BFS reaches every vertex. How many edges does the BFS tree have?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">45</button>
+      <button class="qopt" data-a="1">20</button>
+      <button class="qopt" data-a="2" data-ok="1">19</button>
+    </div>
+    <div class="qexp"><b>19.</b> One edge for each vertex except the start. The other 26 edges lead to vertices that were already visited.</div>
+  </div>
+</article>
+
+<!-- ============ 6 · THE COST ============ -->
+<article class="card numbered" id="s6" style="--accent:#15803d" data-min="4" data-key="Each vertex is pushed once and each list is read once: O(V + E).">
+  <span class="badge">6</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 6</p><h2>How much work is it?</h2></div>
+    <span class="timechip">⏱ 4 min</span>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>The graph is undirected and connected, with V vertices and E edges. How many times is a vertex pushed? How many list entries does the whole search read?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p><b>Once.</b> It gets its number when it is pushed, and a vertex with a number is skipped. So there are V pushes and V pops.</p>
+      <p style="margin:0"><b>2E entries.</b> Each vertex is popped once, so each list is read once, and an undirected edge stands in two lists.</p>
+    </div>
+  </div>
+
+  <div class="bigo" style="--oc:#15803d;--ob:#f0fdf4">
+    <div class="bopair"><p class="bok">Time</p><p class="bov">O(V + E)</p></div>
+    <div class="bopair"><p class="bok">Extra memory</p><p class="bov">O(V)</p></div>
+    <p class="bod">Every vertex is popped once, and every list is read once. The queue, <span class="prqx">dist</span> and <span class="prqx">par</span> hold at most one entry for each vertex.</p>
+  </div>
+
+  <p>The number in <span class="prqx">dist</span> is also a <b>mark</b>. It says: this vertex was visited. What if a vertex gets its mark later, when it is <b>popped</b>? Count the pushes in both versions.</p>
+
+  <div class="sim qw qm" id="mk-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">When does a person get his mark?</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="skmodes" id="mk-modes"><button class="skmb on" type="button" data-m="early" aria-pressed="true">Mark when pushed</button><button class="skmb" type="button" data-m="late" aria-pressed="false">Mark when popped</button></div><div class="prqstage"><div id="mk-v1"></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#15803d">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simwatch"></div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <div class="quiz" data-q="q4">
+    <div class="qh">Check yourself — 4 of 6</div>
+    <div class="qq">The same search runs on an adjacency matrix. To find the neighbours of u it reads the whole row of u. What is the running time?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">O(V + E)</button>
+      <button class="qopt" data-a="1" data-ok="1">O(V&sup2;)</button>
+      <button class="qopt" data-a="2">O(V &middot; E)</button>
+    </div>
+    <div class="qexp"><b>O(V&sup2;).</b> Each of the V rows is read once, and a row has V cells, even if most of them are 0.</div>
+  </div>
+</article>
+
+<!-- ============ 7 · MANY STARTS ============ -->
+<article class="card numbered" id="s7" style="--accent:#7c3aed" data-min="7" data-key="Many starts: give each of them 0 and push them all before the loop. The rest does not change.">
+  <span class="badge">7</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 7</p><h2>Many starts at once</h2></div>
+    <span class="timechip">⏱ 7 min</span>
+  </div>
+
+  <p>Arif, 1, and Tanvir, 8, hear a piece of news at the same moment. Everybody who hears it tells all his friends one minute later.</p>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>At which minute does each person hear the news?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <div class="tw fit qvsm"><table>
+        <thead><tr><th>person</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+        <tbody><tr><td>minute</td><td>0</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>1</td><td>0</td></tr></tbody>
+      </table></div>
+      <p style="margin:0">Each person hears it from the nearer of the two. Sakib, 5, is 3 steps from Arif but only 2 steps from Tanvir, so he hears it at minute 2. Nabil, 6, is 2 steps from both, so both ways give him minute 2.</p>
+    </div>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>One way is to run BFS from 1, run it again from 8, and take the smaller number for each person. But 100 people may start the news. How can <b>one</b> search do the whole job? What would you change in the program?</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta"><p style="margin:0"><b>Only the start.</b> Give every start the number 0, and push all of them before the loop begins. Now the queue holds the whole layer 0, and the search goes on as before.</p></div>
+  </div>
+
+  <p>This is <b>multi-source BFS</b>. The program first reads k, the number of starts. After the ten friendships it reads the starts themselves.</p>
+
+  <div class="sim qw qbelow" id="ms-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">One search with two starts</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="prqgrid"><div class="prqstage"><div id="ms-v1"></div><div class="prqcon"></div></div><div class="prqside"><pre class="code prqcode"></pre></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#7c3aed">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simwatch"></div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <div class="box info">
+    <p class="bt">Why one search is enough</p>
+    <p style="margin:0">Imagine one more person, number 0, who is a friend of every start and of nobody else. A normal BFS from 0 finds all the starts first, so they wait in the queue together. From there it does what our program does, with every number larger by 1. So the reason of Section 4 still holds: each person gets the distance to his <b>nearest</b> start.</p>
+  </div>
+  <p>The same search answers other questions of this kind. Where is the nearest hospital, for every house in the city? Make every hospital a start.</p>
+
+  <div class="quiz" data-q="q5">
+    <div class="qh">Check yourself — 5 of 6</div>
+    <div class="qq">A graph has V vertices and E edges, and k of the vertices are starts. How long does one multi-source BFS take?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">O(k &middot; (V + E))</button>
+      <button class="qopt" data-a="1" data-ok="1">O(V + E)</button>
+      <button class="qopt" data-a="2">O(k &middot; V + E)</button>
+    </div>
+    <div class="qexp"><b>O(V + E).</b> Every vertex is still pushed at most once, and every list is read at most once. The first answer is the cost of k separate searches.</div>
+  </div>
+</article>
+
+<!-- ============ 8 · ROAD BLOCKS ============ -->
+<article class="card numbered" id="s8" style="--accent:#0f766e" data-min="5" data-key="Every open square is a vertex, and squares that share a side are joined. So BFS finds the fewest moves.">
+  <span class="badge">8</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 8</p><h2>A map of squares is a graph too</h2></div>
+    <span class="timechip">⏱ 5 min</span>
+  </div>
+
+  <p>It is 4 pm. Arif leaves his hall, <b>S</b>, for the tea stall, <b>T</b>. His map is a grid of squares. The dark squares are closed by road blocks.</p>
+  <p>One move takes him one square up, down, left or right. He cannot enter a block or leave the map. Print the <b>fewest moves</b> from S to T. If he cannot reach T, print &minus;1.</p>
+  <div class="qvpair">
+    <div><h4>The input</h4><pre class="code prqcode free alg" data-src="gin"></pre><p>5 rows and 7 columns. A dot is open and # is a block.</p></div>
+    <div><h4>The map</h4><div class="gvfig" id="f-road1"></div><p>Rows and columns are counted from 0. (2, 5) means row 2, column 5.</p></div>
+  </div>
+
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>What is the fewest number of moves here? And where is the graph? Nobody has given us a list of edges.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <div class="gvfig" id="f-route"></div>
+      <p style="margin:0"><b>10 moves.</b> The number in a square is the moves made so far.</p>
+      <p style="margin:.8rem 0 0"><b>The graph is the map itself.</b> Every open square is a vertex. Two open squares that share a side are joined by an edge. So the fewest moves is a distance, and BFS finds it.</p>
+    </div>
+  </div>
+
+  <p>Here is the ripple again, now from S. There are three maps. Before you press Next, say what the program should print for Sample 2 and for Sample 3.</p>
+
+  <div class="sim qm" id="rp-sim">
+    <div class="simhd">
+      <span class="simttl">Simulator</span>
+      <span class="simnm">The ripple, one layer at a time</span>
+      <button class="focusb" type="button">&#9974; Focus</button>
+    </div>
+    <div class="simbd">
+      <div class="skmodes" id="rp-modes"><button class="skmb on" type="button" data-m="road1" aria-pressed="true">Sample 1</button><button class="skmb" type="button" data-m="road2" aria-pressed="false">Sample 2</button><button class="skmb" type="button" data-m="road3" aria-pressed="false">Sample 3</button></div><div class="prqstage"><div id="rp-v1"></div></div>
+      <div class="simrail"></div>
+      <div class="simctl">
+        <button class="btn" data-k="next" style="background:#0f766e">Next &#9656;</button>
+        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
+        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
+        <button class="btn ghost sm" data-k="reset">Reset</button>
+        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
+        <span class="simcnt">1 / 1</span>
+      </div>
+      <div class="simmsg"><span class="smn">1</span><p></p></div>
+    </div>
+  </div>
+
+  <div class="quiz" data-q="q6">
+    <div class="qh">Check yourself — 6 of 6</div>
+    <div class="qq">Choose Sample 3 above and look at it as a graph. How many vertices and edges does it have?</div>
+    <div class="qopts">
+      <button class="qopt" data-a="0">12 vertices and 17 edges</button>
+      <button class="qopt" data-a="1" data-ok="1">10 vertices and 10 edges</button>
+      <button class="qopt" data-a="2">10 vertices and 20 edges</button>
+    </div>
+    <div class="qexp"><b>10 and 10.</b> The two blocks are not vertices. The ten open squares form one ring, and each is joined to the next. Count an edge once, not once from each side.</div>
+  </div>
+</article>
+
+<!-- ============ 9 · THE CODE ON A GRID ============ -->
+<article class="card numbered" id="s9" style="--accent:#4338ca" data-min="7" data-key="On a grid you need no lists: the four neighbours of (r, c) come from dr and dc.">
+  <span class="badge">9</span>
+  <div class="hdr-row">
+    <div><p class="kicker">Section 9</p><h2>The code on a grid</h2></div>
+    <span class="timechip">⏱ 7 min</span>
+  </div>
+
+  <p>The search does not change. Only the way to find the neighbours changes. You need no adjacency list, because the neighbours of a square are easy to work out: up, down, left and right.</p>
   <p>The four neighbours of (r, c) could be four copies of the same code. Two small arrays make it one loop. <span class="prqx">dr[k]</span> is what to add to the row, and <span class="prqx">dc[k]</span> is what to add to the column.</p>
   <div class="tw qvsm"><table class="asis">
     <thead><tr><th>k</th><th>dr[k]</th><th>dc[k]</th><th>the neighbour</th></tr></thead>
@@ -1247,7 +1622,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     <div class="th"><b>Your turn</b></div>
     <div class="tq"><p>The code skips a neighbour that is off the map, that is a block, or that has a number. Does the order of these tests matter?</p></div>
     <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta"><p style="margin:0"><b>Yes.</b> &ldquo;Off the map&rdquo; must come first. Above S there is no row &minus;1. If the code asks for <span class="prqx">grid[-1][0]</span> before it checks the row, it reads memory outside the array, and C++ gives no warning.</p></div>
+    <div class="ta"><p style="margin:0"><b>Yes.</b> &ldquo;Off the map&rdquo; must come first. S is in row 0, so there is no row above it. If the code asks for <span class="prqx">grid[-1][0]</span> before it checks the row, it reads memory outside the array, and C++ gives no warning.</p></div>
   </div>
 
   <p>The program below runs on sample 3. The map is written into the code, so that it fits beside the picture. The ring shows the neighbour that is being tested.</p>
@@ -1274,299 +1649,15 @@ th .prqx{text-transform:none;letter-spacing:0}
     </div>
   </div>
 
-  <div class="quiz" data-q="q2">
-    <div class="qh">Check yourself — 2 of 6</div>
-    <div class="qq">Which line marks a new square as visited?</div>
-    <div class="qopts">
-      <button class="qopt" data-a="0">q.pop();</button>
-      <button class="qopt" data-a="1">q.push({nr, nc});</button>
-      <button class="qopt" data-a="2" data-ok="1">dist[nr][nc] = dist[r][c] + 1;</button>
-    </div>
-    <div class="qexp"><b>The line that writes dist.</b> After it, the test <span class="prqx">dist[nr][nc] != -1</span> is true, so no later neighbour can push the same square again.</div>
-  </div>
+  <p><b>The cost.</b> A grid of R rows and C columns has at most R &times; C vertices, each with at most four neighbours. So the time is <b>O(R&nbsp;&times;&nbsp;C)</b>.</p>
+  <p style="margin:0"><b>Many starts</b> work here too. If people wait for tea in several halls, give every hall 0 and push them all. The numbers are then the moves from the nearest hall.</p>
 </article>
 
-<!-- ============ 5 · WHY IT IS THE SHORTEST ============ -->
-<article class="card numbered" id="s5" style="--accent:#be123c" data-min="6" data-key="Squares leave the queue in order of distance, so the first number written is the smallest one.">
-  <span class="badge">5</span>
+<!-- ============ 10 · ITS LIMIT ============ -->
+<article class="card numbered" id="s10" style="--accent:#a16207" data-min="2" data-key="BFS counts edges. When edges have different weights, it does not find the cheapest path.">
+  <span class="badge">10</span>
   <div class="hdr-row">
-    <div><p class="kicker">Section 5</p><h2>Why the first number is the smallest</h2></div>
-    <span class="timechip">⏱ 6 min</span>
-  </div>
-
-  <p>The squares wait in a queue. Would a stack do the job as well?</p>
-  <div class="turn">
-    <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>Replace the queue with a stack and change nothing else. Now the newest square goes first. Every open square is still found. So what goes wrong?</p></div>
-    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta"><p style="margin:0"><b>The numbers.</b> The search runs far down one road before it looks at the squares near S. Such a square can then get its number at the end of a long route, and that number is never corrected. Run both and compare.</p></div>
-  </div>
-
-  <div class="sim qm" id="sq-sim">
-    <div class="simhd">
-      <span class="simttl">Simulator</span>
-      <span class="simnm">Queue or stack</span>
-      <button class="focusb" type="button">&#9974; Focus</button>
-    </div>
-    <div class="simbd">
-      <div class="skmodes" id="sq-modes"><button class="skmb on" type="button" data-m="q" aria-pressed="true">With a queue</button><button class="skmb" type="button" data-m="s" aria-pressed="false">With a stack</button></div><div class="prqstage"><div id="sq-v1"></div></div>
-      <div class="simrail"></div>
-      <div class="simctl">
-        <button class="btn" data-k="next" style="background:#be123c">Next &#9656;</button>
-        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
-        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
-        <button class="btn ghost sm" data-k="reset">Reset</button>
-        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
-        <span class="simcnt">1 / 1</span>
-      </div>
-      <div class="simmsg"><span class="smn">1</span><p></p></div>
-    </div>
-  </div>
-
-  <p>The code writes a number once and never improves it. With a queue the first number is always right. Here is the reason, in three steps.</p>
-  <ol class="tight">
-    <li><b>The queue holds at most two different numbers, d and d + 1, with the d&rsquo;s in front.</b> You saw it in Section 3. Popping a d only adds a d + 1 at the back.</li>
-    <li><b>So squares leave in order of their numbers.</b> All the d&rsquo;s leave before the first d + 1.</li>
-    <li><b>So a square is found from the neighbour that is nearest to S.</b> That neighbour leaves the queue first. Any other neighbour leaves later, with the same number or a larger one, and could not offer less.</li>
-  </ol>
-
-  <div class="digwrap">
-    <details class="dig" style="--accent:#be123c">
-      <summary><span class="dicon">P</span>The same reason, as a proof by induction</summary>
-      <div>
-        <p><b>Claim.</b> When BFS ends, every square at distance d has the number d.</p>
-        <p><b>Base.</b> Only S is at distance 0, and it has 0.</p>
-        <p><b>Step.</b> Suppose the claim holds for every distance up to d. Take a square v at distance d + 1. The square before v on a shortest route is at distance d. Call it u. It has the number d, so u was pushed, and later it is popped.</p>
-        <p>Can v have a number before that? Only from a neighbour w that was popped earlier. Squares leave in order of their numbers, so w has at most d. A square never gets a number smaller than its distance, because each number counts the moves of a real route. So w is at distance at most d. It cannot be closer than d, or v would be closer than d + 1. So w also has d.</p>
-        <p style="margin:0">Either way v gets d + 1. &#8718;</p>
-      </div>
-    </details>
-  </div>
-
-  <div class="quiz" data-q="q3">
-    <div class="qh">Check yourself — 3 of 6</div>
-    <div class="qq">BFS is running. The square at the front of the queue has 6. Which numbers can the other squares in the queue have?</div>
-    <div class="qopts">
-      <button class="qopt" data-a="0" data-ok="1">Only 6 or 7</button>
-      <button class="qopt" data-a="1">5, 6 or 7</button>
-      <button class="qopt" data-a="2">6 or anything larger</button>
-    </div>
-    <div class="qexp"><b>6 or 7.</b> Every 5 has left already. An 8 is pushed only when a 7 is popped, and no 7 leaves while a 6 waits.</div>
-  </div>
-</article>
-
-<!-- ============ 6 · JUNCTIONS ============ -->
-<article class="card numbered" id="s6" style="--accent:#6d28d9" data-min="11" data-key="On any graph the code is the same. Only the way to find the neighbours changes: adj[u].">
-  <span class="badge">6</span>
-  <div class="hdr-row">
-    <div><p class="kicker">Section 6</p><h2>The same search on junctions</h2></div>
-    <span class="timechip">⏱ 11 min</span>
-  </div>
-
-  <p>Now zoom out from the squares to the eight junctions of the campus. The neighbours of a junction u are no longer up, down, left and right. They are the entries of <span class="prqx">adj[u]</span>. Nothing else changes.</p>
-  <div class="gvfig" id="f-campus"></div>
-
-  <div class="turn">
-    <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>Arif is at the Gate, junction 1. Run the search by hand with a queue. When a junction finds several new neighbours, push the smallest number first. In what order do the junctions leave the queue? What is the distance of each one?</p></div>
-    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta">
-      <p><b>Order: 1 2 3 4 5 6 7 8.</b> From the Gate the order happens to be the numbers themselves.</p>
-      <div class="tw fit qvsm"><table>
-        <thead><tr><th>junction</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
-        <tbody><tr><td>distance</td><td>0</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td></tr></tbody>
-      </table></div>
-      <p style="margin:0">The Playground, 8, is the farthest: 4 lanes.</p>
-    </div>
-  </div>
-
-  <p>The program keeps one more array. When u finds v, it writes <span class="prqx">par[v] = u</span>. We say u is the <b>parent</b> of v. Section 7 uses it. After the Gate, try the other start: the Cafeteria, junction 5.</p>
-
-  <div class="sim qw qm qside" id="cb-sim">
-    <div class="simhd">
-      <span class="simttl">Simulator</span>
-      <span class="simnm">Breadth-first search on the campus</span>
-      <button class="focusb" type="button">&#9974; Focus</button>
-    </div>
-    <div class="simbd">
-      <div class="skmodes" id="cb-modes"><button class="skmb on" type="button" data-m="1" aria-pressed="true">From the Gate, 1</button><button class="skmb" type="button" data-m="5" aria-pressed="false">From the Cafeteria, 5</button></div><div class="prqgrid"><div class="prqstage"><div id="cb-v1"></div><div class="prqcon"></div></div><div class="prqside"><pre class="code prqcode"></pre></div></div>
-      <div class="simrail"></div>
-      <div class="simctl">
-        <button class="btn" data-k="next" style="background:#6d28d9">Next &#9656;</button>
-        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
-        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
-        <button class="btn ghost sm" data-k="reset">Reset</button>
-        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
-        <span class="simcnt">1 / 1</span>
-      </div>
-      <div class="simwatch"></div>
-      <div class="simmsg"><span class="smn">1</span><p></p></div>
-    </div>
-  </div>
-
-  <p>Three things to notice.</p>
-  <ul class="tight">
-    <li><b>The order depends on the lists.</b> If list 1 were 3, 2, then 3 would come out before 2. So a question must say which order to use, such as &ldquo;smallest first&rdquo;. The distances do not depend on it.</li>
-    <li><b>One-way streets do not change the search.</b> Only the reading changes: delete <span class="prqx">adj[b].push_back(a);</span>. Then <span class="prqx">adj[u]</span> holds only the arrows that leave u.</li>
-    <li><b>A junction that is never found keeps &minus;1.</b> No path leads there from the start.</li>
-  </ul>
-
-  <p>The course book tells the same story with other names. Know both.</p>
-  <div class="tw fit"><table>
-    <thead><tr><th>In our code</th><th>In the book</th><th>In our pictures</th><th>Meaning</th></tr></thead>
-    <tbody>
-      <tr><td><span class="prqx">dist[v]</span></td><td>d[v] or v.d</td><td>the small dark label</td><td>fewest edges from the start to v</td></tr>
-      <tr><td><span class="prqx">par[v]</span></td><td>&pi;[v] or v.&pi;</td><td>a green lane from par[v] to v</td><td>the vertex that found v; NIL for the start, and for a vertex not found</td></tr>
-      <tr><td><span class="prqx">dist[v]</span> is &minus;1</td><td>v is <b>white</b></td><td>white</td><td>not found yet; the book writes d[v] = &infin;</td></tr>
-      <tr><td>v has been pushed</td><td>v is <b>grey</b></td><td>orange, then blue</td><td>found, but its list is not finished</td></tr>
-      <tr><td>v has been popped and its list read</td><td>v is <b>black</b></td><td>green</td><td>finished</td></tr>
-    </tbody>
-  </table></div>
-
-  <div class="quiz" data-q="q4">
-    <div class="qh">Check yourself — 4 of 6</div>
-    <div class="qq">BFS starts at junction 3, the Library. Neighbours are taken smallest first. What is the order?</div>
-    <div class="qopts">
-      <button class="qopt" data-a="0">3 1 2 4 5 7 6 8</button>
-      <button class="qopt" data-a="1" data-ok="1">3 1 6 2 7 4 5 8</button>
-      <button class="qopt" data-a="2">3 1 6 2 4 5 7 8</button>
-    </div>
-    <div class="qexp"><b>3 1 6 2 7 4 5 8.</b> 3 finds 1 and 6. Then 1 finds 2, and 6 finds 7. Only after that does 2 find 4 and 5. In the third answer, 4 and 5 leave before 7, but 7 was found before them.</div>
-  </div>
-</article>
-
-<!-- ============ 7 · THE TREE ============ -->
-<article class="card numbered" id="s7" style="--accent:#0e7490" data-min="6" data-key="The edges from par[v] to v form the BFS tree. Its path from the start to v is a shortest path.">
-  <span class="badge">7</span>
-  <div class="hdr-row">
-    <div><p class="kicker">Section 7</p><h2>The BFS tree, and the route</h2></div>
-    <span class="timechip">⏱ 6 min</span>
-  </div>
-
-  <p>The search from the Gate gives <span class="prqx">dist[8] = 4</span>. Arif knows how far the Playground is, but not which way to go. The search also filled this array:</p>
-  <div class="tw fit qvsm"><table>
-    <thead><tr><th>v</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
-    <tbody><tr><td><span class="prqx">par[v]</span></td><td>0</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td><td>5</td><td>7</td></tr></tbody>
-  </table></div>
-  <div class="turn">
-    <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>Use <span class="prqx">par</span> to write the whole route from 1 to 8. Where do you start?</p></div>
-    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta"><p style="margin:0"><b>Start at the end.</b> 8 was found from 7, 7 from 5, 5 from 2, and 2 from 1. That is 8 7 5 2 1. Turn it round: <b>1 2 5 7 8</b>, four lanes.</p></div>
-  </div>
-
-  <div class="sim qm" id="bt-sim">
-    <div class="simhd">
-      <span class="simttl">Simulator</span>
-      <span class="simnm">The BFS tree and a shortest route</span>
-      <button class="focusb" type="button">&#9974; Focus</button>
-    </div>
-    <div class="simbd">
-      <div class="skmodes" id="bt-modes"><button class="skmb on" type="button" data-m="1" aria-pressed="true">From the Gate, 1</button><button class="skmb" type="button" data-m="5" aria-pressed="false">From the Cafeteria, 5</button></div><div class="prqstage"><div id="bt-v1"></div></div>
-      <div class="simrail"></div>
-      <div class="simctl">
-        <button class="btn" data-k="next" style="background:#0e7490">Next &#9656;</button>
-        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
-        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
-        <button class="btn ghost sm" data-k="reset">Reset</button>
-        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
-        <span class="simcnt">1 / 1</span>
-      </div>
-      <div class="simmsg"><span class="smn">1</span><p></p></div>
-    </div>
-  </div>
-
-  <div class="box info">
-    <p class="bt">Definition</p>
-    <p>The edges from <span class="prqx">par[v]</span> to v form the <b>BFS tree</b>. Its root is the start, and v stands in the row of its distance.</p>
-    <p style="margin:0">Every vertex that was reached, except the start, has exactly one parent. So a tree of k vertices has k &minus; 1 edges.</p>
-  </div>
-  <p>In code, the walk back is one loop. The start has parent 0, and there the loop stops. <span class="prqx">reverse</span> turns the vector round. It needs <span class="prqx">#include &lt;algorithm&gt;</span>.</p>
-  <p>A vertex that was never found has parent 0 too. So first check that <span class="prqx">dist[8]</span> is not &minus;1. If it is, there is no route.</p>
-  <div class="prqcw">
-    <button class="prqcp" type="button" data-src="rte">Copy</button>
-    <pre class="code prqcode free" data-src="rte"></pre>
-  </div>
-
-  <div class="quiz" data-q="q5">
-    <div class="qh">Check yourself — 5 of 6</div>
-    <div class="qq">An undirected graph has 20 vertices and 45 edges, and BFS reaches every vertex. How many edges does the BFS tree have?</div>
-    <div class="qopts">
-      <button class="qopt" data-a="0">45</button>
-      <button class="qopt" data-a="1">20</button>
-      <button class="qopt" data-a="2" data-ok="1">19</button>
-    </div>
-    <div class="qexp"><b>19.</b> One edge for each vertex except the start. The other 26 edges lead to vertices that were already visited.</div>
-  </div>
-</article>
-
-<!-- ============ 8 · THE COST ============ -->
-<article class="card numbered" id="s8" style="--accent:#15803d" data-min="5" data-key="Each vertex is pushed once and each list is read once: O(V + E).">
-  <span class="badge">8</span>
-  <div class="hdr-row">
-    <div><p class="kicker">Section 8</p><h2>How much work is it?</h2></div>
-    <span class="timechip">⏱ 5 min</span>
-  </div>
-
-  <div class="turn">
-    <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>The graph is undirected and connected, with V vertices and E edges. How many times is a vertex pushed? How many list entries does the whole search read?</p></div>
-    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta">
-      <p><b>Once.</b> It gets its mark when it is pushed, and a marked vertex is skipped. So there are V pushes and V pops.</p>
-      <p style="margin:0"><b>2E entries.</b> Each vertex is popped once, so each list is read once, and an undirected edge stands in two lists.</p>
-    </div>
-  </div>
-
-  <div class="bigo" style="--oc:#15803d;--ob:#f0fdf4">
-    <div class="bopair"><p class="bok">Time</p><p class="bov">O(V + E)</p></div>
-    <div class="bopair"><p class="bok">Extra memory</p><p class="bov">O(V)</p></div>
-    <p class="bod">Every vertex is popped once, and every list is read once. The queue, <span class="prqx">dist</span> and <span class="prqx">par</span> hold at most one entry for each vertex.</p>
-  </div>
-
-  <p>What if a vertex gets its mark later, when it is <b>popped</b>? Count the pushes in both versions.</p>
-
-  <div class="sim qw qm" id="mk-sim">
-    <div class="simhd">
-      <span class="simttl">Simulator</span>
-      <span class="simnm">When does a junction get its mark?</span>
-      <button class="focusb" type="button">&#9974; Focus</button>
-    </div>
-    <div class="simbd">
-      <div class="skmodes" id="mk-modes"><button class="skmb on" type="button" data-m="early" aria-pressed="true">Mark when pushed</button><button class="skmb" type="button" data-m="late" aria-pressed="false">Mark when popped</button></div><div class="prqstage"><div id="mk-v1"></div></div>
-      <div class="simrail"></div>
-      <div class="simctl">
-        <button class="btn" data-k="next" style="background:#15803d">Next &#9656;</button>
-        <button class="btn ghost sm" data-k="play" data-off="&#9654; Play" data-on="&#10073;&#10073; Pause">&#9654; Play</button>
-        <button class="btn ghost sm" data-k="back">&#9666; Back</button>
-        <button class="btn ghost sm" data-k="reset">Reset</button>
-        <span class="simkeys"><kbd>n</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>r</kbd></span>
-        <span class="simcnt">1 / 1</span>
-      </div>
-      <div class="simwatch"></div>
-      <div class="simmsg"><span class="smn">1</span><p></p></div>
-    </div>
-  </div>
-
-  <p><b>On a grid</b> of R rows and C columns there are at most R &times; C vertices, each with at most four neighbours. So the time is <b>O(R&nbsp;&times;&nbsp;C)</b>.</p>
-
-  <div class="quiz" data-q="q6">
-    <div class="qh">Check yourself — 6 of 6</div>
-    <div class="qq">The same search runs on an adjacency matrix. To find the neighbours of u it reads the whole row of u. What is the running time?</div>
-    <div class="qopts">
-      <button class="qopt" data-a="0">O(V + E)</button>
-      <button class="qopt" data-a="1" data-ok="1">O(V&sup2;)</button>
-      <button class="qopt" data-a="2">O(V &middot; E)</button>
-    </div>
-    <div class="qexp"><b>O(V&sup2;).</b> Each of the V rows is read once, and a row has V cells, even if most of them are 0.</div>
-  </div>
-</article>
-
-<!-- ============ 9 · ITS LIMIT ============ -->
-<article class="card numbered" id="s9" style="--accent:#a16207" data-min="2" data-key="BFS counts edges. When edges have different weights, it does not find the cheapest path.">
-  <span class="badge">9</span>
-  <div class="hdr-row">
-    <div><p class="kicker">Section 9</p><h2>Fewest is not always fastest</h2></div>
+    <div><p class="kicker">Section 10</p><h2>Fewest is not always fastest</h2></div>
     <span class="timechip">⏱ 2 min</span>
   </div>
 
@@ -1584,29 +1675,20 @@ th .prqx{text-transform:none;letter-spacing:0}
       <p style="margin:0">BFS finds the first one. It counts every road as one step and never looks at the minutes.</p>
     </div>
   </div>
-  <p style="margin:0">So use BFS when every edge costs the same. For different costs, Dijkstra&rsquo;s algorithm takes the vertex with the smallest cost so far, and it may lower a number it wrote earlier. That is a later class.</p>
+  <p style="margin:0">So use BFS when every edge costs the same. For different costs, <a href="../07-shortest-paths/02-dijkstra.html">Dijkstra&rsquo;s algorithm</a> takes the vertex with the smallest cost so far, and it may lower a number it wrote earlier. That is a later class.</p>
 </article>
 
-<!-- ============ 10 · THE PAGE TO KEEP ============ -->
-<article class="card numbered" id="s10" style="--accent:#334155" data-min="2">
-  <span class="badge">10</span>
+<!-- ============ 11 · THE PAGE TO KEEP ============ -->
+<article class="card numbered" id="s11" style="--accent:#334155" data-min="2">
+  <span class="badge">11</span>
   <div class="hdr-row">
-    <div><p class="kicker">Section 10</p><h2>The page to keep</h2></div>
+    <div><p class="kicker">Section 11</p><h2>The page to keep</h2></div>
     <span class="timechip">⏱ 2 min</span>
   </div>
 
-  <p>Both programs, whole. The first solves Road Blocks. The second reads n, m, the start and the lanes, and prints the order and the distances.</p>
+  <p>Two whole programs, and one small change. The first reads n, m, the start and the edges, and prints the order and the distances. The last one solves Road Blocks.</p>
   <div class="digwrap">
-    <details class="dig" style="--accent:#4338ca" open>
-      <summary><span class="dicon">G</span>BFS on a grid</summary>
-      <div>
-        <div class="prqcw">
-          <button class="prqcp" type="button" data-src="keepG">Copy</button>
-          <pre class="code prqcode free" data-src="keepG"></pre>
-        </div>
-      </div>
-    </details>
-    <details class="dig" style="--accent:#6d28d9">
+    <details class="dig" style="--accent:#6d28d9" open>
       <summary><span class="dicon">L</span>BFS on adjacency lists</summary>
       <div>
         <div class="prqcw">
@@ -1615,14 +1697,33 @@ th .prqx{text-transform:none;letter-spacing:0}
         </div>
       </div>
     </details>
+    <details class="dig" style="--accent:#7c3aed">
+      <summary><span class="dicon">M</span>The change for many starts</summary>
+      <div>
+        <p>Read k in place of s in the first line. Then put this loop where <span class="prqx">dist[s] = 0;</span> and <span class="prqx">q.push(s);</span> stand.</p>
+        <div class="prqcw">
+          <button class="prqcp" type="button" data-src="msf">Copy</button>
+          <pre class="code prqcode free" data-src="msf"></pre>
+        </div>
+      </div>
+    </details>
+    <details class="dig" style="--accent:#4338ca">
+      <summary><span class="dicon">G</span>BFS on a grid</summary>
+      <div>
+        <div class="prqcw">
+          <button class="prqcp" type="button" data-src="keepG">Copy</button>
+          <pre class="code prqcode free" data-src="keepG"></pre>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div class="box warn">
     <p class="bt">Three mistakes to avoid</p>
     <ul class="tight" style="margin:0">
-      <li>Reading <span class="prqx">grid[nr][nc]</span> before checking that nr and nc are on the map.</li>
       <li>Marking a vertex when it is popped, not when it is pushed. The same vertex then joins the queue again and again.</li>
-      <li>Using a stack. Every vertex is still visited, but the numbers are no longer the fewest moves.</li>
+      <li>Using a stack. Every vertex is still visited, but some numbers may be too large.</li>
+      <li>Reading <span class="prqx">grid[nr][nc]</span> before checking that nr and nc are on the map.</li>
     </ul>
   </div>
 
@@ -1647,13 +1748,77 @@ th .prqx{text-transform:none;letter-spacing:0}
   <div class="wrap">
     <p class="eyebrow" style="color:#fda4af">Exam · Breadth-first search</p>
     <h1>What the finals <em>ask</em></h1>
-    <p class="hero-lede">Four finals on file ask about BFS. Two of them give a graph and a start vertex, and you run the search by hand. One compares BFS with DFS, and the next class answers it.</p>
+    <p class="hero-lede">Ten finals on file ask about BFS, and there are only eleven. Most of them give a graph and a start vertex, and you run the search by hand. Three of them also ask for the queue after each step, so always write it.</p>
   </div>
 </header>
 <main class="wrap">
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Question 1</p><h2>The BFS tree with d and &pi;</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Question 1</p><h2>D and the queue, after each iteration</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2026 · Q3 a</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">You are given a directed graph <b>G1</b> with vertex set V = {A, B, C, D, E, F} and edge set E = {(A,B), (A,C), (B,D), (C,D), (C,E), (D,F), (E,F), (F,A)}. Write how the <b>D</b> value (distance from the source) and the <b>queue content</b> is changed for each vertex after each iteration of a breadth first search with vertex <b>A</b> as the source. An iteration starts when a vertex is extracted from the queue. Before the first iteration, D value and queue content are as follows.</p>
+  </div>
+  <p class="mono">D = [0, INF, INF, INF, INF, INF] &nbsp; Q = [A]</p>
+  <div class="gvfig" id="f-sp26"></div>
+  <p>The question gives no picture. This is one way to draw it. INF is infinity: not reached yet. Our code writes &minus;1 for the same thing.</p>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Write one line for each iteration: the vertex that is extracted, then D, then Q.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <div class="tw qvsm" id="t-sp26"><table>
+        <thead><tr><th>iteration</th><th>extracted</th><th>D = [A, B, C, D, E, F]</th><th>Q</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>A</td><td>[0, 1, 1, INF, INF, INF]</td><td>[B, C]</td></tr>
+          <tr><td>2</td><td>B</td><td>[0, 1, 1, 2, INF, INF]</td><td>[C, D]</td></tr>
+          <tr><td>3</td><td>C</td><td>[0, 1, 1, 2, 2, INF]</td><td>[D, E]</td></tr>
+          <tr><td>4</td><td>D</td><td>[0, 1, 1, 2, 2, 3]</td><td>[E, F]</td></tr>
+          <tr><td>5</td><td>E</td><td>[0, 1, 1, 2, 2, 3]</td><td>[F]</td></tr>
+          <tr><td>6</td><td>F</td><td>[0, 1, 1, 2, 2, 3]</td><td>[ ]</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin:0"><b>Write lines 5 and 6 too.</b> D does not change any more, but the queue does. Six vertices are reached, so there are six iterations.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Question 2</p><h2>The order, with the state of the queue</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2025 · Q2 c OR</span><span class="pqm">4 marks</span></div>
+    <p class="pqt">Consider the following graph, Figure: 2. In what order will the nodes be visited using a Breadth First Search? In what order will the nodes be visited using a Depth First Search? (Assuming B is the source, show the state of the queue and stack in case of BFS and DFS respectively.)</p>
+  </div>
+  <div class="gvfig" id="f-au25"></div>
+  <p>Figure 2, redrawn. Every edge is one-way. A and J have an arrow each way.</p>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Do the BFS half: write the order, and the queue after each pop.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p><b>BFS: B H I E A C F J G D.</b></p>
+      <div class="tw qvsm" id="t-au25"><table>
+        <thead><tr><th>pop</th><th>new neighbours</th><th>queue after</th></tr></thead>
+        <tbody>
+          <tr><td>B</td><td>H</td><td>H</td></tr>
+          <tr><td>H</td><td>I</td><td>I</td></tr>
+          <tr><td>I</td><td>E</td><td>E</td></tr>
+          <tr><td>E</td><td>A</td><td>A</td></tr>
+          <tr><td>A</td><td>C F J</td><td>C F J</td></tr>
+          <tr><td>C</td><td>G</td><td>F J G</td></tr>
+          <tr><td>F</td><td>&ndash;</td><td>J G</td></tr>
+          <tr><td>J</td><td>D</td><td>G D</td></tr>
+          <tr><td>G</td><td>&ndash;</td><td>D</td></tr>
+          <tr><td>D</td><td>&ndash;</td><td>empty</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin:0">The question does not say which neighbour comes first. So write one line above your answer: &ldquo;I take the neighbours in alphabetical order.&rdquo; The DFS order is <b>B H I E A C G F J D</b>. The state of the stack is part of the marks. <a href="03-dfs.html">The next class</a> shows how to write it.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Question 3</p><h2>The BFS tree with d and &pi;</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2022 · Q2 a</span><span class="pqm">3 marks</span></div>
     <p class="pqt">Draw the following undirected graph G = {a, b, c, d, e, f, g, h, i} E = {(a,b), (a,d), (b,c), (c,d), (c,e), (d,e), (d,g), (f,e), (g,f), (g,i), (h,d), (h,g), (i,f)} Traverse the graph using Breadth First Search starting from vertex <b>h</b>. Visit the nodes in lexicographic order (a, b, c ...). Show only the final breadth first tree along with <b>d</b> and <b>&pi;</b> values. You don&rsquo;t need to show the intermediate steps.</p>
@@ -1692,10 +1857,120 @@ th .prqx{text-transform:none;letter-spacing:0}
       <p style="margin:0"><b>Check it.</b> Nine vertices, so the tree has eight edges. Vertex b touches both a and c. Its parent is a, because a leaves the queue first. The other choice in this question asks for DFS, which is the <a href="03-dfs.html">next class</a>.</p>
     </div>
   </div>
+  <p>Two years later the same graph came again, with another start:</p>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2024 · Q1 a</span><span class="pqm">5 marks</span></div>
+    <p class="pqt">Draw the undirected graph, G where V = {a, b, c, d, e, f, g, h, i} and E = {(a,b), (a,d), (b,c), (c,d), (c,e), (d,e), (d,g), (f,e), (g,f), (g,i), (h,d), (h,g), (i,f)}. In what order will the nodes be visited using BFS? Assume &lsquo;a&rsquo; be the source vertex. If there is ever a choice to be made between multiple neighboring nodes in the BFS decide the orders alphabetically.</p>
+  </div>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>First draw the graph, because the question asks for it. Then write the order from a.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p>The graph is the one above.</p>
+      <p style="margin:0"><b>a b d c e g h f i.</b> a finds b and d. Then b finds c, and d finds e, g and h. Then e finds f, and g finds i.</p>
+    </div>
+  </div>
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Question 2</p><h2>The order, on a directed graph</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Question 4</p><h2>Why BFS, and not DFS?</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2025 · Q2 a</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">BFS and DFS both have time complexity O(V+E). Explain why BFS is still preferred for shortest path problems in unweighted graphs.</p>
+  </div>
+  <h3>What to write</h3>
+  <ol class="tight">
+    <li><b>BFS visits the vertices in order of distance.</b> All vertices at distance d leave the queue before any vertex at distance d + 1. So when BFS reaches v for the first time, it has used the fewest edges, and d[v] is final.</li>
+    <li><b>DFS goes as deep as it can.</b> It may reach v along a longer path, and it does not come back to correct that.</li>
+    <li><b>Give an example.</b> Take a triangle with the edges A&ndash;B, B&ndash;C and A&ndash;C, and start at A. BFS gives C the distance 1. DFS in alphabetical order goes A, B, C and reaches C after 2 edges.</li>
+  </ol>
+  <p style="margin:0">Both take O(V + E), so the time does not decide it. The order of the visits does.</p>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Question 5</p><h2>A delivery network, and the running time</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2025 · Q2 a</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">You are managing a network of delivery hubs in a city, represented by the following undirected graph. Each node is a hub, and edges represent direct roads connecting the hubs: <b>Hubs:</b> P, Q, R, S, T, U, V, W, X <b>Roads:</b> (P, Q), (P, S), (Q, R), (R, S), (R, T), (S, T), (S, W), (U, T), (V, U), (V, X), (W, U), (W, V), (X, U) You want to deliver a package starting from hub <b>P</b> and want to explore the hubs using Breadth-First Search (BFS) or Depth-First Search (DFS). If there is more than one hub available to visit next, always choose the hub with the alphabetically smaller name. Give an adjacency list representation of the graph. List the order in which the hubs will be visited by the delivery route starting from hub <b>P</b> (i) using BFS and (ii) DFS. You are not required to show the intermediate steps.</p>
+  </div>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>The adjacency list is in the Exam tab of <a href="01-representing-a-graph.html">the last class</a>. Write the BFS order from P.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p><b>BFS: P Q S R T W U V X.</b></p>
+      <div class="tw qvsm" id="t-sp25"><table>
+        <thead><tr><th>pop</th><th>new neighbours</th><th>queue after</th></tr></thead>
+        <tbody>
+          <tr><td>P</td><td>Q S</td><td>Q S</td></tr>
+          <tr><td>Q</td><td>R</td><td>S R</td></tr>
+          <tr><td>S</td><td>T W</td><td>R T W</td></tr>
+          <tr><td>R</td><td>&ndash;</td><td>T W</td></tr>
+          <tr><td>T</td><td>U</td><td>W U</td></tr>
+          <tr><td>W</td><td>V</td><td>U V</td></tr>
+          <tr><td>U</td><td>X</td><td>V X</td></tr>
+          <tr><td>V</td><td>&ndash;</td><td>X</td></tr>
+          <tr><td>X</td><td>&ndash;</td><td>empty</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin:0">You do not have to show this table. Do it as rough work anyway: it is how you avoid a slip. The DFS order is <b>P Q R S T U V W X</b>. <a href="03-dfs.html">The next class</a> shows how to get it.</p>
+    </div>
+  </div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2025 · Q2 c</span><span class="pqm">1 mark</span></div>
+    <p class="pqt">Mention the running time of BFS if the graph is represented by (i) adjacency list and (ii) adjacency matrix.</p>
+  </div>
+  <p style="margin:0"><b>(i) O(V + E). (ii) O(V&sup2;).</b> With lists, the search reads each list once. With a matrix, it reads a whole row of V cells for each vertex.</p>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Question 6</p><h2>One graph, set in two finals</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2024 · Q2 a</span><span class="pqm">5 marks</span></div>
+    <p class="pqt">Consider the following graph, <b>Fig.1.</b> In what order will the nodes be visited using a Breadth First Search? In what order will the nodes be visited using a Depth First Search? (Assuming B is the source, show the state of queue and stack in case of BFS and DFS respectably)</p>
+  </div>
+  <div class="gvfig" id="f-sp24"></div>
+  <p>Fig.1, redrawn. Every edge is one-way.</p>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Do the BFS half, with the queue.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p><b>BFS: B C E G A H F D.</b></p>
+      <div class="tw qvsm" id="t-sp24"><table>
+        <thead><tr><th>pop</th><th>new neighbours</th><th>queue after</th></tr></thead>
+        <tbody>
+          <tr><td>B</td><td>C E G</td><td>C E G</td></tr>
+          <tr><td>C</td><td>A</td><td>E G A</td></tr>
+          <tr><td>E</td><td>H</td><td>G A H</td></tr>
+          <tr><td>G</td><td>F</td><td>A H F</td></tr>
+          <tr><td>A</td><td>D</td><td>H F D</td></tr>
+          <tr><td>H</td><td>&ndash;</td><td>F D</td></tr>
+          <tr><td>F</td><td>&ndash;</td><td>D</td></tr>
+          <tr><td>D</td><td>&ndash;</td><td>empty</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin:0">Here too, write that you take the neighbours in alphabetical order. The DFS order is <b>B C A D E H F G</b>. The question also wants the state of the stack. <a href="03-dfs.html">The next class</a> shows how to write that table.</p>
+    </div>
+  </div>
+  <p>One term earlier the same graph was set with the source A:</p>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2023 · Q2 a</span><span class="pqm">5 marks</span></div>
+    <p class="pqt">Consider the following graph in Fig.2(a). In what order will the nodes be visited using a Breadth First Search? In what order will the nodes be visited using a Depth First Search? Assume A to be the source. If there is ever a choice to be made between multiple neighboring nodes in the BFS or DFS algorithms, decide the orders alphabetically.</p>
+  </div>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Write the BFS order from A.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <p style="margin:0"><b>BFS: A B D C E G H F.</b> The DFS order is <b>A B C E H F G D</b>.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Question 7</p><h2>The order, on a directed graph</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2018 · Q2 c</span><span class="pqm">3 marks</span></div>
     <p class="pqt">In what order do the vertices will be visited if the graph in <b>Figure 1</b> is visited using BFS and DFS. Start from vertex <b>G</b> and assume that the adjacency list is in lexicographic order. You only need to name the vertices.</p>
@@ -1727,7 +2002,7 @@ th .prqx{text-transform:none;letter-spacing:0}
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Question 3</p><h2>Half of a complete binary tree</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Question 8</p><h2>Half of a complete binary tree</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2018 · Q2 b</span><span class="pqm">2 marks</span></div>
     <p class="pqt">Suppose you are visiting a complete binary tree of <b>n</b> nodes using Breadth First Search (BFS) and Depth First Search (DFS) and you start from the root. After you finish visiting half of the vertices, how many leaf nodes will be visited in BFS and in DFS? An approximate answer is sufficient.</p>
@@ -1748,7 +2023,7 @@ th .prqx{text-transform:none;letter-spacing:0}
   <p>These come from the current practice list for the course, in our words.</p>
   <ul class="tight">
     <li><b>Why does BFS find a shortest path in an unweighted graph?</b> Vertices leave the queue in order of distance. So a vertex is found from the neighbour that is nearest to the start, and its first number is the smallest.</li>
-    <li><b>Why does this fail with different weights?</b> The path with the fewest edges may not have the smallest sum. Give the example 1 2 4 7 of Section 9: 3 roads and 55 minutes, but another route has 5 roads and 46 minutes.</li>
+    <li><b>Why does this fail with different weights?</b> The path with the fewest edges may not have the smallest sum. Give the example 1 2 4 7 of Section 10: 3 roads and 55 minutes, but another route has 5 roads and 46 minutes.</li>
     <li><b>Can BFS run on a weighted graph at all?</b> Yes. It visits every vertex that can be reached and finds the fewest edges. It ignores the weights.</li>
     <li><b>What is the running time?</b> O(V + E) with adjacency lists and O(V&sup2;) with a matrix. Say why: each vertex enters the queue once, and each list or row is read once.</li>
   </ul>
@@ -1759,16 +2034,19 @@ th .prqx{text-transform:none;letter-spacing:0}
 <article class="card" style="--accent:#0f766e">
   <div class="hdr-row"><div><p class="kicker">Practice</p><h2>Write it and run it</h2></div></div>
   <ol class="tight">
-    <li>Read a graph into adjacency lists, and print the BFS order and the distance of every vertex. Test it on the campus from 1 and from 5. Section 6 has both outputs.</li>
+    <li>Read a graph into adjacency lists, and print the BFS order and the distance of every vertex. Test it on the network from 1 and from 5. Section 3 has both outputs.</li>
+    <li>Read a person x, and print everybody at level 2. Check your output against the friend suggestions of the last class.</li>
     <li>Print the route as well as the distance. If the vertex was not reached, print <span class="mono">no path</span>.</li>
     <li>By hand: the undirected edges are A&ndash;B, A&ndash;C, A&ndash;D, B&ndash;E, B&ndash;F and C&ndash;F. Run BFS from E in alphabetical order. (You should get E B A F C D.)</li>
   </ol>
   <p>Then the judges, from easy to harder:</p>
   <ul class="tight" style="margin-bottom:0">
     <li><b>LeetCode 1971</b>, Find if Path Exists in Graph. One search, and one question at the end.</li>
+    <li><b>CSES 1667</b>, Message Route. The chain of friends from Section 5. Print the number of people in the chain, which is one more than the distance. Then print the chain.</li>
     <li><b>LeetCode 200</b>, Number of Islands. When you meet land that is not visited, count one island and run BFS from it.</li>
     <li><b>LeetCode 695</b>, Max Area of Island. The same search, but count the pops of each run.</li>
     <li><b>CSES 1193</b>, Labyrinth. Road Blocks, and you must print the route too.</li>
+    <li><b>LeetCode 542</b>, 01 Matrix. The distance to the nearest 0. Every 0 is a start.</li>
   </ul>
 </article>
 
@@ -1778,7 +2056,7 @@ th .prqx{text-transform:none;letter-spacing:0}
   <div class="digwrap" style="margin-bottom:0">
     <details class="dig" style="--accent:#4f46e5">
       <summary><span class="dicon">1</span>&ldquo;Water rises from several squares at the same time. When does it reach each square?&rdquo;</summary>
-      <div><p style="margin:0"><b>One BFS with many starts.</b> Give every wet square 0 and push all of them before the loop begins. The rest of the code does not change. Each square gets its distance to the nearest start. LeetCode 994, Rotting Oranges, is this question.</p></div>
+      <div><p style="margin:0"><b>One BFS with many starts</b>, as in Section 7, on the grid of Section 9. Give every wet square 0 and push all of them before the loop begins. Each square gets its distance to the nearest start. LeetCode 994, Rotting Oranges, is this question.</p></div>
     </details>
     <details class="dig" style="--accent:#4f46e5">
       <summary><span class="dicon">2</span>&ldquo;Now you may also move diagonally.&rdquo;</summary>
@@ -1790,7 +2068,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     </details>
     <details class="dig" style="--accent:#4f46e5">
       <summary><span class="dicon">4</span>&ldquo;Is the shortest path unique?&rdquo;</summary>
-      <div><p style="margin:0"><b>Not always.</b> Sample 3 has two routes of 5 moves. BFS gives one of them. Which one depends on the order of the neighbours.</p></div>
+      <div><p style="margin:0"><b>Not always.</b> Arif reaches Gias in two steps through Farhan or through Emon. BFS gives one of them. Which one depends on the order of the neighbours.</p></div>
     </details>
     <details class="dig" style="--accent:#4f46e5">
       <summary><span class="dicon">5</span>&ldquo;How large can the queue get?&rdquo;</summary>
@@ -1823,7 +2101,7 @@ var $=function(s,r){return (r||document).querySelector(s);};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
 
 var SRC={
-/* section 1: the task's input, sample 1 */
+/* section 8: Road Blocks, sample 1 */
 gin:[
 '5 7',
 'S..#...',
@@ -1832,7 +2110,7 @@ gin:[
 '.###...',
 '...###T'
 ],
-/* section 4: breadth-first search on the third map */
+/* section 9: breadth-first search on the third map */
 gbs:[
 'int R = 3, C = 4;',
 'string grid[] = {"S...", ".##.", "...T"};',
@@ -1866,7 +2144,7 @@ gbs:[
 '    return 0;',
 '}'
 ],
-/* section 6: breadth-first search on the adjacency lists */
+/* section 3: breadth-first search on the adjacency lists */
 cbs:[
 'vector<int> adj[9];',
 'int dist[9], par[9];',
@@ -1902,7 +2180,53 @@ cbs:[
 '    return 0;',
 '}'
 ],
-/* section 7: the route to junction 8 */
+/* section 7: the same search with several starts */
+mss:[
+'vector<int> adj[9];',
+'int dist[9];',
+'',
+'int main() {',
+'    int n, m, k;',
+'    cin >> n >> m >> k;',
+'    for(int i = 0; i < m; i++) {',
+'        int a, b;',
+'        cin >> a >> b;',
+'        adj[a].push_back(b);',
+'        adj[b].push_back(a);',
+'    }',
+'    for(int v = 1; v <= n; v++)',
+'        dist[v] = -1;',
+'    queue<int> q;',
+'    for(int i = 0; i < k; i++) {',
+'        int s;',
+'        cin >> s;',
+'        dist[s] = 0;',
+'        q.push(s);',
+'    }',
+'    while(!q.empty()) {',
+'        int u = q.front();',
+'        q.pop();',
+'        for(int v : adj[u]) {',
+'            if(dist[v] != -1) continue;',
+'            dist[v] = dist[u] + 1;',
+'            q.push(v);',
+'        }',
+'    }',
+'    for(int v = 1; v <= n; v++)',
+'        cout << dist[v] << " ";',
+'    return 0;',
+'}'
+],
+/* section 11: the only part that changes */
+msf:[
+'for(int i = 0; i < k; i++) {       // k starts, not one',
+'    int s;',
+'    cin >> s;',
+'    dist[s] = 0;',
+'    q.push(s);',
+'}'
+],
+/* section 5: the route to person 8 */
 rte:[
 'vector<int> path;',
 'for(int v = 8; v != 0; v = par[v])',
@@ -1926,7 +2250,7 @@ exAlg:[
 '10.            ENQUEUE(Q, v)',
 '11.    color[u] = BLACK'
 ],
-/* section 10: both programs, whole */
+/* section 11: both programs, whole */
 keepG:[
 '#include <iostream>',
 '#include <queue>',
@@ -2934,6 +3258,11 @@ function grLine(P,Q,R,dir,bend,Q2){
     head:dir?'translate('+f(h[0])+','+f(h[1])+') rotate('+(Math.atan2(h[1]-bk[1],h[0]-bk[0])*180/Math.PI).toFixed(1)+')':null,
     pts:pts,at:function(k){ return grBez(P,C,Q,a+(tip-a)*k); }};
 }
+function grSmooth(q){                /* a soft line through the points q: a cut, or a river */
+  var f=function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }, d='M'+f(q[0]), i;
+  for(i=1;i<q.length-1;i++) d+=' Q'+f(q[i])+' '+f(i===q.length-2?q[i+1]:[(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2]);
+  return q.length<3?d+' L'+f(q[1]):d;
+}
 function grSelfLoop(P,R){          /* an edge from a vertex to itself, above it */
   var x=P[0], y=P[1], f=function(v){ return v.toFixed(1); }, pts=[], i, A=[x-R*.62,y-R*.8], B=[x+R*.62,y-R*.8-2], c1=[x-R*1.7,y-R*2.9], c2=[x+R*1.7,y-R*2.9];
   var z=function(t){ var u=1-t; return [0,1].map(function(k){ return u*u*u*A[k]+3*u*u*t*c1[k]+3*u*t*t*c2[k]+t*t*t*B[k]; }); };
@@ -3000,6 +3329,7 @@ GrParts.graph=function(o){
         if(s.ord) sizes.ord=1;
         (s.x||[]).forEach(function(x){ extra[x[0]]=1; });
       });
+      var cuts=[]; grScan(runs,id,function(s){ if((s.map||keyOf(list[0],0))!==key) return; if(s.cut) cuts.push(s.cut); if(s.water) cuts.push(s.water); });
       if(o.weights!==0) es.forEach(function(e){ if(e.w!==null) sizes.w[e.key]=Math.max(sizes.w[e.key]||0,e.w.length); });
       var ex=Object.keys(extra).map(grEdge);
       /* one layout, or several when the map can be redrawn */
@@ -3043,10 +3373,11 @@ GrParts.graph=function(o){
         ob.lines.forEach(function(l){ l.pts.forEach(function(p){ bb[0]=Math.min(bb[0],p[0]-3); bb[1]=Math.min(bb[1],p[1]-3); bb[2]=Math.max(bb[2],p[0]+3); bb[3]=Math.max(bb[3],p[1]+3); }); });
         lays[ln]=L;
       });
-      maps[key]={key:key,M:M,ids:ids,es:es,ex:ex,have:have,lays:lays,bb:bb,sizes:sizes};
+      cuts.forEach(function(c){ c.forEach(function(p){ var x=p[0]*S, y=p[1]*S*(o.sy||1); bb[0]=Math.min(bb[0],x-3); bb[1]=Math.min(bb[1],y-3); bb[2]=Math.max(bb[2],x+3); bb[3]=Math.max(bb[3],y+3); }); });
+      maps[key]={cuts:cuts.length,key:key,M:M,ids:ids,es:es,ex:ex,have:have,lays:lays,bb:bb,sizes:sizes};
       W=Math.max(W,bb[2]-bb[0]); H=Math.max(H,bb[3]-bb[1]+top);
     });
-    if(o.cap) sv('text',{x:2,y:10,'class':'qvcap'},g,o.cap);
+    if(o.cap) sv('text',{x:2,y:12,'class':'qvcap'},g,o.cap);
     for(var mk in maps) draw(maps[mk],top,FS,usesAt);
     return [Math.ceil(W),Math.ceil(H)];
   }
@@ -3054,6 +3385,7 @@ GrParts.graph=function(o){
   function draw(m,top,FS,usesAt){
     var g=m.g=sv('g',{'class':'gvmap',transform:'translate('+((W-(m.bb[2]-m.bb[0]))/2-m.bb[0]).toFixed(1)+','+(top+(H-top-(m.bb[3]-m.bb[1]))/2-m.bb[1]).toFixed(1)+')'},root);
     m.eg={}; m.wg={}; m.vg={}; m.lg={}; m.og={}; m.ng={};
+    if(m.cuts) m.cl=['water','cut'].map(function(k){ return [k,sv('path',{'class':'gv'+k+' off'},g)]; });
     m.ex.concat(m.es).forEach(function(e){
       var q=sv('g',{'class':'gve'},g);
       sv('path',{'class':'gvl','data-ovline':'edge:'+pre+e.key,'data-ends':'node:'+pre+e.a+' node:'+pre+e.b,'data-ok':'weight:'+pre+e.key},q);
@@ -3098,6 +3430,7 @@ GrParts.graph=function(o){
       var was=pv&&pv.w?(pv.w[k]!==undefined?pv.w[k]:t):t;
       cls(q,'qva gvw '+ec+(t===''||ec==='gone'?' off':'')+(String(was)!==String(t)?' chg':'')); q.childNodes[1].textContent=fmtW(t); grMark(q,id+'.w'+k,t); at(q,z[0],z[1]);
     }
+    (m.cl||[]).forEach(function(x){ var q=st[x[0]]; cls(x[1],'gv'+x[0]+(q?'':' off')); if(q) x[1].setAttribute('d',grSmooth(q.map(function(p){ return [p[0]*S,p[1]*S*(o.sy||1)]; }))); grMark(x[1],id+'.'+x[0],q?'on':''); });
     if(m.ring){ var on=st.at!==undefined&&st.at!==null; cls(m.ring,'qva gvring'+(on?'':' off')); if(on){ at(m.ring,L.P[st.at][0],L.P[st.at][1]); grMark(m.ring,id+'.at',st.at); } }
     m.ids.forEach(function(v){
       var c=(st.v||{})[v]||st.dv||'', q=m.vg[v];
@@ -3383,25 +3716,36 @@ function graphFig(sel,o,state){
   var b=GraphBoard(h,o); b.prep([state]); b.paint(state,null,0); return b;
 }
 
-/* ==================== the maps of this page ====================
-   road1, road2, road3 are the three samples of the Road Blocks handout (GGRIDS);
-   campus and gec are the maps of A6.1 (GMAPS). t1 and t5 are the campus redrawn as its
-   two breadth-first trees. */
-var NAME=GMAPS.campus.names;
-var CAMP=clone(GMAPS.campus); CAMP.name='campus'; CAMP.alt=CAMP.alt||{};
-CAMP.alt.t1={1:[120,16],2:[70,68],3:[190,68],4:[30,120],5:[106,120],6:[190,120],7:[106,172],8:[106,224]};
-CAMP.alt.t5={5:[120,16],2:[40,74],4:[120,74],7:[200,74],1:[40,132],6:[164,132],8:[236,132],3:[40,190]};
+/* ==================== the graphs of this page ====================
+   NET is the social network of A6.1 (flows/GRAPH-FLOW.md, section 0): eight people, ten
+   friendships. t1 and t5 are the same network redrawn as its two breadth-first trees.
+   road1, road2, road3 are the three samples of the Road Blocks handout (GGRIDS), and gec is
+   the road map of A6.1 (GMAPS). */
+var NET={name:'net',v:{1:[20,100],2:[80,36],3:[80,164],4:[146,36],5:[206,64],6:[146,164],7:[206,142],8:[262,102]},
+  e:['1-2','1-3','2-3','2-4','3-4','3-6','4-5','5-7','6-7','7-8'],
+  alt:{t1:{1:[130,16],2:[66,70],3:[194,70],4:[66,124],6:[194,124],5:[66,178],7:[194,178],8:[194,232]},
+       t5:{5:[132,16],4:[66,74],7:[204,74],2:[30,132],3:[104,132],6:[168,132],8:[240,132],1:[30,190]}},
+  names:{1:'Arif',2:'Farhan',3:'Emon',4:'Gias',5:'Sakib',6:'Nabil',7:'Rafi',8:'Tanvir'}};
+var NAME=NET.names, IDS=grIds(NET);
 /* Final Autumn 2022, 2a: only the list of edges is printed there, so the places are ours */
 var AU22={name:'au22',v:{a:[24,24],b:[112,24],c:[196,60],d:[96,104],e:[196,136],h:[22,166],g:[104,196],f:[206,212],i:[152,262]},
   e:['a-b','a-d','b-c','c-d','c-e','d-e','d-g','f-e','g-f','g-i','h-d','h-g','i-f']};
 var AU22T={h:[136,16],d:[76,74],g:[214,74],a:[20,132],c:[76,132],e:[132,132],f:[190,132],i:[242,132],b:[20,190]};
 /* Final Autumn 2018, Figure 1 */
+/* Final Spring 2026 3a, Final Autumn 2025 Figure 2, and Final Spring 2024 Fig.1 (the same graph as Autumn 2023 Fig. 2(a)):
+   our own places, so that no two lines cross */
+var SP26={v:{A:[86,82],B:[152,82],C:[86,20],D:[218,82],E:[20,82],F:[86,144]},e:['A>B','A>C','B>D','C>D','C>E','D>F','E>F','F>A']};
+var AU25={v:{A:[206,140],B:[20,24],C:[144,140],D:[82,24],E:[144,82],F:[144,198],G:[82,140],H:[20,82],I:[82,82],J:[206,24]},
+  e:['A>C','A>F','A>J','B>H','C>G','D>B','E>A','F>C','F>G','G>H','G>I','H>I','I>E','J>A','J>D','J>E']};
+var SP24={v:{A:[144,140],B:[82,140],C:[82,198],D:[144,198],E:[20,140],F:[20,24],G:[82,82],H:[20,82]},
+  e:['A>B','A>D','B>C','B>E','B>G','C>A','D>C','E>H','G>F','H>F','H>G']};
 var AU18={v:{G:[20,100],D:[104,28],F:[104,100],H:[104,172],C:[196,100],A:[226,22],B:[312,50],E:[288,136]},
   e:['A>B','A>C','A>D','B>C','B>E','C>E','D>C','D>F','E>A','F>C','G>D','G>F','G>H','H>C']};
 var DASH='\u2014', DR=[-1,1,0,0], DC=[0,0,-1,1], DIRN=['up','down','left','right'];
 function one(k,v){ var o={}; o[k]=v; return o; }
 function sq(k){ var a=k.split(','); return '('+a[0]+', '+a[1]+')'; }
 function listed(a){ return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function who(v){ return NAME[v]+', '+v; }
 function an(n){ return (n===8||n===11?'an ':'a ')+n; }
 function num(o,k){ return o[k]===undefined?DASH:o[k]; }
 
@@ -3427,42 +3771,60 @@ function gridState(o){
   return {d:o.d,st:st};
 }
 
-/* ======================= 2 · THE RIPPLE, ONE LAYER A PRESS ======================= */
-var RIP={road1:'C',road2:'D',road3:'E'};
-function genRipple(map){
-  var G=gridRun(map), R=new Run(null), S=R.s, id=RIP[map], by=[], shown={}, st={};
-  for(var k in G.d) (by[G.d[k]]=by[G.d[k]]||[]).push(k);
+/* the same search as a plain model, for the pictures and the figures. srcs: one start or several;
+   stack: take the newest vertex, not the oldest */
+function graphRun(map,srcs,sorted,stack){
+  srcs=[].concat(srcs);
+  var A=grAdj(map,sorted!==false), d={}, p={}, q=srcs.slice(), order=[], tree={}, from={}, steps;
+  srcs.forEach(function(s){ d[s]=0; p[s]=null; from[s]=s; });
+  steps=[{cur:null,add:srcs.slice(),d:clone(d),q:q.slice(),tree:{}}];
+  while(q.length){
+    var u=stack?q.pop():q.shift(), add=[]; order.push(u);
+    A[u].forEach(function(e){ if(d[e[0]]!==undefined) return; d[e[0]]=d[u]+1; p[e[0]]=u; from[e[0]]=from[u]; tree[e[2]]='tree'; q.push(e[0]); add.push(e[0]); });
+    steps.push({cur:u,add:add,d:clone(d),q:q.slice(),tree:clone(tree)});
+  }
+  return {d:d,p:p,order:order,tree:tree,from:from,steps:steps};
+}
+function netState(o){
+  var v={}; for(var k in o.d) v[k]='done';
+  o.q.forEach(function(k){ v[k]='front'; }); if(o.cur) v[o.cur]='cur';
+  return {v:v,lab:clone(o.d),e:clone(o.tree)};
+}
+
+/* ======================= 1 · LEVELS OF CONNECTION, ONE LEVEL A PRESS ======================= */
+var NTH=['','1st','2nd','3rd','4th'];
+function genLevels(src){
+  var G=graphRun(NET,src), R=new Run(null), S=R.s, by=[], A=grListOf(NET), lab={}, v={};
+  IDS.forEach(function(k){ (by[G.d[k]]=by[G.d[k]]||[]).push(k); });
   by.forEach(function(L,d){
-    for(var k in st) st[k]='done';
-    L.forEach(function(k){ shown[k]=d; st[k]='front'; });
-    S[id]={d:clone(shown),st:clone(st)}; R.g=d<4?'moves 0 to 3':d<8?'moves 4 to 7':'moves 8 on';
-    if(!d) return R.add(null,'S gets <b>0</b>. Arif is already there.');
-    R.add(null,(L.length>1?'Open squares next to ':'The open square next to ')+an(d-1)+', with no number yet: '
-      +listed(L.map(sq))+'. '+(L.length>1?'They get':'It gets')+' <b>'+d+'</b>.'+(G.d[G.t]===d?(L.length>1?' One of them is T.':' That is T.'):''));
+    for(var k in v) v[k]='done';
+    L.forEach(function(k){ lab[k]=d; v[k]='front'; });
+    var e={}; if(d) L.forEach(function(k){ A[k].forEach(function(u){ if(G.d[u]===d-1) e[grFind(NET,u,k)]='try'; }); });
+    S.G={v:clone(v),lab:clone(lab),e:e}; R.g=d?NTH[d]:'start';
+    R.add(null,!d?NAME[src]+' gets <b>0</b>.':d===1?'The friends of '+NAME[src]+': '+listed(L.map(who))+'. They get <b>1</b>: '+NTH[1]+' level.'
+      :(L.length>1?'Friends of somebody with '+(d-1)+', and with no number yet: ':'A friend of somebody with '+(d-1)+', and with no number yet: ')+listed(L.map(who))+'. '+(L.length>1?'They get':'He gets')+' <b>'+d+'</b>: '+NTH[d]+' level.');
   });
-  for(var j in st) st[j]='done';
-  S[id]={d:clone(shown),st:clone(st)}; if(G.d[G.t]!==undefined) S[id].st[G.t]='path'; R.g='the end';
-  R.add(null,G.d[G.t]===undefined?'No open square beside a number is still empty. T never got one, so print <b>\u22121</b>.'
-    :'No open square beside a number is still empty. T has '+G.d[G.t]+', so print <b>'+G.d[G.t]+'</b>.');
+  for(var j in v) v[j]='done'; S.G={v:v,lab:lab,e:{}}; R.g='the end';
+  R.add(null,'Everybody has a number. The farthest '+(by[by.length-1].length>1?'are ':'is ')+listed(by[by.length-1].map(who))+', at level <b>'+(by.length-1)+'</b>.');
   return R.steps;
 }
 
-/* ======================= 3 · ONE SQUARE A PRESS, WITH THE QUEUE ======================= */
+/* ======================= 2 · ONE PERSON A PRESS, WITH THE QUEUE ======================= */
 function genQueue(){
-  var G=gridRun('road1'), R=new Run(null), S=R.s, f, b;
+  var G=graphRun(NET,'1'), R=new Run(null), S=R.s, f, b;
   R.watch=function(){ return [['number at the front',f],['number at the back',b]]; };
   G.steps.forEach(function(o){
-    S.C=gridState(o); S.Q=o.q; f=o.q.length?o.d[o.q[0]]:DASH; b=o.q.length?o.d[o.q[o.q.length-1]]:DASH;
-    if(!o.cur){ R.g='start'; return R.add(null,'S gets 0 and joins the queue.'); }
-    var n=o.d[o.cur]; R.g=n<4?'0 to 3':n<7?'4 to 6':n<10?'7 to 9':'10 and 11';
-    R.add(null,'Pop '+sq(o.cur)+', which has '+n+'. '+(o.add.length?(o.add.length>1?'New squares: ':'A new square: ')+listed(o.add.map(sq))+(o.add.length>1?' get ':' gets ')+'<b>'+(n+1)+'</b>'+(o.add.length>1?' and join':' and joins')+' the queue.':'Nothing new beside it.'));
+    S.G=netState(o); S.Q=o.q; f=o.q.length?o.d[o.q[0]]:DASH; b=o.q.length?o.d[o.q[o.q.length-1]]:DASH;
+    if(!o.cur){ R.g='start'; return R.add(null,'Arif gets 0 and joins the queue.'); }
+    var n=o.d[o.cur]; R.g='level '+n;
+    R.add(null,'Pop '+who(o.cur)+', who has '+n+'. '+(o.add.length?'New: '+listed(o.add.map(who))+'. '+(o.add.length>1?'They get':'He gets')+' <b>'+(n+1)+'</b> and '+(o.add.length>1?'join':'joins')+' the queue.':'All his friends have a number already.'));
   });
-  for(var k in S.C.st) S.C.st[k]='done'; S.C.st[G.t]='path'; R.g='the end';
-  R.add(null,'The queue is empty, so the search is over. T has <b>'+G.d[G.t]+'</b>.');
+  S.G=clone(S.G); for(var k in S.G.v) S.G.v[k]='done'; R.g='the end';
+  R.add(null,'The queue is empty, so the search is over. Every number is final.');
   return R.steps;
 }
 
-/* ======================= 4 · THE CODE, ON SAMPLE 3 ======================= */
+/* ======================= 9 · THE CODE ON A GRID, SAMPLE 3 ======================= */
 function genGrid(){
   var R=new Run('gbs'), S=R.s, M=GGRIDS.road3, H=M.length, W=M[0].length, D={}, q=[], x={}, st={}, open=[], pops=0;
   R.watch=function(){ return ['r','c','k','nr','nc'].map(function(k){ return [k,num(x,k)]; }); };
@@ -3532,29 +3894,31 @@ function genGrid(){
   return R.steps;
 }
 
-/* ======================= 5 · THE SAME GRID WITH A STACK ======================= */
+/* ======================= 4 · THE SAME NETWORK WITH A STACK ======================= */
 function genSwap(m){
-  var G=gridRun('road3',m==='s'), B=gridRun('road3'), R=new Run(null), S=R.s, id=m==='s'?'K':'Q', bad=[];
+  var G=graphRun(NET,'1',true,m==='s'), B=graphRun(NET,'1'), R=new Run(null), S=R.s, id=m==='s'?'K':'Q', bad=[];
   G.steps.forEach(function(o){
-    S.C=gridState(o); S[id]=o.q;
-    if(!o.cur){ R.g='start'; return R.add(null,m==='s'?'The same start. S gets 0 and goes onto the stack.':'S gets 0 and joins the queue.'); }
+    S.G=netState(o); S[id]=o.q;
+    if(!o.cur){ R.g='start'; return R.add(null,m==='s'?'The same start. Arif gets 0 and goes onto the stack.':'Arif gets 0 and joins the queue.'); }
     R.g=m==='s'?'the newest first':'the oldest first';
-    R.add(null,(m==='s'?'The newest square is ':'The oldest square is ')+sq(o.cur)+', with '+o.d[o.cur]+'. '
-      +(o.add.length?listed(o.add.map(sq))+(o.add.length>1?' get':' gets')+' <b>'+(o.d[o.cur]+1)+'</b>.':'Nothing new beside it.'));
+    R.add(null,(m==='s'?'The newest is ':'The oldest is ')+who(o.cur)+', with '+o.d[o.cur]+'. '
+      +(o.add.length?listed(o.add.map(who))+(o.add.length>1?' get':' gets')+' <b>'+(o.d[o.cur]+1)+'</b>.':'Nobody new.'));
   });
   for(var k in G.d) if(G.d[k]!==B.d[k]) bad.push(k);
-  for(k in S.C.st) S.C.st[k]=bad.indexOf(k)>=0?'no':'done'; R.g='the end';
-  R.add(null,m==='s'?'Three numbers are too large. (2, 0) has <b>'+G.d['2,0']+'</b>, but Arif can reach it in <b>'+B.d['2,0']+'</b>. T has the right number only by luck.'
-    :'All ten squares have the fewest moves.');
+  S.G=clone(S.G); IDS.forEach(function(k){ S.G.v[k]=bad.indexOf(k)>=0?'no':'done'; }); R.g='the end';
+  R.add(null,m==='s'?'One number is wrong. '+who(bad[0])+', has <b>'+G.d[bad[0]]+'</b>: the search came to him round the long way, 1 3 6 7 5. But 1 2 4 5 needs only <b>'+B.d[bad[0]]+'</b>.'
+    :'All eight numbers are the smallest possible.');
   return R.steps;
 }
 
-/* ======================= 6 · ON THE ADJACENCY LISTS ======================= */
-var IDS=grIds('campus');
-function genCampus(src){
-  var R=new Run('cbs'), S=R.s, x={}, A=grListOf('campus'), D={}, V={}, E={}, L={}, q=null, pops=0, full=src==='1', i;
-  R.watch=function(){ return ['n','m','s','u','v'].map(function(k){ return [k,num(x,k)]; }); };
-  IDS.forEach(function(v){ L[v]=[]; D['dist,'+v]=0; D['par,'+v]=0; });
+/* ======================= 3 and 7 · THE PROGRAM ON THE FRIEND LISTS =======================
+   key 'cbs': one start. full = the first two people line by line, then one press a person.
+   key 'mss': several starts, all of them line by line, then one press a person. */
+function genNet(key,srcs,full){
+  var many=key==='mss', R=new Run(key), S=R.s, x={}, A=grListOf(NET), D={}, V={}, E={}, L={}, q=null, pops=0, i;
+  var ROWS=many?['dist']:['dist','par'], NM=many?['n','m','k','i','s','u','v']:['n','m','s','u','v'];
+  R.watch=function(){ return NM.map(function(k){ return [k,num(x,k)]; }); };
+  IDS.forEach(function(v){ L[v]=[]; ROWS.forEach(function(r){ D[r+','+v]=0; }); });
   var lab=false, row=null, mark={}, cell={};
   function put(e){
     S.G={v:clone(V),e:clone(E),lab:{}}; if(x.u) S.G.at=String(x.u); if(e) S.G.e[e]='try';
@@ -3562,120 +3926,148 @@ function genCampus(src){
     S.A={r:clone(L),st:clone(mark)}; if(row) S.A.row=row;
     S.D={v:clone(D),st:clone(cell)}; if(q) S.Q=q.slice();
   }
-  put();
-  if(full){
-    R.g='set up';
-    R.add('vector<int> adj[9];','One list for each junction, as in the last class. All empty.');
-    R.add('int dist[9], par[9];',X('dist[v]')+': the lanes from the start to v. '+X('par[v]')+': the junction that found v. All 0 for now.');
-    R.add('int main() {','The program starts here.');
-    R.add('int n, m, s;','Three variables, not read yet.',{np:1});
+  put(); R.g='set up';
+  if(many){
+    R.add('int n, m, k;','k is the number of starts. Nothing is read yet.',{np:1});
+    x.n=8; x.m=10; x.k=srcs.length; R.add('cin >> n >> m >> k;','Eight people, ten friendships and '+srcs.length+' starts.');
+  }else{
+    if(full){
+      R.add('vector<int> adj[9];','One friend list for each person, as in the last class. All empty.');
+      R.add('int dist[9], par[9];',X('dist[v]')+': the level of v. '+X('par[v]')+': the person who found v. All 0 for now.');
+      R.add('int main() {','The program starts here.');
+      R.add('int n, m, s;','Three variables, not read yet.',{np:1});
+    }
+    x.n=8; x.m=10; x.s=+srcs[0]; R.add('cin >> n >> m >> s;','Eight people, ten friendships, and the start: '+who(srcs[0])+'.');
   }
-  R.g='set up'; x.n=8; x.m=9; x.s=+src;
-  R.add('cin >> n >> m >> s;','Eight junctions, nine lanes, and the start: junction '+src+', the '+NAME[src]+'.');
-  L=A; put(); R.add('adj[b].push_back(a);','The nine lanes go into the lists, as in the last class.');
-  x.v=1; D['dist,1']=-1;
-  if(full){ R.add(['for(int v = 1; v <= n; v++)',0],'v = 1, and 1 &lt;= 8.',{cond:{ok:true},D:{v:(function(){ var o=clone(D); o['dist,1']=0; return o; })(),st:{}}}); }
+  L=A; if(many) x.i=9; put(); R.add('adj[b].push_back(a);','The ten friendships go into the lists, as in the last class.'); delete x.i;
+  if(full){ x.v=1; R.add(['for(int v = 1; v <= n; v++)',0],'v = 1, and 1 &lt;= 8.',{cond:{ok:true}}); }
   IDS.forEach(function(v){ D['dist,'+v]=-1; }); x.v=8; put(); R.add('dist[v] = -1;','Every dist becomes \u22121: not visited.'); delete x.v;
-  q=[]; put(); if(full) R.add('queue<int> q;','A queue of junctions.');
-  D['dist,'+src]=0; lab=true; cell=one('dist,'+src,'new'); put(); if(full) R.add('dist[s] = 0;','The start is 0 lanes from itself.');
-  q.push(src); V[src]='front'; put(); R.add('q.push(s);','Junction '+src+' joins the queue.'); cell={};
+  q=[]; put(); if(full||many) R.add('queue<int> q;','A queue of people.');
+  lab=true;
+  if(many){
+    var FI='for(int i = 0; i < k; i++) {'; R.g='all the starts';
+    srcs.forEach(function(s,j){
+      x.i=j; put(); R.add(FI,'i = '+j+', and '+j+' &lt; '+srcs.length+'. '+(j?'One more start.':'Read the first start.'),{cond:{ok:true}});
+      x.s=+s; put(); R.add('cin >> s;','The start is '+who(s)+'.');
+      D['dist,'+s]=0; cell=one('dist,'+s,'new'); put(); R.add('dist[s] = 0;',NAME[s]+' knows it at minute 0.');
+      q.push(s); V[s]='front'; put(); R.add('q.push(s);',NAME[s]+' joins the queue.'+(j?' <b>Both starts stand in it before the search begins.</b>':'')); cell={}; delete x.s;
+    });
+    x.i=srcs.length; put(); R.add(FI,'i = 2, and 2 &lt; 2 is false. From here on, nothing in the program is new.',{cond:{ok:false}}); delete x.i;
+  }else{
+    var s0=srcs[0]; D['dist,'+s0]=0; cell=one('dist,'+s0,'new'); put(); if(full) R.add('dist[s] = 0;','The start is 0 steps from himself.');
+    q.push(s0); V[s0]='front'; put(); R.add('q.push(s);',NAME[s0]+' joins the queue.'); cell={};
+  }
   while(q.length){
     var u=q[0], level=!full?2:pops===0?0:pops===1?1:2, got=[], old=[], N=A[u], line; pops++;
-    R.g=level<2?'junction '+u:'one press each';
+    R.g=level<2?'person '+u:'one press each';
     put(); if(level<2) R.add('while(!q.empty()) {','The queue is not empty, so go on.',{cond:{ok:true}});
-    x.u=+u; V[u]='cur'; put(); if(level<2) R.add('int u = q.front();','Junction '+u+' is at the front.');
-    q.shift(); put(); if(level<2) R.add('q.pop();','Take it out.');
-    S.out+=u+' '; if(level<2) R.add('cout << u << " ";','Print it. The junctions come out in <b>BFS order</b>.');
+    x.u=+u; V[u]='cur'; put(); if(level<2) R.add('int u = q.front();',who(u)+', is at the front.');
+    q.shift(); put(); if(level<2) R.add('q.pop();','Take him out.');
+    if(!many){ S.out+=u+' '; if(level<2) R.add('cout << u << " ";','Print him. People come out in <b>BFS order</b>.'); }
     row=u; mark={};
     N.forEach(function(v,k){
-      var e=grFind('campus',u,v), seen=D['dist,'+v]!==-1, en=u+','+k; x.v=+v; mark[en]='look'; put(e);
-      if(level===0||(level===1&&k===0)) R.add('for(int v : adj[u]) {',(k?'The next':'The first')+' neighbour of '+u+' is '+v+'.',{cond:{ok:true}});
-      if(level===0||(level===1&&seen)) R.add('if(dist[v] != -1) continue;',seen?'dist['+v+'] is '+D['dist,'+v]+', so '+v+' is already visited. Skip it.':'dist['+v+'] is \u22121, so '+v+' is new.',{cond:{ok:seen}});
+      var e=grFind(NET,u,v), seen=D['dist,'+v]!==-1, en=u+','+k; x.v=+v; mark[en]='look'; put(e);
+      if(level===0||(level===1&&k===0)) R.add('for(int v : adj[u]) {',(k?'The next':'The first')+' friend of '+u+' is '+v+'.',{cond:{ok:true}});
+      if(level===0||(level===1&&seen)) R.add('if(dist[v] != -1) continue;',seen?'dist['+v+'] is '+D['dist,'+v]+', so '+v+' is already visited. Skip him.':'dist['+v+'] is \u22121, so '+v+' is new.',{cond:{ok:seen}});
       if(seen){ mark[en]='dim'; old.push(v); if(k===N.length-1&&level===2){ line='if(dist[v] != -1) continue;'; put(got.length?null:e); } return; }
       D['dist,'+v]=D['dist,'+u]+1; cell=one('dist,'+v,'new'); V[v]='look'; put(e);
-      if(level===0) R.add('dist[v] = dist[u] + 1;','One lane more than '+u+': <b>'+D['dist,'+v]+'</b>.');
-      D['par,'+v]=+u; cell=one('par,'+v,'new'); E[e]='tree'; put(e); if(level===0) R.add('par[v] = u;','Junction '+v+' was found from '+u+'.');
-      q.push(v); V[v]='front'; mark[en]='new'; got.push(v); cell=one('dist,'+v,'new'); cell['par,'+v]='new'; put();
-      if(level===0) R.add('q.push(v);','Junction '+v+' joins the queue.');
-      if(level===1) R.add('q.push(v);',(got.length===1?'A new neighbour now takes one press. ':'')+v+' is new: dist '+D['dist,'+v]+', found from '+u+'. It joins the queue.');
+      if(level===0) R.add('dist[v] = dist[u] + 1;','One more than '+u+': <b>'+D['dist,'+v]+'</b>.');
+      if(!many){ D['par,'+v]=+u; cell=one('par,'+v,'new'); } E[e]='tree'; put(e); if(level===0) R.add('par[v] = u;',who(v)+', was found by '+u+'.');
+      q.push(v); V[v]='front'; mark[en]='new'; got.push(v); cell=one('dist,'+v,'new'); if(!many) cell['par,'+v]='new'; put();
+      if(level===0) R.add('q.push(v);',NAME[v]+' joins the queue.');
+      if(level===1) R.add('q.push(v);',(got.length===1?'A new friend now takes one press. ':'')+v+' is new: dist '+D['dist,'+v]+', found by '+u+'. He joins the queue.');
       line='q.push(v);'; cell={};
     });
     if(level===2){
-      cell={}; got.forEach(function(v){ cell['dist,'+v]='new'; cell['par,'+v]='new'; }); put();
-      var note=(full&&pops===3)||(!full&&pops===1)?'One press for each junction. ':'';
-      R.add(line,note+'Take '+u+'. '+(got.length?'New: '+listed(got)+', dist <b>'+D['dist,'+got[0]]+'</b>.'+(old.length?' '+listed(old)+(old.length>1?' are':' is')+' already visited.':'')
-        :(old.length>1?'Its neighbours '+listed(old)+' are':'Its neighbour '+old[0]+' is')+' already visited.'),line==='q.push(v);'?{}:{cond:{ok:true}});
+      cell={}; got.forEach(function(v){ cell['dist,'+v]='new'; if(!many) cell['par,'+v]='new'; }); put();
+      /* the step stands on the last line that ran for this person; its v is the last friend looked at there */
+      if(line==='q.push(v);') x.v=+got[got.length-1];
+      var note=(full&&pops===3)||(!full&&pops===1)?'One press for each person. ':'';
+      R.add(line,note+'Take '+u+'. '+(got.length?(many?listed(got)+(got.length>1?' hear':' hears')+' it at minute ':'New: '+listed(got)+', dist ')+'<b>'+D['dist,'+got[0]]+'</b>.'+(old.length?' '+listed(old)+(old.length>1?' have':' has')+' a number already.':'')
+        :(old.length>1?'His friends '+listed(old)+' have':'His friend '+old[0]+' has')+' a number already.'),line==='q.push(v);'?{}:{cond:{ok:true}});
       cell={};
     }
-    delete x.v; put(); if(level<2) R.add('for(int v : adj[u]) {','No neighbour of '+u+' is left.',{cond:{ok:false}});
+    delete x.v; put(); if(level<2) R.add('for(int v : adj[u]) {','No friend of '+u+' is left.',{cond:{ok:false}});
     V[u]='done'; delete x.u; row=null; mark={}; put();
   }
-  R.g='the end'; R.add('while(!q.empty()) {','The queue is empty. Every junction has been visited.',{cond:{ok:false}});
-  S.out+='\n'; R.add('cout << endl;','The order is finished: <b>'+S.out.trim()+'</b>.');
-  if(full){ x.v=1; R.add(['for(int v = 1; v <= n; v++)',25],'Now print the distances, from junction 1 to 8.',{cond:{ok:true}}); }
-  S.out+=IDS.map(function(v){ return D['dist,'+v]; }).join(' ')+' '; x.v=8; R.add('cout << dist[v] << " ";','All eight: <b>'+IDS.map(function(v){ return D['dist,'+v]; }).join(' ')+'</b>.'); delete x.v;
-  R.add('return 0;','The program ends.');
+  R.g='the end'; R.add('while(!q.empty()) {','The queue is empty. Everybody has been visited.',{cond:{ok:false}});
+  if(!many){ S.out+='\n'; R.add('cout << endl;','The order is finished: <b>'+S.out.trim()+'</b>.'); }
+  if(full){ x.v=1; R.add(['for(int v = 1; v <= n; v++)',25],'Now print the distances, from person 1 to 8.',{cond:{ok:true}}); }
+  var all=IDS.map(function(v){ return D['dist,'+v]; }).join(' ');
+  S.out+=all+' '; x.v=8; R.add('cout << dist[v] << " ";','All eight: <b>'+all+'</b>.'); delete x.v;
+  if(many){ var F=graphRun(NET,srcs).from; IDS.forEach(function(v){ V[v]='c'+srcs.indexOf(F[v]); }); put(); }
+  R.add('return 0;',many?'The program ends. The colours show from which start the news came. 6 is two steps from both, and 3 was popped before 7, so he has the colour of 1.':'The program ends.');
   return R.steps;
 }
 
-/* the same search as a plain model, for the pictures and the figures */
-function graphRun(map,src,sorted){
-  var A=grAdj(map,sorted!==false), d={}, p={}, q=[src], order=[], tree={}; d[src]=0; p[src]=null;
-  while(q.length){
-    var u=q.shift(); order.push(u);
-    A[u].forEach(function(e){ if(d[e[0]]!==undefined) return; d[e[0]]=d[u]+1; p[e[0]]=u; tree[e[2]]='tree'; q.push(e[0]); });
-  }
-  return {d:d,p:p,order:order,tree:tree};
-}
-
-/* ======================= 7 · THE TREE, AND THE ROUTE ======================= */
+/* ======================= 5 · THE TREE, AND THE ROUTE ======================= */
 function genTree(src){
-  var B=graphRun('campus',src), to=src==='1'?'8':'3', R=new Run(null), S=R.s, par={}, out=[], v, all=grMap('campus').e.map(function(t){ return grEdge(t).key; });
+  var B=graphRun(NET,src), to=src==='1'?'8':'1', R=new Run(null), S=R.s, par={}, out=[], v, all=grMap(NET).e.map(function(t){ return grEdge(t).key; });
   IDS.forEach(function(v){ par['par,'+v]=B.p[v]===null?0:+B.p[v]; });
   S.G={lab:B.d,v:{},e:{}}; S.D={v:par,st:{}}; S.W=[];
-  R.g='the search is over'; R.add(null,'BFS from '+src+' has ended. Every junction has its dist, and par says which junction found it.');
+  R.g='the search is over'; R.add(null,'BFS from '+src+' has ended. Everybody has his dist, and par says who found him.');
   all.forEach(function(k){ S.G.e[k]=B.tree[k]||'dim'; }); S.G.v[src]='s';
-  R.g='the tree'; R.add(null,'Keep only the lanes from par[v] to v: '+Object.keys(B.tree).length+' of the 9. The other two found nobody new.');
-  S.G.pos='t'+src; R.add(null,'Move the junctions so that each row is one layer. This is the <b>BFS tree</b> from '+src+'.');
+  R.g='the tree'; R.add(null,'Keep only the edges from par[v] to v: '+Object.keys(B.tree).length+' of the '+all.length+'. The other three found nobody new.');
+  S.G.pos='t'+src; R.add(null,'Move the people so that each row is one layer. This is the <b>BFS tree</b> from '+src+'.');
   R.g='the route to '+to;
   for(v=to;v!==null;v=B.p[v]){
     out.push(v); S.G.v[v]='path'; S.G.at=v; S.W=out.slice(); S.D.st=one('par,'+v,'look');
-    if(out.length>1) S.G.e[grFind('campus',v,out[out.length-2])]='path';
+    if(out.length>1) S.G.e[grFind(NET,v,out[out.length-2])]='path';
     R.add(null,out.length===1?'Now the route to '+to+'. Start at the end: '+to+'.':B.p[v]===null?'par['+out[out.length-2]+'] is '+v+', the start. Stop here.':'par['+out[out.length-2]+'] is '+v+'. Go up to '+v+'.');
   }
   S.W=out.slice().reverse(); S.D.st={}; delete S.G.at;
-  R.add(null,'Turn it round: <b>'+S.W.join(' ')+'</b>. That is '+(out.length-1)+' lanes, and dist['+to+'] is '+B.d[to]+'.');
+  R.add(null,'Turn it round: <b>'+S.W.join(' ')+'</b>. That is '+(out.length-1)+' edges, and dist['+to+'] is '+B.d[to]+'.');
   return R.steps;
 }
 
-/* ======================= 8 · WHEN TO MARK ======================= */
+/* ======================= 8 · ROAD BLOCKS, ONE LAYER A PRESS ======================= */
+var RIP={road1:'C',road2:'D',road3:'E'};
+function genRipple(map){
+  var G=gridRun(map), R=new Run(null), S=R.s, id=RIP[map], by=[], shown={}, st={};
+  for(var k in G.d) (by[G.d[k]]=by[G.d[k]]||[]).push(k);
+  by.forEach(function(L,d){
+    for(var k in st) st[k]='done';
+    L.forEach(function(k){ shown[k]=d; st[k]='front'; });
+    S[id]={d:clone(shown),st:clone(st)}; R.g=d<4?'moves 0 to 3':d<8?'moves 4 to 7':'moves 8 on';
+    if(!d) return R.add(null,'S gets <b>0</b>. Arif is already there.');
+    R.add(null,(L.length>1?'Open squares next to ':'The open square next to ')+an(d-1)+', with no number yet: '
+      +listed(L.map(sq))+'. '+(L.length>1?'They get':'It gets')+' <b>'+d+'</b>.'+(G.d[G.t]===d?(L.length>1?' One of them is T.':' That is T.'):''));
+  });
+  for(var j in st) st[j]='done';
+  S[id]={d:clone(shown),st:clone(st)}; if(G.d[G.t]!==undefined) S[id].st[G.t]='path'; R.g='the end';
+  R.add(null,G.d[G.t]===undefined?'No open square beside a number is still empty. T never got one, so print <b>\u22121</b>.'
+    :'No open square beside a number is still empty. T has '+G.d[G.t]+', so print <b>'+G.d[G.t]+'</b>.');
+  return R.steps;
+}
+
+/* ======================= 6 · WHEN TO MARK ======================= */
 function genMark(m){
-  var R=new Run(null), S=R.s, A=grListOf('campus'), late=m==='late', q=[['p1','1']], seen={}, V={}, pushes=1, reads=0;
+  var R=new Run(null), S=R.s, A=grListOf(NET), late=m==='late', q=[['p1','1']], seen={}, V={}, pushes=1, reads=0;
   R.watch=function(){ return [['times pushed',pushes],['entries read',reads]]; };
   function put(){ S.G={v:clone(V),e:{}}; S.Q=clone(q); }
   if(!late) seen['1']=1; V['1']='front'; put(); R.g='start';
-  R.add(null,late?'Junction 1 joins the queue. It gets its mark later, when it is taken out.':'Junction 1 gets its mark and joins the queue.');
+  R.add(null,late?'Arif, 1, joins the queue. He gets his mark later, when he is taken out.':'Arif, 1, gets his mark and joins the queue.');
   while(q.length){
     var u=q.shift()[1], got=[]; R.g='one press each';
     for(var k in V) if(V[k]==='cur') V[k]='done';
-    if(late&&seen[u]){ put(); S.G.v[u]='no'; R.add(null,'Pop '+u+'. It was marked before, so throw this copy away.'); continue; }
+    if(late&&seen[u]){ put(); S.G.v[u]='no'; R.add(null,'Pop '+u+'. He was marked before, so throw this copy away.'); continue; }
     seen[u]=1; V[u]='cur';
     A[u].forEach(function(v){ reads++; if(seen[v]) return; if(!late) seen[v]=1; pushes++; q.push(['p'+pushes,v]); got.push([v,V[v]==='front']); V[v]='front'; });
     put();
     var again=got.filter(function(g){ return g[1]; }).map(function(g){ return g[0]; }), names=got.map(function(g){ return g[0]; });
-    R.add(null,'Pop '+u+(late?' and mark it. ':'. ')+(!got.length?'Every neighbour is marked. Nothing joins.':listed(names)+(late?(names.length>1?' have':' has')+' no mark, so '+(names.length>1?'they join':'it joins')+'.':(names.length>1?' get':' gets')+' a mark and '+(names.length>1?'join':'joins')+'.')
-      +(again.length?' <b>'+again[0]+' is in the queue twice now.</b>':'')));
+    R.add(null,'Pop '+u+(late?' and mark him. ':'. ')+(!got.length?'Every friend is marked. Nobody joins.':listed(names)+(late?(names.length>1?' have':' has')+' no mark, so '+(names.length>1?'they join':'he joins')+'.':(names.length>1?' get':' gets')+' a mark and '+(names.length>1?'join':'joins')+'.')
+      +(again.length?' <b>'+listed(again)+(again.length>1?' are':' is')+' in the queue twice now.</b>':'')));
   }
   for(var j in V) V[j]='done'; put(); R.g='the end';
-  R.add(null,late?'<b>'+pushes+'</b> pushes: one for each of the 9 lanes, and one for the start. On a dense graph, E is much larger than V.':'<b>'+pushes+'</b> pushes for 8 junctions, and '+reads+' entries read: 2E.');
+  R.add(null,late?'<b>'+pushes+'</b> pushes: one for each of the 10 friendships, and one for the start. On a dense graph, E is much larger than V.':'<b>'+pushes+'</b> pushes for 8 people, and '+reads+' entries read: 2E.');
   return R.steps;
 }
 
 /* gentest.js runs these */
-var GEN={gq:genQueue,gb:genGrid};
+var GEN={lq:genQueue,gb:genGrid,ms:function(){ return genNet('mss',['1','8'],false); }};
+['1','5'].forEach(function(m){ GEN['lv:'+m]=function(){ return genLevels(m); }; GEN['cb:'+m]=function(){ return genNet('cbs',[m],m==='1'); }; GEN['bt:'+m]=function(){ return genTree(m); }; });
 ['road1','road2','road3'].forEach(function(m){ GEN['rp:'+m]=function(){ return genRipple(m); }; });
 ['q','s'].forEach(function(m){ GEN['sq:'+m]=function(){ return genSwap(m); }; });
-['1','5'].forEach(function(m){ GEN['cb:'+m]=function(){ return genCampus(m); }; GEN['bt:'+m]=function(){ return genTree(m); }; });
 ['early','late'].forEach(function(m){ GEN['mk:'+m]=function(){ return genMark(m); }; });
 function runsOf(id,ms){ return ms.map(function(m){ return GEN[id+':'+m](); }); }
 
@@ -3686,31 +4078,39 @@ if($('#rp-sim')){
       lay:[{over:['C','D','E']}],runs:runsOf('rp',['road1','road2','road3']),aria:'A map of squares. Each press writes the numbers of one more layer'})]});
   modeBar('#rp-modes',function(m){ rp.load(GEN['rp:'+m]()); });
 }
-if($('#gq-sim')) picSim({el:'#gq-sim',name:'One square at a time',steps:GEN.gq(),
-  views:[GraphBoard($('#gq-v1'),{parts:[{t:'grid',map:'road1',cw:44},{t:'strip',kind:'queue',cap:'queue',n:4}],aria:'The map of sample 1 and the queue of squares that wait'})]});
+if($('#lv-sim')){
+  var lv=picSim({el:'#lv-sim',name:'Levels of connection',steps:GEN['lv:1'](),
+    views:[GraphBoard($('#lv-v1'),{parts:[{t:'graph',map:NET,names:1,s:1.6}],runs:runsOf('lv',['1','5']),aria:'The network of eight people. Each press writes the numbers of one more level'})]});
+  modeBar('#lv-modes',function(m){ lv.load(GEN['lv:'+m]()); });
+}
+if($('#lq-sim')) picSim({el:'#lq-sim',name:'One person at a time',steps:GEN.lq(),
+  views:[GraphBoard($('#lq-v1'),{parts:[{t:'graph',map:NET,names:1,s:1.5},{t:'strip',kind:'queue',cap:'queue',n:4}],aria:'The network, and the queue of people who wait'})]});
+if($('#ms-sim')) runSim({el:'#ms-sim',keys:['mss'],name:'One search with two starts',steps:GEN.ms(),
+  views:[GraphBoard($('#ms-v1'),{parts:[{t:'graph',map:NET,s:1.05,ring:1},{t:'strip',kind:'queue',cap:'queue',n:3},{t:'list',of:NET,cap:'adj'},{t:'matrix',id:'D',rows:['dist'],cols:IDS,quiet:['0','-1'],cw:28}],
+    lay:[['G','D'],['Q','A']],aria:'The network, the queue, the friend lists, and the array dist'})]});
 if($('#gb-sim')) runSim({el:'#gb-sim',keys:['gbs'],name:'Breadth-first search on a grid',steps:GEN.gb(),
   views:[GraphBoard($('#gb-v1'),{parts:[{t:'grid',map:'road3',cap:'dist',cw:48,quiet:['-1']},{t:'strip',kind:'queue',cap:'queue',n:3}],lay:[['C','Q']],aria:'The map of sample 3 with the array dist, and the queue'})]});
 if($('#sq-sim')){
   var sw=picSim({el:'#sq-sim',name:'Queue or stack',steps:GEN['sq:q'](),
-    views:[GraphBoard($('#sq-v1'),{parts:[{t:'grid',map:'road3',cw:50},{t:'strip',kind:'queue',cap:'queue',n:3},{t:'strip',id:'K',kind:'stack',cap:'stack',n:3}],
-      lay:['C',{over:['Q','K']}],runs:runsOf('sq',['q','s']),aria:'The map of sample 3, searched with a queue or with a stack'})]});
+    views:[GraphBoard($('#sq-v1'),{parts:[{t:'graph',map:NET,names:1,s:1.5},{t:'strip',kind:'queue',cap:'queue',n:3},{t:'strip',id:'K',kind:'stack',cap:'stack',n:3}],
+      lay:['G',{over:['Q','K']}],runs:runsOf('sq',['q','s']),aria:'The network, searched with a queue or with a stack'})]});
   modeBar('#sq-modes',function(m){ sw.load(GEN['sq:'+m]()); });
 }
 if($('#cb-sim')){
-  var cb=runSim({el:'#cb-sim',keys:['cbs'],name:'Breadth-first search on the campus',steps:GEN['cb:1'](),
-    views:[GraphBoard($('#cb-v1'),{parts:[{t:'graph',map:CAMP,s:1.05,ring:1},{t:'strip',kind:'queue',cap:'queue',n:3},{t:'list',of:'campus',cap:'adj'},{t:'matrix',id:'D',rows:['dist','par'],cols:IDS,quiet:['-1','0'],cw:28}],
-      lay:[['G','D'],['Q','A']],runs:runsOf('cb',['1','5']),aria:'The campus map, the queue, the adjacency lists, and the arrays dist and par'})]});
+  var cb=runSim({el:'#cb-sim',keys:['cbs'],name:'Breadth-first search on the friend lists',steps:GEN['cb:1'](),
+    views:[GraphBoard($('#cb-v1'),{parts:[{t:'graph',map:NET,s:1.05,ring:1},{t:'strip',kind:'queue',cap:'queue',n:3},{t:'list',of:NET,cap:'adj'},{t:'matrix',id:'D',rows:['dist','par'],cols:IDS,quiet:['-1','0'],cw:28}],
+      lay:[['G','D'],['Q','A']],runs:runsOf('cb',['1','5']),aria:'The network, the queue, the friend lists, and the arrays dist and par'})]});
   modeBar('#cb-modes',function(m){ cb.load('cbs',GEN['cb:'+m]()); });
 }
 if($('#bt-sim')){
   var bt=picSim({el:'#bt-sim',name:'The BFS tree and a shortest route',steps:GEN['bt:1'](),
-    views:[GraphBoard($('#bt-v1'),{parts:[{t:'graph',map:CAMP,s:1.35,ring:1},{t:'matrix',id:'D',rows:['par'],cols:IDS,quiet:['0'],cw:30},{t:'strip',id:'W',cap:'the route',n:5}],
-      lay:['G',['D','W']],runs:runsOf('bt',['1','5']),aria:'The campus map, redrawn as a tree of layers, and the route read from par'})]});
+    views:[GraphBoard($('#bt-v1'),{parts:[{t:'graph',map:NET,s:1.35,ring:1},{t:'matrix',id:'D',rows:['par'],cols:IDS,quiet:['0'],cw:30},{t:'strip',id:'W',cap:'the route',n:5}],
+      lay:['G',['D','W']],runs:runsOf('bt',['1','5']),aria:'The network, redrawn as a tree of layers, and the route read from par'})]});
   modeBar('#bt-modes',function(m){ bt.load(GEN['bt:'+m]()); });
 }
 if($('#mk-sim')){
-  var mk=picSim({el:'#mk-sim',name:'When does a junction get its mark?',steps:GEN['mk:early'](),
-    views:[GraphBoard($('#mk-v1'),{parts:[{t:'graph',map:'campus',s:1.35},{t:'strip',kind:'queue',cap:'queue',n:4}],runs:runsOf('mk',['early','late']),aria:'The campus map and the queue, with a count of the pushes'})]});
+  var mk=picSim({el:'#mk-sim',name:'When does a person get his mark?',steps:GEN['mk:early'](),
+    views:[GraphBoard($('#mk-v1'),{parts:[{t:'graph',map:NET,s:1.35},{t:'strip',kind:'queue',cap:'queue',n:4}],runs:runsOf('mk',['early','late']),aria:'The network and the queue, with a count of the pushes'})]});
   modeBar('#mk-modes',function(m){ mk.load(GEN['mk:'+m]()); });
 }
 
@@ -3721,9 +4121,7 @@ graphFig('#f-road1',{parts:[{t:'grid',map:'road1',cw:42}],aria:'Sample 1: five r
   while(k){ d[k]=G.d[k]; st[k]='path'; var a=k.split(','), n=null; DR.forEach(function(z,i){ var u=(+a[0]+DR[i])+','+(+a[1]+DC[i]); if(!n&&G.d[u]===G.d[k]-1) n=u; }); k=n; }
   graphFig('#f-route',{parts:[{t:'grid',map:'road1',cw:42}],aria:'A route of ten moves from S to T'},{C:{d:d,st:st}});
 })();
-graphFig('#f-road2',{parts:[{t:'grid',map:'road2',cw:42}],aria:'Sample 2: four rows and five columns'},{C:{}});
-graphFig('#f-road3',{parts:[{t:'grid',map:'road3',cw:42}],aria:'Sample 3: three rows and four columns'},{C:{}});
-graphFig('#f-campus',{parts:[{t:'graph',map:'campus',names:1,s:1.45},{t:'list',of:'campus',cap:'adj'}],aria:'The campus map and its adjacency lists'},{G:{},A:{r:grListOf('campus')}});
+graphFig('#f-net',{parts:[{t:'graph',map:NET,names:1,s:1.45}],aria:'The social network: eight people and ten friendships'},{G:{}});
 graphFig('#f-gec',{parts:[{t:'graph',map:'gec',names:1,s:1.5}],aria:'Seven places from IIUC to GEC and the minutes on each road'},{G:{}});
 (function(){
   function way(w,c){ var g={v:{},e:{},de:'dim'}; w.forEach(function(v,i){ g.v[v]=c==='path'?'path':'done'; if(i) g.e[grFind('gec',w[i-1],v)]=c; }); return {G:g}; }
@@ -3735,6 +4133,9 @@ graphFig('#f-au22',{parts:[{t:'graph',map:AU22,s:1.15}],aria:'The graph of the q
   var B=graphRun(AU22,'h');
   graphFig('#f-au22t',{parts:[{t:'graph',map:{v:AU22T,e:Object.keys(B.tree)},s:1.25}],aria:'The breadth-first tree from h, with d beside each vertex'},{G:{lab:B.d,e:B.tree,v:{h:'s'}}});
 })();
+graphFig('#f-sp26',{parts:[{t:'graph',map:SP26,s:1.35}],aria:'The graph G1 of the question: six vertices A to F, eight arrows'},{G:{}});
+graphFig('#f-au25',{parts:[{t:'graph',map:AU25,s:1.35}],aria:'Figure 2 of the exam: ten vertices A to J, sixteen arrows'},{G:{}});
+graphFig('#f-sp24',{parts:[{t:'graph',map:SP24,s:1.35}],aria:'Fig.1 of the exam: eight vertices A to H, eleven arrows'},{G:{}});
 graphFig('#f-au18',{parts:[{t:'graph',map:AU18,s:1.25}],aria:'Figure 1 of the exam: eight vertices A to H, fourteen arrows'},{G:{}});
 
 })();
@@ -3906,7 +4307,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- FLOATING JUMP DRAWER ---------- */
 (function(){
-  var CLASSES=[["1", "Representing a graph", "01-representing-a-graph.html"], ["2", "Breadth-first search", "02-bfs.html"], ["3", "Depth-first search", "03-dfs.html"], ["4", "Components, topological sort and bipartite", "04-topological-sort.html"], ["5", "Disjoint sets (union-find)", "05-union-find.html"], ["6", "Kruskal and the cut property", ""], ["7", "Prim, and Kruskal against Prim", ""]];
+  var CLASSES=[["1", "Representing a graph", "01-representing-a-graph.html"], ["2", "Breadth-first search", "02-bfs.html"], ["3", "Depth-first search", "03-dfs.html"], ["4", "Components, topological sort and bipartite", "04-topological-sort.html"], ["5", "Disjoint sets (union-find)", "05-union-find.html"], ["6", "Kruskal and the cut property", "06-kruskal.html"], ["7", "Prim, and Kruskal against Prim", "07-prim.html"]];
   var here=(location.pathname.split('/').pop()||'');
   var base = '';
   var root = '../../index.html';

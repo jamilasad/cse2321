@@ -923,6 +923,12 @@ th .prqx{text-transform:none;letter-spacing:0}
 .gvsvg .gvv.c0 text,.gvsvg .gvv.c1 text,.gvsvg .gvv.c2 text,.gvsvg .gvv.c3 text,.gvsvg .gvv.c4 text,.gvsvg .gvv.c5 text,.gvsvg .gvv.c6 text,.gvsvg .gvv.c7 text,.gvsvg .gvv.s text,.gvsvg .gvv.t text{fill:#fff}
 .gvring{fill:none;stroke:var(--ins);stroke-width:3.2}
 
+/* a line across the map, behind every edge: a river (water), or the line of a cut */
+.gvwater{fill:none;stroke:#38bdf8;stroke-width:9;stroke-linecap:round;opacity:.42;transition:opacity .3s}
+.gvcut{fill:none;stroke:#475569;stroke-width:2.6;stroke-dasharray:3 6;stroke-linecap:round;transition:opacity .3s}
+.fsov:not(.lit) .fsbody .gvcut{stroke:#cbd5e1}
+.gvwater.off,.gvcut.off{opacity:0}
+
 /* edges */
 .gve{--ec:var(--ln);--ew:2.2;transition:opacity .3s}
 .gvl{fill:none;stroke:var(--ec);stroke-width:var(--ew);stroke-linecap:round;transition:stroke .3s,stroke-width .3s}
@@ -1204,7 +1210,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     <span class="timechip">⏱ 4 min</span>
   </div>
 
-  <p>A friendship goes both ways. Not every edge does. Here are three graphs: our network, the six errands that Farhan must do before his bus, and the roads from IIUC to GEC. Pick one and step through it.</p>
+  <p>A friendship goes both ways. Not every edge does. Here are three graphs: our network, Farhan&rsquo;s six errands on a travel day, and the roads from IIUC to GEC. Pick one and step through it.</p>
 
   <div class="sim qm" id="kd-sim">
     <div class="simhd">
@@ -1227,7 +1233,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     </div>
   </div>
 
-  <p>In a directed graph, v is a <b>neighbour</b> of u if there is an edge <b>from u to v</b>. So 6 is a neighbour of 3, but 3 is not a neighbour of 6.</p>
+  <p>In a directed graph, v is a <b>neighbour</b> of u if there is an edge <b>from u to v</b>. In the errands, the arrow from 3 to 6 makes 6 a neighbour of 3. But 3 is not a neighbour of 6.</p>
   <p>Direction and weight are separate choices. A graph can have both, one of them, or neither.</p>
 
   <div class="turn">
@@ -1383,13 +1389,6 @@ th .prqx{text-transform:none;letter-spacing:0}
   </div>
 
   <div class="turn">
-    <div class="th"><b>Your turn</b></div>
-    <div class="tq"><p>The matrix of our network has 8 &times; 8 = 64 cells. How many of them hold a 1 after all ten friendships are stored?</p></div>
-    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
-    <div class="ta"><p style="margin:0"><b>20.</b> The friendship 1 2 puts 2 on the list of 1, and 1 on the list of 2. So it fills <span class="prqx">adj[1][2]</span> and <span class="prqx">adj[2][1]</span>. Ten friendships fill 20 cells, and 44 cells stay 0.</p></div>
-  </div>
-
-  <div class="turn">
     <div class="th"><b>Your turn: mutual friends</b></div>
     <div class="tq"><p>Row 1 shows the friends of 1, and row 4 shows the friends of 4. How does a program find their mutual friends from the two rows?</p></div>
     <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
@@ -1443,10 +1442,6 @@ th .prqx{text-transform:none;letter-spacing:0}
     <div class="ta">
       <p><b>Not 0.</b> It would read as &ldquo;0 minutes away&rdquo;. Use a number larger than any real path, written <b>&infin;</b> and called <span class="prqx">INF</span> in code. From a place to itself the time is 0, so the diagonal is 0.</p>
       <div class="gvfig" id="f-gec"></div>
-      <div class="prqcw">
-        <button class="prqcp" type="button" data-src="wmx">Copy</button>
-        <pre class="code prqcode free" data-src="wmx"></pre>
-      </div>
     </div>
   </div>
 
@@ -1470,7 +1465,17 @@ th .prqx{text-transform:none;letter-spacing:0}
         <div class="gvfig" id="f-friends"></div>
         <p><b>Arif and Gias are not friends.</b> But A&sup2;[1][4] = 2. The two are Farhan and Emon, who are friends with both of them.</p>
         <p>The reason is in how the multiplication works: A&sup2;[i][j] = A[i][1]&middot;A[1][j] + A[i][2]&middot;A[2][j] + &hellip; + A[i][5]&middot;A[5][j]. A term is 1 only when i and k are friends <b>and</b> k and j are friends. So the sum counts the friends that i and j share.</p>
-        <p style="margin:0">On the diagonal, A&sup2;[i][i] counts the friends of i. That is the degree. In the same way, A&sup3;[i][j] counts the ways to go from i to j in exactly 3 steps.</p>
+        <p style="margin:0">On the diagonal, A&sup2;[i][i] counts the friends of i among these five. With the matrix of all eight people it is the degree. In the same way, A&sup3;[i][j] counts the ways to go from i to j in exactly 3 steps.</p>
+      </div>
+    </details>
+    <details class="dig" style="--accent:#4338ca">
+      <summary><span class="dicon">&infin;</span>The program for a graph with weights</summary>
+      <div>
+        <p>Two lines are new: the diagonal and INF are filled in first, and a road stores its minutes.</p>
+        <div class="prqcw">
+          <button class="prqcp" type="button" data-src="wmx">Copy</button>
+          <pre class="code prqcode free" data-src="wmx"></pre>
+        </div>
       </div>
     </details>
   </div>
@@ -1531,19 +1536,19 @@ th .prqx{text-transform:none;letter-spacing:0}
     <div class="tq"><p>On the road map, the entry for a road must also carry its minutes. In C++ a <span class="prqx">pair&lt;int, int&gt;</span> holds two ints, and <span class="prqx">{b, w}</span> makes one. What does the list of a store for the road a b w, and what are the two <span class="prqx">push_back</span> lines now?</p></div>
     <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
     <div class="ta">
-      <p><b>A pair: the neighbour and the weight.</b> If e is a pair, <span class="prqx">e.first</span> is the junction and <span class="prqx">e.second</span> is the minutes.</p>
+      <p><b>A pair: the neighbour and the weight.</b> If e is a pair, <span class="prqx">e.first</span> is the place and <span class="prqx">e.second</span> is the minutes.</p>
       <div class="gvfig" id="f-geclist"></div>
       <div class="prqcw">
         <button class="prqcp" type="button" data-src="wls">Copy</button>
         <pre class="code prqcode free" data-src="wls"></pre>
       </div>
-      <p style="margin:.8rem 0 0">Junction 1 has one road, so this prints <span class="prqx">2 in 10</span>.</p>
+      <p style="margin:.8rem 0 0">Place 1 has one road, so this prints <span class="prqx">2 in 10</span>.</p>
     </div>
   </div>
 
   <div class="quiz" data-q="q5">
     <div class="qh">Check yourself — 5 of 6</div>
-    <div class="qq">The first lines of a two-way map are <span class="mono">2 3</span>, <span class="mono">1 2</span> and <span class="mono">2 4</span>. What is in <span class="mono">adj[2]</span> after them?</div>
+    <div class="qq">The first edges of an undirected graph are <span class="mono">2 3</span>, <span class="mono">1 2</span> and <span class="mono">2 4</span>. What is in <span class="mono">adj[2]</span> after them?</div>
     <div class="qopts">
       <button class="qopt" data-a="0">1 3 4</button>
       <button class="qopt" data-a="1" data-ok="1">3 1 4</button>
@@ -1574,7 +1579,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
     <div class="ta">
       <p><b>1. Go through each friend f of x, and then through the list of f.</b> Every v in that list has f in common with x, so add 1 to <span class="prqx">mutual[v]</span>.</p>
-      <p style="margin:0"><b>2. x himself, and the friends of x.</b> The list of every friend f contains x, so x gets the largest count of all. Mark these people in an array <span class="prqx">known</span> and skip them.</p>
+      <p style="margin:0"><b>2. x himself, and the friends of x.</b> The list of every friend f contains x, so nobody&rsquo;s count is larger than his. Mark these people in an array <span class="prqx">known</span> and skip them.</p>
     </div>
   </div>
 
@@ -1677,7 +1682,7 @@ th .prqx{text-transform:none;letter-spacing:0}
 
   <div class="quiz" data-q="q6">
     <div class="qh">Check yourself — 6 of 6</div>
-    <div class="qq">A graph has 100,000 vertices and 200,000 edges. The program goes through the neighbours of every vertex once. What do you use?</div>
+    <div class="qq">An undirected graph has 100,000 vertices and 200,000 edges. The program goes through the neighbours of every vertex once. What do you use?</div>
     <div class="qopts">
       <button class="qopt" data-a="0">A matrix, because one look finds an edge</button>
       <button class="qopt" data-a="1" data-ok="1">A list</button>
@@ -1711,7 +1716,7 @@ th .prqx{text-transform:none;letter-spacing:0}
       <button class="focusb" type="button">&#9974; Focus</button>
     </div>
     <div class="simbd">
-      <div class="skmodes" id="id-modes"><button class="skmb on" type="button" data-m="m" aria-pressed="true">From the matrix</button><button class="skmb" type="button" data-m="l" aria-pressed="false">From the lists</button></div><div class="prqgrid"><div class="prqstage"><div id="id-v1"></div><div class="prqcon"></div></div><div class="prqside"><pre class="code prqcode"></pre></div></div>
+      <div class="skmodes" id="id-modes"><button class="skmb on" type="button" data-m="l" aria-pressed="true">From the lists</button><button class="skmb" type="button" data-m="m" aria-pressed="false">From the matrix</button></div><div class="prqgrid"><div class="prqstage"><div id="id-v1"></div><div class="prqcon"></div></div><div class="prqside"><pre class="code prqcode"></pre></div></div>
       <div class="simrail"></div>
       <div class="simctl">
         <button class="btn" data-k="next" style="background:#6d28d9">Next &#9656;</button>
@@ -1725,6 +1730,7 @@ th .prqx{text-transform:none;letter-spacing:0}
       <div class="simmsg"><span class="smn">1</span><p></p></div>
     </div>
   </div>
+  <p class="subtle">In class, run it on the lists. The run on the matrix adds up one column after the other. Step through it at home.</p>
 
   <p>From the matrix this is Θ(V&sup2;): every column has V cells. From the lists it is Θ(V + E): every list is opened once and every entry is read once.</p>
 </article>
@@ -1777,7 +1783,7 @@ th .prqx{text-transform:none;letter-spacing:0}
 </article>
 
 <nav class="pagenav" aria-label="Course navigation">
-  <span class="pgn pv off" aria-disabled="true"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>Amortised analysis and the dynamic array</b></span></span>
+  <a class="pgn pv" href="../05-b-trees-and-amortised/04-amortised-analysis.html"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>Amortised analysis and the dynamic array</b></span></a>
   <a class="pgn home" href="../../index.html"><span class="ar">&#9776;</span><b>All classes</b></a>
   <a class="pgn nx" href="02-bfs.html"><span class="ar">&#8594;</span><span class="tx"><em>Next</em><b>Breadth-first search</b></span></a>
 </nav>
@@ -1790,13 +1796,30 @@ th .prqx{text-transform:none;letter-spacing:0}
   <div class="wrap">
     <p class="eyebrow" style="color:#fda4af">Exam · Representing a graph</p>
     <h1>What the finals <em>ask</em></h1>
-    <p class="hero-lede">Three finals on file ask about storing a graph. Two of them give you a matrix called <span class="mono">graph</span> and ask for a few lines of code.</p>
+    <p class="hero-lede">Four finals on file ask about storing a graph. Two of them give you a matrix called <span class="mono">graph</span> and ask for a few lines of code.</p>
   </div>
 </header>
 <main class="wrap">
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Question 1</p><h2>Draw both representations</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Question 1</p><h2>The lists, from a list of roads</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2025 · Q2 a, first part</span><span class="pqm">3 marks for the whole question</span></div>
+    <p class="pqt">You are managing a network of delivery hubs in a city, represented by the following undirected graph. Each node is a hub, and edges represent direct roads connecting the hubs: <b>Hubs:</b> P, Q, R, S, T, U, V, W, X <b>Roads:</b> (P, Q), (P, S), (Q, R), (R, S), (R, T), (S, T), (S, W), (U, T), (V, U), (V, X), (W, U), (W, V), (X, U) You want to deliver a package starting from hub <b>P</b> and want to explore the hubs using Breadth-First Search (BFS) or Depth-First Search (DFS). If there is more than one hub available to visit next, always choose the hub with the alphabetically smaller name. Give an adjacency list representation of the graph.</p>
+  </div>
+  <div class="turn">
+    <div class="th"><b>Your turn</b></div>
+    <div class="tq"><p>Write the nine lists. The search always takes the smaller name first, so write each list in alphabetical order.</p></div>
+    <button class="tbtn" type="button" data-label="Show the answer">Show the answer</button>
+    <div class="ta">
+      <div class="gvfig" id="f-sp25"></div>
+      <p style="margin:0"><b>Check it by counting.</b> There are 13 roads and each one stands in two lists, so the lists hold 26 entries. The question goes on with the order of the visits. Part 2 c of the same exam asks how long BFS takes with a list and with a matrix. Both are in the <a href="02-bfs.html">next class</a>.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Question 2</p><h2>Draw both representations</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2018 · Q3 a</span><span class="pqm">3 marks</span></div>
     <p class="pqt">Show the adjacency list and adjacency matrix of the graph in <b>Figure 1</b>.</p>
@@ -1815,7 +1838,7 @@ th .prqx{text-transform:none;letter-spacing:0}
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Question 2</p><h2>In-degree, and loops, from a matrix</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Question 3</p><h2>In-degree, and loops, from a matrix</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2023 · Q2 b</span><span class="pqm">3 marks</span></div>
     <p class="pqt">Write down the code segment for finding following information from a given un-weighted directed graph with <b>V</b> vertices which is already implemented using an adjacency matrix named <b>graph</b>. i) Find the in-degree of each vertex. ii) Find whether there is any loop in the graph.</p>
@@ -1831,7 +1854,7 @@ th .prqx{text-transform:none;letter-spacing:0}
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Question 3</p><h2>In-degree from an adjacency list</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Question 4</p><h2>In-degree from an adjacency list</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2022 · Q2 b</span><span class="pqm">3 marks</span></div>
     <p class="pqt">Write an algorithm for finding the in-degree of each vertex a graph <b>G</b>. <b>G</b> is represented with an adjacency list. What will be the running time of your algorithm?</p>
@@ -1842,7 +1865,7 @@ th .prqx{text-transform:none;letter-spacing:0}
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Question 4</p><h2>Cut a vertex off, and compare the degrees</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Question 5</p><h2>Cut a vertex off, and compare the degrees</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2018 · Q2 c</span><span class="pqm">1 + 2 marks</span></div>
     <p class="pqt">Write down the code segment for finding following information from a given un-weighted directed graph with <b>V</b> vertices which is already implemented using an adjacency matrix named <b>graph</b>. i) Make a particular vertex <b>v</b> disconnected from the rest of the graph. ii) Find the vertices where in-degree is greater than ou-degree.</p>
@@ -2013,7 +2036,7 @@ lss:[
 ],
 /* section 7: a list entry that carries a weight */
 wls:[
-'vector<pair<int, int>> adj[8];    // {junction, minutes}',
+'vector<pair<int, int>> adj[8];    // {place, minutes}',
 '',
 'int main() {',
 '    int n, m;',
@@ -3111,6 +3134,11 @@ function grLine(P,Q,R,dir,bend,Q2){
     head:dir?'translate('+f(h[0])+','+f(h[1])+') rotate('+(Math.atan2(h[1]-bk[1],h[0]-bk[0])*180/Math.PI).toFixed(1)+')':null,
     pts:pts,at:function(k){ return grBez(P,C,Q,a+(tip-a)*k); }};
 }
+function grSmooth(q){                /* a soft line through the points q: a cut, or a river */
+  var f=function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }, d='M'+f(q[0]), i;
+  for(i=1;i<q.length-1;i++) d+=' Q'+f(q[i])+' '+f(i===q.length-2?q[i+1]:[(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2]);
+  return q.length<3?d+' L'+f(q[1]):d;
+}
 function grSelfLoop(P,R){          /* an edge from a vertex to itself, above it */
   var x=P[0], y=P[1], f=function(v){ return v.toFixed(1); }, pts=[], i, A=[x-R*.62,y-R*.8], B=[x+R*.62,y-R*.8-2], c1=[x-R*1.7,y-R*2.9], c2=[x+R*1.7,y-R*2.9];
   var z=function(t){ var u=1-t; return [0,1].map(function(k){ return u*u*u*A[k]+3*u*u*t*c1[k]+3*u*t*t*c2[k]+t*t*t*B[k]; }); };
@@ -3177,6 +3205,7 @@ GrParts.graph=function(o){
         if(s.ord) sizes.ord=1;
         (s.x||[]).forEach(function(x){ extra[x[0]]=1; });
       });
+      var cuts=[]; grScan(runs,id,function(s){ if((s.map||keyOf(list[0],0))!==key) return; if(s.cut) cuts.push(s.cut); if(s.water) cuts.push(s.water); });
       if(o.weights!==0) es.forEach(function(e){ if(e.w!==null) sizes.w[e.key]=Math.max(sizes.w[e.key]||0,e.w.length); });
       var ex=Object.keys(extra).map(grEdge);
       /* one layout, or several when the map can be redrawn */
@@ -3220,10 +3249,11 @@ GrParts.graph=function(o){
         ob.lines.forEach(function(l){ l.pts.forEach(function(p){ bb[0]=Math.min(bb[0],p[0]-3); bb[1]=Math.min(bb[1],p[1]-3); bb[2]=Math.max(bb[2],p[0]+3); bb[3]=Math.max(bb[3],p[1]+3); }); });
         lays[ln]=L;
       });
-      maps[key]={key:key,M:M,ids:ids,es:es,ex:ex,have:have,lays:lays,bb:bb,sizes:sizes};
+      cuts.forEach(function(c){ c.forEach(function(p){ var x=p[0]*S, y=p[1]*S*(o.sy||1); bb[0]=Math.min(bb[0],x-3); bb[1]=Math.min(bb[1],y-3); bb[2]=Math.max(bb[2],x+3); bb[3]=Math.max(bb[3],y+3); }); });
+      maps[key]={cuts:cuts.length,key:key,M:M,ids:ids,es:es,ex:ex,have:have,lays:lays,bb:bb,sizes:sizes};
       W=Math.max(W,bb[2]-bb[0]); H=Math.max(H,bb[3]-bb[1]+top);
     });
-    if(o.cap) sv('text',{x:2,y:10,'class':'qvcap'},g,o.cap);
+    if(o.cap) sv('text',{x:2,y:12,'class':'qvcap'},g,o.cap);
     for(var mk in maps) draw(maps[mk],top,FS,usesAt);
     return [Math.ceil(W),Math.ceil(H)];
   }
@@ -3231,6 +3261,7 @@ GrParts.graph=function(o){
   function draw(m,top,FS,usesAt){
     var g=m.g=sv('g',{'class':'gvmap',transform:'translate('+((W-(m.bb[2]-m.bb[0]))/2-m.bb[0]).toFixed(1)+','+(top+(H-top-(m.bb[3]-m.bb[1]))/2-m.bb[1]).toFixed(1)+')'},root);
     m.eg={}; m.wg={}; m.vg={}; m.lg={}; m.og={}; m.ng={};
+    if(m.cuts) m.cl=['water','cut'].map(function(k){ return [k,sv('path',{'class':'gv'+k+' off'},g)]; });
     m.ex.concat(m.es).forEach(function(e){
       var q=sv('g',{'class':'gve'},g);
       sv('path',{'class':'gvl','data-ovline':'edge:'+pre+e.key,'data-ends':'node:'+pre+e.a+' node:'+pre+e.b,'data-ok':'weight:'+pre+e.key},q);
@@ -3275,6 +3306,7 @@ GrParts.graph=function(o){
       var was=pv&&pv.w?(pv.w[k]!==undefined?pv.w[k]:t):t;
       cls(q,'qva gvw '+ec+(t===''||ec==='gone'?' off':'')+(String(was)!==String(t)?' chg':'')); q.childNodes[1].textContent=fmtW(t); grMark(q,id+'.w'+k,t); at(q,z[0],z[1]);
     }
+    (m.cl||[]).forEach(function(x){ var q=st[x[0]]; cls(x[1],'gv'+x[0]+(q?'':' off')); if(q) x[1].setAttribute('d',grSmooth(q.map(function(p){ return [p[0]*S,p[1]*S*(o.sy||1)]; }))); grMark(x[1],id+'.'+x[0],q?'on':''); });
     if(m.ring){ var on=st.at!==undefined&&st.at!==null; cls(m.ring,'qva gvring'+(on?'':' off')); if(on){ at(m.ring,L.P[st.at][0],L.P[st.at][1]); grMark(m.ring,id+'.at',st.at); } }
     m.ids.forEach(function(v){
       var c=(st.v||{})[v]||st.dv||'', q=m.vg[v];
@@ -3810,7 +3842,7 @@ function genMatrix(){
     var p=V['1,'+v]?1:0, q=V['4,'+v]?1:0, now=clone(base), full=v<=3;
     now['1,'+v]='look'; now['4,'+v]='look'; S.M={v:clone(V),st:clone(base)};
     if(full) R.add(FOR,v===1?'v = 1. Go through rows 1 and 4 together, one column at a time.':'v = '+v+', and '+v+' &lt;= 8. The next column.',{cond:{ok:true}});
-    R.add('if(adj[1][v] && adj[4][v])',(v===4?'From here, one press for each column. ':'')+'Column '+v+': adj[1]['+v+'] is '+p+' and adj[4]['+v+'] is '+q+'. '+(p&&q?'Both are 1.':'Not both.'),{cond:{ok:!!(p&&q)},M:{v:clone(V),st:now}});
+    R.add('if(adj[1][v] && adj[4][v])',(v===4?'From here, one press for each column. ':'')+'Column '+v+': adj[1]['+v+'] is '+p+' and adj[4]['+v+'] is '+q+'. '+(p&&q?'Both are 1.':'They are not both 1.'),{cond:{ok:!!(p&&q)},M:{v:clone(V),st:now}});
     if(p&&q){
       both.push(v); base['1,'+v]='done'; base['4,'+v]='done'; S.G.v[v]='path';
       ['1','4'].forEach(function(u){ S.G.e[grFind(NET,u,String(v))]='tree'; });
@@ -4062,7 +4094,7 @@ if($('#lk-sim')){
   modeBar('#lk-modes',function(m){ lk.load(GEN['lk:'+m]()); });
 }
 if($('#id-sim')){
-  var idr=runSim({el:'#id-sim',keys:['inM','inL'],key:'inM',name:'In-degree of every vertex',steps:GEN['id:m'](),
+  var idr=runSim({el:'#id-sim',keys:['inL','inM'],key:'inL',name:'In-degree of every vertex',steps:GEN['id:l'](),
     views:[GraphBoard($('#id-v1'),{parts:[{t:'graph',map:'stops',s:1.2},{t:'matrix',of:'stops',cap:'graph',ch:25},{t:'list',of:'stops',cap:'adj'},{t:'matrix',id:'I',rows:['in'],cols:[1,2,3,4,5,6]}],
       lay:['G',{over:['M',[['A','I']]]}],runs:runsOf('id',['m','l']),aria:'The six errands with their matrix, or with their lists and the counts'})]});
   modeBar('#id-modes',function(m){ idr.load(m==='m'?'inM':'inL',GEN['id:'+m]()); });
@@ -4082,6 +4114,10 @@ graphFig('#f-geclist',{parts:[{t:'graph',map:'gec',s:1.45},{t:'list',of:'gec',ca
   graphFig('#f-friends',{parts:[{t:'graph',map:FRIENDS,names:1,s:1.35},{t:'matrix',of:FRIENDS,cap:'A'},{t:'matrix',id:'N',of:FRIENDS,cap:'A\u00B2',quiet:['0']}],aria:'Five friends, the matrix A and the matrix A squared'},
     {G:{v:{1:'cur',4:'cur',2:'front',3:'front'}},M:{v:V},N:{v:A2,st:{'1,4':'new','4,1':'new'}}});
 })();
+/* Final Spring 2025 2a, in our own places */
+var SP25={v:{P:[24,82],Q:[24,24],R:[92,24],S:[92,82],T:[160,82],U:[160,140],V:[160,198],W:[92,140],X:[228,198]},
+  e:['P-Q','P-S','Q-R','R-S','R-T','S-T','S-W','T-U','U-V','V-X','U-W','V-W','U-X']};
+graphFig('#f-sp25',{parts:[{t:'graph',map:SP25,s:1.2},{t:'list',of:SP25,cap:'adjacency list',link:1}],aria:'The nine hubs with their thirteen roads, and the nine adjacency lists'},{G:{},A:{r:grListOf(SP25,true)}});
 graphFig('#f-ex1',{parts:[{t:'graph',map:FIG1}],aria:'Figure 1 of the exam: eight vertices a to h, twelve arrows'},{G:{}});
 graphFig('#f-ex1a',{parts:[{t:'list',of:FIG1,cap:'adjacency list',link:1},{t:'matrix',of:FIG1,cap:'adjacency matrix'}],aria:'The adjacency list and the adjacency matrix of Figure 1'},{A:{r:grListOf(FIG1,true)},M:{v:grMatrixOf(FIG1)}});
 
@@ -4254,7 +4290,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- FLOATING JUMP DRAWER ---------- */
 (function(){
-  var CLASSES=[["1", "Representing a graph", "01-representing-a-graph.html"], ["2", "Breadth-first search", "02-bfs.html"], ["3", "Depth-first search", "03-dfs.html"], ["4", "Components, topological sort and bipartite", "04-topological-sort.html"], ["5", "Disjoint sets (union-find)", "05-union-find.html"], ["6", "Kruskal and the cut property", ""], ["7", "Prim, and Kruskal against Prim", ""]];
+  var CLASSES=[["1", "Representing a graph", "01-representing-a-graph.html"], ["2", "Breadth-first search", "02-bfs.html"], ["3", "Depth-first search", "03-dfs.html"], ["4", "Components, topological sort and bipartite", "04-topological-sort.html"], ["5", "Disjoint sets (union-find)", "05-union-find.html"], ["6", "Kruskal and the cut property", "06-kruskal.html"], ["7", "Prim, and Kruskal against Prim", "07-prim.html"]];
   var here=(location.pathname.split('/').pop()||'');
   var base = '';
   var root = '../../index.html';

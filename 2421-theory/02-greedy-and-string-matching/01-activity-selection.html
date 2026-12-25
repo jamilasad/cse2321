@@ -1526,7 +1526,7 @@ th .prqx{text-transform:none;letter-spacing:0}
 </article>
 
 <nav class="pagenav" aria-label="Course navigation">
-  <span class="pgn pv off" aria-disabled="true"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>The lower bound of sorting</b></span></span>
+  <a class="pgn pv" href="../01-analysis-and-divide-and-conquer/09-sorting-lower-bound.html"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>The lower bound of sorting</b></span></a>
   <a class="pgn home" href="../../index.html"><span class="ar">&#9776;</span><b>All classes</b></a>
   <a class="pgn nx" href="02-fractional-knapsack.html"><span class="ar">&#8594;</span><span class="tx"><em>Next</em><b>Fractional knapsack and the elements of greedy</b></span></a>
 </nav>
@@ -1539,13 +1539,13 @@ th .prqx{text-transform:none;letter-spacing:0}
   <div class="wrap">
     <p class="eyebrow" style="color:#fda4af">Exam · The greedy idea and activity selection</p>
     <h1>What the exam <em>asks</em></h1>
-    <p class="hero-lede">Activity selection is in 5 of the 12 exams we have on file, with six questions of three kinds: break a wrong rule, prove the right one, and find the best sets for a table. The older questions are from finals. The newest one, Spring 2026, is from a mid.</p>
+    <p class="hero-lede">Activity selection is in 10 of the 18 exams we have on file, with thirteen questions. Most of them ask for a proof or a counterexample, three give a table, and one is about trains. Twelve are from finals. Only the newest one, Spring 2026, is from a mid, because greedy algorithms are a mid topic now.</p>
   </div>
 </header>
 <main class="wrap">
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Kind 1</p><h2>Break the two wrong rules</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Kind 1, two questions</p><h2>Break a wrong rule</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2019 · Q1 c</span><span class="pqm">3 marks</span></div>
     <p class="pqt">With the help of counterexample, show that the following are not a part of an optimal solution of activity selection problem.<br>i) Activity taking shortest amount of time<br>ii) Activity that starts first</p>
@@ -1555,14 +1555,29 @@ th .prqx{text-transform:none;letter-spacing:0}
   <figure class="qvfig"><div id="fg-ex1"></div><figcaption>Green: the optimal solution. Red: the shortest activity.</figcaption></figure>
   <p><b>ii) Starts first.</b> Take A = 0–9, B = 1–3 and C = 4–6. A starts first. It clashes with B and with C, so a schedule with A has 1 activity. The optimal solution is {B, C}, with 2. A is not in it.</p>
   <figure class="qvfig"><div id="fg-ex2"></div><figcaption>Green: the optimal solution. Red: the activity that starts first.</figcaption></figure>
-  <p style="margin:0">Give the times, say what the rule takes, and say what is better. A drawing alone does not show the numbers.</p>
+  <p>Give the times, say what the rule takes, and say what is better. A drawing alone does not show the numbers.</p>
+
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2025 · Q1 a, OR</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">Two students propose greedy rules for Activity Selection:<br>Student A: choose the activity with the shortest duration<br>Student B: choose the activity with the earliest finishing time. Analyze which rule is correct and justify your answer logically.</p>
+  </div>
+  <h3>What to write</h3>
+  <p><b>Student B is right, and student A is wrong.</b></p>
+  <p><b>Student A.</b> One counterexample is enough. Take the activities 1–5, 4–7 and 6–10. Student A takes 4–7 first, because it is the shortest. It clashes with both others, so student A gets 1 activity. 1–5 and 6–10 are compatible, so 2 are possible.</p>
+  <p><b>Student B.</b> Here an example is not enough, a proof is needed. Let g be the activity that finishes first of all, and let x be the first activity of an optimal solution. g finishes no later than x. The other activities of that solution start when x has finished, or later. So none of them clashes with g, and g can take the place of x. The number stays the same, so some optimal solution O&prime; begins with g.</p>
+  <p>Now look at the activities that start when g has finished, or later. The rest of O&prime; is optimal for them. If there were a larger solution, g together with it would be larger than O&prime;. So g together with any optimal solution of the rest is optimal. The rest is the same problem with fewer activities, so the next choice of student B is safe too, and so on to the end.</p>
+  <p style="margin:0"><i>Kind 2 has the same proof in numbered steps.</i></p>
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Kind 2</p><h2>Prove the right rule</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Kind 2, four questions</p><h2>Prove the right rule</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Mid</span><span class="pqw">Spring 2026 · Q2 a</span><span class="pqm">3 marks</span></div>
     <p class="pqt">Given a set of activities with start and finish times, show that selecting activities based on earliest finish time always leads to an optimal solution.</p>
+  </div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2025 · Q1 a</span><span class="pqm">4 marks</span></div>
+    <p class="pqt">Show that activity selection problem has greedy choice property.</p>
   </div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2018 · Q1 c</span><span class="pqm">3 marks</span></div>
@@ -1573,17 +1588,107 @@ th .prqx{text-transform:none;letter-spacing:0}
     <p class="pqt">Prove that activity selection problem has greedy choice property.</p>
   </div>
   <h3>What to write</h3>
-  <p>The last two ask for the same thing: the first greedy choice belongs to some optimal solution. That is steps 1 to 3. The 2026 question asks for the whole algorithm, so it needs step 4 as well.</p>
+  <p>The three questions from finals ask for the same thing: the first greedy choice belongs to some optimal solution. That is steps 1 to 3. The 2026 question asks for the whole algorithm, so it needs step 4 as well.</p>
+  <p><b>What to show.</b> For every set of activities, some optimal solution contains the greedy choice. Here the greedy choice is the activity that finishes first.</p>
   <ol class="tlsteps">
-    <li>Let g be the activity with the earliest finish time. Let O be an optimal solution, and let x be the activity in O that finishes first. If x = g, then g is already in an optimal solution. Let O&prime; = O and go to step 4.</li>
+    <li>Let g be the activity with the earliest finish time. Let O be an optimal solution, and let x be the activity in O that finishes first. If x = g, then O contains g already. Let O&prime; = O; steps 2 and 3 are not needed.</li>
     <li>Otherwise f<sub>g</sub> &le; f<sub>x</sub>. Every other activity y in O is compatible with x and finishes after it, so s<sub>y</sub> &ge; f<sub>x</sub> &ge; f<sub>g</sub>. So g is compatible with all of them. g is not one of them, because it starts before f<sub>g</sub>.</li>
-    <li>Let O&prime; be O with x replaced by g. It has no clash, and it has as many activities as O. So O&prime; is also optimal, and <b>g is part of an optimal solution</b>.</li>
-    <li>After choosing g, only the activities with s &ge; f<sub>g</sub> remain. The rest of O&prime; must be an optimal solution for them; if a larger one existed, then g together with it would be larger than O. So g together with <b>any</b> optimal solution of the rest is optimal for the whole set. The rest is a smaller problem of the same kind, and the greedy algorithm solves it in the same way. By induction on the number of activities, the greedy solution is optimal.</li>
+    <li>Let O&prime; be O with x replaced by g. It has no clash, and it has as many activities as O. So O&prime; is also optimal, and <b>g is part of an optimal solution</b>. So activity selection has the greedy-choice property.</li>
+    <li>After choosing g, only the activities with s &ge; f<sub>g</sub> remain. The rest of O&prime; must be an optimal solution for them; if a larger one existed, then g together with it would be larger than O. So g together with <b>any</b> optimal solution of the rest is optimal for the whole set. The rest is a smaller problem of the same kind, and the greedy algorithm solves it in the same way. With no activity left, there is nothing to choose. So by induction on the number of activities, the greedy solution is optimal.</li>
   </ol>
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Kind 3</p><h2>Find all the best sets for a table</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Kind 3, two questions</p><h2>Show the optimal substructure</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2025 · Q1 a, OR</span><span class="pqm">4 marks</span></div>
+    <p class="pqt">Show that activity selection problem has optimal substructure property.</p>
+  </div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2024 · Q1 a, OR</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">Show that activity selection problem has optimal substructure property.</p>
+  </div>
+  <h3>What to write</h3>
+  <p><b>What to show.</b> An optimal solution contains optimal solutions of its smaller problems.</p>
+  <ol class="tlsteps">
+    <li>Let O be an optimal solution, and let k be any activity in it. The other activities of O are compatible with k. So each of them finishes at or before s<sub>k</sub>, or it starts at or after f<sub>k</sub>. Call these two parts <b>O<sub>left</sub></b> and <b>O<sub>right</sub></b>.</li>
+    <li>They belong to two smaller problems of the same kind. The <b>left problem</b> has all activities that finish at or before s<sub>k</sub>. The <b>right problem</b> has all activities that start at or after f<sub>k</sub>.</li>
+    <li>Suppose the left problem had a larger solution L than O<sub>left</sub>. No activity of L clashes with k or with O<sub>right</sub>, because every activity of L has finished when k starts. So L, k and O<sub>right</sub> together are a solution, and it is larger than O. This is a contradiction, because O is optimal.</li>
+    <li>So O<sub>left</sub> is optimal for the left problem. In the same way, O<sub>right</sub> is optimal for the right problem. This is the <b>optimal substructure property</b>.</li>
+  </ol>
+  <p style="margin:.9rem 0 0">In the greedy algorithm, k is the activity that finishes first of all. Then the left problem is empty, and only one smaller problem is left. Final Autumn 2025, Q1 a, asks why the greedy-choice property <b>alone</b> is not enough. That answer is in the Exam tab of <a href="02-fractional-knapsack.html">fractional knapsack</a>.</p>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Kind 4</p><h2>Another rule that is right</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2024 · Q1 a</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">Suppose that instead of always selecting the first activity to finish, we instead select the last activity to start that is compatible with all previously selected activities. Describe how this approach is a greedy algorithm, and prove that it yields an optimal solution.</p>
+  </div>
+  <h3>What to write</h3>
+  <p><b>Why it is greedy.</b> Sort the activities by start time, the latest first. Take the first one. Then always take the next one that finishes at or before the start of the last one taken. Each step takes what looks best at that moment, the activity that leaves the most time <b>before</b> it. It is not taken back, and no smaller problem is solved first.</p>
+  <p><b>Why it is optimal.</b></p>
+  <ol class="tlsteps">
+    <li>Let g be the activity that starts last of all. Let O be an optimal solution, and let x be the activity in O that starts last. If x = g, then O contains g already. Let O&prime; = O; step 2 is not needed.</li>
+    <li>Otherwise s<sub>g</sub> &ge; s<sub>x</sub>. Every other activity y in O is compatible with x and starts before it, so f<sub>y</sub> &le; s<sub>x</sub> &le; s<sub>g</sub>. So g is compatible with all of them. g is not one of them, because it finishes after s<sub>g</sub>. Let O&prime; be O with x replaced by g. It has as many activities as O, so it is also optimal.</li>
+    <li>After choosing g, only the activities with f &le; s<sub>g</sub> remain. The rest of O&prime; is an optimal solution for them; a larger one, together with g, would be larger than O. So g together with any optimal solution of the rest is optimal. The rest is a smaller problem of the same kind, and the algorithm solves it in the same way. With no activity left, there is nothing to choose. So by induction on the number of activities, the solution is optimal.</li>
+  </ol>
+  <p style="margin:.9rem 0 0"><b>A way to remember it:</b> let the time run backwards. Then a start becomes a finish, and this rule becomes &ldquo;earliest finish first&rdquo;. So the proof is the same one.</p>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Kind 5</p><h2>Find the best schedule for a table</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2024 · Q2 b</span><span class="pqm">6 marks</span></div>
+    <p class="pqt">Compute a schedule where the greatest number of activities takes place.</p>
+    <div class="tltwo" id="ten">
+      <div class="tw fit tlnames">
+        <table>
+          <thead><tr><th>Activity</th><th>A1</th><th>A3</th><th>A2</th><th>A4</th><th>A6</th></tr></thead>
+          <tbody>
+            <tr><td>Start</td><td>1</td><td>3</td><td>2</td><td>4</td><td>8</td></tr>
+            <tr><td>Finish</td><td>3</td><td>4</td><td>5</td><td>7</td><td>9</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tw fit tlnames">
+        <table>
+          <thead><tr><th>Activity</th><th>A5</th><th>A7</th><th>A9</th><th>A8</th><th>A10</th></tr></thead>
+          <tbody>
+            <tr><td>Start</td><td>7</td><td>9</td><td>11</td><td>9</td><td>12</td></tr>
+            <tr><td>Finish</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <h3>What to write</h3>
+  <p>This is activity selection. <b>The rule:</b> take the activity that finishes first. Then always take the next one that starts at or after the finish of the last one taken. An activity may start at the moment when another one finishes. <b>The steps:</b></p>
+  <pre class="code prqcode free alg" data-src="proc"></pre>
+  <p style="margin:.8rem 0">Sorting takes O(n log n) and the loop takes O(n), so the algorithm takes O(n log n). The table is in the order of the finish times already. <b>The trace:</b></p>
+  <div class="tw fit" id="t-ten">
+    <table>
+      <thead><tr><th>Activity</th><th>Start</th><th>Finish</th><th>Start &ge; last finish?</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A1</b></td><td>1</td><td>3</td><td>first one</td><td><b>take</b></td></tr>
+        <tr><td><b>A3</b></td><td>3</td><td>4</td><td>3 &ge; 3 yes</td><td><b>take</b></td></tr>
+        <tr><td><b>A2</b></td><td>2</td><td>5</td><td>2 &ge; 4 no</td><td>leave</td></tr>
+        <tr><td><b>A4</b></td><td>4</td><td>7</td><td>4 &ge; 4 yes</td><td><b>take</b></td></tr>
+        <tr><td><b>A6</b></td><td>8</td><td>9</td><td>8 &ge; 7 yes</td><td><b>take</b></td></tr>
+        <tr><td><b>A5</b></td><td>7</td><td>10</td><td>7 &ge; 9 no</td><td>leave</td></tr>
+        <tr><td><b>A7</b></td><td>9</td><td>11</td><td>9 &ge; 9 yes</td><td><b>take</b></td></tr>
+        <tr><td><b>A9</b></td><td>11</td><td>12</td><td>11 &ge; 11 yes</td><td><b>take</b></td></tr>
+        <tr><td><b>A8</b></td><td>9</td><td>13</td><td>9 &ge; 12 no</td><td>leave</td></tr>
+        <tr><td><b>A10</b></td><td>12</td><td>14</td><td>12 &ge; 12 yes</td><td><b>take</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="qvfig"><div id="fg-ten"></div><figcaption>Green: the schedule. The three others clash with it.</figcaption></figure>
+  <p style="margin:0"><b>The answer:</b> A1, A3, A4, A6, A7, A9 and A10. That is <b>7 activities</b>. No schedule has more, because the activity that finishes first can always replace the first activity of an optimal schedule. (Here it is the only one with 7.)</p>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Kind 6, two questions</p><h2>Find all the best sets for a table</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2018 · Q3 b</span><span class="pqm">5 marks</span></div>
     <p class="pqt">Describe activity-selection problem. Find all possible optimal set for the following data set using activity selection problem:</p>
@@ -1616,11 +1721,42 @@ th .prqx{text-transform:none;letter-spacing:0}
   <p style="margin:0">Now check every pair of neighbours, because an activity in one place can still clash with one in the next. Here every pair is compatible, so there are 2 &times; 1 &times; 2 &times; 1 = 4 optimal sets: <b>{1, 4, 8, 11}</b>, <b>{1, 4, 9, 11}</b>, <b>{2, 4, 8, 11}</b> and <b>{2, 4, 9, 11}</b>.</p>
 </article>
 
-<article class="card" style="--accent:#64748b">
-  <div class="hdr-row"><div><p class="kicker">For completeness</p><h2>The algorithm in steps</h2></div></div>
-  <p>No exam on file asks for the algorithm itself. If a question asks you to select the activities and show your work, write these steps and then the trace, as in Section 5.</p>
-  <pre class="code prqcode free alg" data-src="proc"></pre>
-  <p style="margin:.8rem 0 0">Sorting takes O(n log n) and the loop takes O(n), so the algorithm takes O(n log n).</p>
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Kind 7</p><h2>Fewest platforms for all trains</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2023 · Q1 a</span><span class="pqm">5 marks</span></div>
+    <p class="pqt">Given arrival and departure times of all trains that reach a railway station, produce an algorithm that finds the minimum number of platforms required for the railway station so that no train waits. Illustrate with the following input:<br>arrival[] = {9:00, 9:40, 9:50, 11:00, 15:00, 18:00}<br>departure[] = {9:10, 12:00, 11:20, 11:30, 19:00, 20:00}</p>
+  </div>
+  <p>The syllabus does not name this problem. It is a question about intervals, like activity selection, but it asks for something else. Activity selection has one room and leaves activities out. Here <b>every</b> train gets a place, and we look for the smallest number of platforms.</p>
+  <h3>What to write</h3>
+  <p><b>The idea.</b> The answer is the largest number of trains that stand in the station at the same time. Walk through all the times in order. An arrival adds one train, and a departure takes one away.</p>
+  <pre class="code prqcode free alg" data-src="platalg"></pre>
+  <p style="margin:.9rem 0">Sorting takes O(n log n). The loop makes at most 2n steps, so the algorithm takes <b>O(n log n)</b>. You can also write it in C++; one of the two is enough:</p>
+  <pre class="code prqcode free" data-src="plat"></pre>
+  <p style="margin-top:.9rem"><b>With the given input.</b> Sorted arrivals: 9:00, 9:40, 9:50, 11:00, 15:00, 18:00. Sorted departures: 9:10, 11:20, 11:30, 12:00, 19:00, 20:00.</p>
+  <div class="tw fit qvsm" id="t-plat">
+    <table>
+      <thead><tr><th>Time</th><th>Event</th><th>Here</th><th>Most</th></tr></thead>
+      <tbody>
+        <tr><td>9:00</td><td>train 1 arrives</td><td>1</td><td>1</td></tr>
+        <tr><td>9:10</td><td>train 1 leaves</td><td>0</td><td>1</td></tr>
+        <tr><td>9:40</td><td>train 2 arrives</td><td>1</td><td>1</td></tr>
+        <tr><td>9:50</td><td>train 3 arrives</td><td>2</td><td>2</td></tr>
+        <tr><td>11:00</td><td>train 4 arrives</td><td>3</td><td><b>3</b></td></tr>
+        <tr><td>11:20</td><td>train 3 leaves</td><td>2</td><td>3</td></tr>
+        <tr><td>11:30</td><td>train 4 leaves</td><td>1</td><td>3</td></tr>
+        <tr><td>12:00</td><td>train 2 leaves</td><td>0</td><td>3</td></tr>
+        <tr><td>15:00</td><td>train 5 arrives</td><td>1</td><td>3</td></tr>
+        <tr><td>18:00</td><td>train 6 arrives</td><td>2</td><td>3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All trains have arrived now, so the loop stops. The number can only fall after that.</p>
+  <figure class="qvfig"><div id="fg-plat"></div><figcaption>One way to place the six trains. The axis shows the hours from 8 to 20.</figcaption></figure>
+  <p><b>The answer: 3 platforms.</b></p>
+  <p><b>Why this is right.</b> Let M be the largest number of trains that stand in the station at the same time. Fewer than M platforms are not enough, because at that moment M trains need one each. M platforms are enough: when a train arrives, at most M &minus; 1 others are there, so one platform is free. Here M = 3, at 11:00.</p>
+  <p>The algorithm only counts trains. It does not matter which train leaves, so A and D can be sorted separately.</p>
+  <p style="margin:0"><b>One case to name:</b> a train arrives at the very moment when another one leaves. With &lt; in step 3 the platform is free again. If it must not count as free, write &le;. In this input no arrival is equal to a departure, so both give 3.</p>
 </article>
 
 <article class="card" style="--accent:#4f46e5">
@@ -1648,7 +1784,7 @@ th .prqx{text-transform:none;letter-spacing:0}
     </details>
     <details class="dig" style="--accent:#4f46e5">
       <summary>Is there another rule that is right?</summary>
-      <div><p style="margin:0">Yes: <b>latest start first</b>, filling the room from the end of the day to the beginning. It is the same rule with time running backwards, so the same proof works.</p></div>
+      <div><p style="margin:0">Yes: <b>latest start first</b>, filling the room from the end of the day to the beginning. It is the same rule with time running backwards, so the same proof works. Final Spring 2024 asks for it: see Kind 4 above.</p></div>
     </details>
     <details class="dig" style="--accent:#4f46e5">
       <summary>What about the activity with the fewest clashes first?</summary>
@@ -1827,6 +1963,33 @@ proc:[
 '       If S[i] ≥ F[k], then:',
 '           Set A := A ∪ {i} and k := i.',
 '4. Return A.'
+],
+/* the exam tab: the fewest platforms, in steps and in C++ */
+platalg:[
+'PLATFORMS(A, D, N)',
+'A[i] and D[i] are the arrival and the departure of train i.',
+'Every train leaves later than it arrives, on the same day.',
+'1. Sort A, and sort D, each one on its own.',
+'2. Set i := 1, j := 1, here := 0 and most := 0.',
+'3. Repeat while i ≤ N:',
+'       If A[i] < D[j], then (a train arrives):',
+'           Set here := here + 1 and i := i + 1.',
+'           If here > most, then set most := here.',
+'       Else (a train leaves):',
+'           Set here := here − 1 and j := j + 1.',
+'4. Return most.'
+],
+plat:[
+'int platforms(vector<int> a, vector<int> d) {      // times in minutes',
+'    sort(a.begin(), a.end());',
+'    sort(d.begin(), d.end());',
+'    int n = a.size(), i = 0, j = 0, here = 0, most = 0;',
+'    while (i < n) {',
+'        if (a[i] < d[j]) { here++; i++; most = max(most, here); }',
+'        else { here--; j++; }',
+'    }',
+'    return most;',
+'}'
 ],
 /* the interview half: LeetCode 435 */
 lc435:[
@@ -3020,6 +3183,14 @@ still('#fg-ex1',{acts:THREE,rows:3,times:1,verd:1,aria:'A 1 to 5, B 4 to 7, C 6 
   {T:{A:{r:0,k:'in',n:'\u2713'},B:{r:1,k:'no',n:'\u2715'},C:{r:2,k:'in',n:'\u2713'}}});
 still('#fg-ex2',{acts:[['A',0,9],['B',1,3],['C',4,6]],t1:9,rows:3,times:1,verd:1,aria:'A 0 to 9, B 1 to 3, C 4 to 6'},
   {T:{A:{r:0,k:'no',n:'\u2715'},B:{r:1,k:'in',n:'\u2713'},C:{r:2,k:'in',n:'\u2713'}}});
+/* Final Autumn 2024: the only best schedule on top, the three others below it */
+var TEN=[['A1',1,3],['A3',3,4],['A2',2,5],['A4',4,7],['A6',8,9],['A5',7,10],['A7',9,11],['A9',11,12],['A8',9,13],['A10',12,14]], TENLOW={A2:1,A5:1,A8:2};
+still('#fg-ten',{acts:TEN,t1:14,unit:52,phone:23,rows:3,aria:'Seven activities in a row without a clash, and three others below'},
+  {T:(function(){ var T={}; TEN.forEach(function(a){ var r=TENLOW[a[0]]||0; T[a[0]]={r:r,k:r?'no':'in'}; }); return T; })()});
+/* Final Autumn 2023: six trains on three platforms; the times in hours */
+var TRAINS=[['1',9,9+1/6],['2',9+2/3,12],['3',9+5/6,11+1/3],['4',11,11.5],['5',15,19],['6',18,20]], TRACK=[0,0,1,2,0,1];
+still('#fg-plat',{acts:TRAINS,t0:8,t1:20,unit:58,phone:20,lanew:PHONE?78:100,rows:3,rh:46,lanes:['Platform 1','Platform 2','Platform 3'],aria:'Six trains on three platforms, on an axis from 8 to 20 hours'},
+  {T:(function(){ var T={}; TRAINS.forEach(function(a,i){ T[a[0]]={r:TRACK[i],k:'in'}; }); return T; })()});
 /* fewest clashes first, on a set that breaks it: eleven activities in four rows */
 var FEW=[['a',0,2],['b',2,4],['c',4,6],['d',6,8],['e',1,3],['h',3,5],['i',5,7],['f',1,3],['j',5,7],['g',1,3],['k',5,7]];
 var FEWROW={a:0,b:0,c:0,d:0,e:1,h:1,i:1,f:2,j:2,g:3,k:3};
@@ -3195,7 +3366,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- FLOATING JUMP DRAWER ---------- */
 (function(){
-  var CLASSES=[["1", "The greedy idea and activity selection", "01-activity-selection.html"], ["2", "Fractional knapsack and the elements of greedy", "02-fractional-knapsack.html"], ["3", "Huffman codes", ""], ["4", "Maximum subarray, four ways", "04-maximum-subarray.html"], ["5", "String matching: naive and Rabin-Karp", "05-string-matching.html"]];
+  var CLASSES=[["1", "The greedy idea and activity selection", "01-activity-selection.html"], ["2", "Fractional knapsack and the elements of greedy", "02-fractional-knapsack.html"], ["3", "Huffman codes", "03-huffman-codes.html"], ["4", "Maximum subarray, four ways", "04-maximum-subarray.html"], ["5", "String matching: naive and Rabin-Karp", "05-string-matching.html"]];
   var here=(location.pathname.split('/').pop()||'');
   var base = '';
   var root = '../../index.html';

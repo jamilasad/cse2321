@@ -1440,7 +1440,7 @@ pre.code.prqcode.free{max-height:none}
     </table>
   </div>
   <p>All three rules lose. So each of them makes a choice somewhere that is not safe. For lightest first it is the second one: D is in the best bag, but C is not.</p>
-  <p>Whole items need another method. It comes in the next segment, in 0/1 knapsack with dynamic programming.</p>
+  <p>Whole items need another method. It comes in the next segment, in <a href="../03-dp-foundation/05-knapsack-01.html">0/1 knapsack with dynamic programming</a>.</p>
 
   <div class="quiz" data-q="q6">
     <div class="qh">Check yourself — 6 of 6</div>
@@ -1493,14 +1493,14 @@ pre.code.prqcode.free{max-height:none}
   <div class="bridge" style="--accent:#334155">
     <p class="lbl">Next class</p>
     <p class="say">A text, and as few bits as possible.</p>
-    <p style="margin:0">In Huffman codes a greedy choice is safe again. The bag with whole items has to wait for dynamic programming.</p>
+    <p style="margin:0">In <a href="03-huffman-codes.html">Huffman codes</a> a greedy choice is safe again. The bag with whole items has to wait for <a href="../03-dp-foundation/05-knapsack-01.html">dynamic programming</a>.</p>
   </div>
 </article>
 
 <nav class="pagenav" aria-label="Course navigation">
   <a class="pgn pv" href="01-activity-selection.html"><span class="ar">&#8592;</span><span class="tx"><em>Previous</em><b>The greedy idea and activity selection</b></span></a>
   <a class="pgn home" href="../../index.html"><span class="ar">&#9776;</span><b>All classes</b></a>
-  <span class="pgn nx off" aria-disabled="true"><span class="ar">&#8594;</span><span class="tx"><em>Next</em><b>Huffman codes</b></span></span>
+  <a class="pgn nx" href="03-huffman-codes.html"><span class="ar">&#8594;</span><span class="tx"><em>Next</em><b>Huffman codes</b></span></a>
 </nav>
 </main>
 </section>
@@ -1511,13 +1511,13 @@ pre.code.prqcode.free{max-height:none}
   <div class="wrap">
     <p class="eyebrow" style="color:#fda4af">Exam · Fractional knapsack and the elements of greedy</p>
     <h1>What the exam <em>asks</em></h1>
-    <p class="hero-lede">Four questions in 3 of the 12 exams we have on file, all from finals. Greedy algorithms are a mid topic now. Three of the questions ask for words and one good example: what a greedy choice is, and why it fails for 0/1 knapsack. One asks for a short algorithm.</p>
+    <p class="hero-lede">Eight questions in 6 of the 18 exams we have on file, all from finals. Greedy algorithms are a mid topic now. Five of the questions ask for reasons: what a greedy choice is, when it is enough, and why it fails for 0/1 knapsack. Two ask for an algorithm, and one gives a table.</p>
   </div>
 </header>
 <main class="wrap">
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Kind 1</p><h2>Why greedy fails for 0/1 knapsack</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Kind 1, two questions</p><h2>Why greedy fails for 0/1 knapsack</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2022 · Q1 a</span><span class="pqm">5 marks</span></div>
     <p class="pqt">Greedy strategy does not give the optimal solution for 0/1 knapsack. Do you agree with this statement? Justify your answer with example.</p>
@@ -1542,11 +1542,24 @@ pre.code.prqcode.free{max-height:none}
     <li><b>Optimal:</b> B and D, weight 3 + 1 = 4. Value 18 + 3 = <b>21</b>.</li>
   </ul>
   <p>All three greedy orders miss the optimal solution. So the greedy strategy does not always give it, and dynamic programming is used for this problem.</p>
-  <p style="margin:0"><b>Choose the example with care.</b> With capacity 7 and only A, B and C, the order by value / weight gives 32, but the order by value gives 38, which is optimal. That table rejects one greedy order, not all three.</p>
+  <p><b>Choose the example with care.</b> With capacity 7 and only A, B and C, the order by value / weight gives 32, but the order by value gives 38, which is optimal. That table rejects one greedy order, not all three. For Autumn 2025 Q1 b and Spring 2019 Q1 a it is enough. They compare the two problems under one rule, the largest value / weight first.</p>
+
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2025 · Q1 b</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">Both Fractional Knapsack and 0/1 Knapsack exhibit optimal substructure. Explain analytically why greedy succeeds in one but fails in the other.</p>
+  </div>
+  <h3>What to write</h3>
+  <p><b>What they share.</b> Take any item out of an optimal solution, together with the capacity it uses. The rest must be optimal for the remaining capacity and the other items. If it were not, a better rest would give a better solution. This holds for both problems.</p>
+  <p><b>The difference is the greedy-choice property.</b> Let g be the item with the largest value / weight.</p>
+  <ul class="tight">
+    <li><b>Fractional: it holds.</b> The greedy choice is as much of g as possible: all of it, or a knapsack full of it. Take an optimal solution that has less of g. If there is empty space, put g there. If not, take out a weight &delta; of another item j, and put in the same weight of g. Take &delta; as large as you can: all of j, or all that is still missing of g. The value changes by &delta; &middot; (v<sub>g</sub>/w<sub>g</sub> &minus; v<sub>j</sub>/w<sub>j</sub>). This is never negative, because no ratio is larger than that of g. Repeat until all of g is in, or the knapsack holds only g. The value has not fallen, so this solution is still optimal, and it contains the greedy choice.</li>
+    <li><b>0/1: it does not hold for this rule.</b> A small weight &delta; cannot be moved. Whole items must go out before g can come in. They can be heavier than g, so space stays empty and the value can fall. Example: capacity 7, A (weight 4, value 20), B (3, 18), C (2, 14). The ratios are 5, 6 and 7, so the greedy choice is C. The optimal solution is A and B, with 38. If C replaces B, the value is 34. If C replaces A, it is 32. Each exchange loses.</li>
+  </ul>
+  <p style="margin:0"><b>Conclusion.</b> Greedy needs both properties. Fractional knapsack has both. 0/1 knapsack has only optimal substructure, so it is solved with dynamic programming, which compares both cases for each item: with it and without it.</p>
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Kind 2</p><h2>What a greedy choice is</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Kind 2, three questions</p><h2>What a greedy choice is, and when it is enough</h2></div></div>
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2019 · Q1 a</span><span class="pqm">3 marks</span></div>
     <p class="pqt">What is a greedy choice? Show that you can make a greedy choice when solving fractional knapsack problem but cannot do that when solving 0/1 knapsack problem.</p>
@@ -1555,15 +1568,35 @@ pre.code.prqcode.free{max-height:none}
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2023 · Q1 a</span><span class="pqm">3 marks</span></div>
     <p class="pqt">Explain with example what a greedy choice is.</p>
   </div>
-  <h3>What to write</h3>
+  <h3>What to write for these two</h3>
+  <p>Both answers use one small table. The capacity is 7. A has weight 4 and value 20, B has 3 and 18, C has 2 and 14. So value / weight is 5, 6 and 7. Copy it into your answer.</p>
   <p><b>The definition, for both questions.</b> A greedy choice is the choice that looks best at the moment. It is made without solving the smaller problems first, and it is never taken back. It is safe if, for every input, some optimal solution contains it. This is called the greedy-choice property.</p>
-  <p><b>An example, for 2023.</b> Knapsack of capacity 7; A has weight 4 and value 20, B 3 and 18, C 2 and 14. Fractions are allowed. The greedy choice is the item with the largest value / weight. The ratios are 5, 6 and 7, so the first choice is all of C. Then all of B, and 2 of the 4 units of A: 14 + 18 + 10 = 42, the optimal value.</p>
-  <p><b>Fractional: yes, for 2019.</b> Let g be the item with the largest value / weight. If an optimal solution already has as much of g as possible, we are done. If not, replace some weight of other items, or empty space, by the same weight of g. The weight stays within the capacity, and the value does not fall, because no other item is worth more per unit. So some optimal solution contains as much of g as possible, and the greedy choice is safe.</p>
-  <p style="margin:0"><b>0/1: no, for 2019.</b> Take capacity 7 and whole items: A (weight 4, value 20), B (3, 18), C (2, 14). The ratios are 5, 6 and 7, so the greedy choice is C. The solutions with C are worth at most 34 (A and C). The optimal one is A and B, with 38. No optimal solution contains C, so this greedy choice is not safe.</p>
+  <p><b>An example, for 2023.</b> Fractions of the items are allowed. The greedy choice is the item with the largest value / weight. So the first choice is all of C. Then all of B, and 2 of the 4 units of A: 14 + 18 + 10 = 42, the optimal value.</p>
+  <p><b>Fractional: yes, for 2019.</b> Let g be the item with the largest value / weight. If an optimal solution already has as much of g as possible, we are done. If not, put in the missing weight of g, in place of the same weight of other items or of empty space. The weight stays within the capacity, and the value does not fall, because no other item is worth more per unit. So some optimal solution contains as much of g as possible, and the greedy choice is safe.</p>
+  <p><b>0/1: no, for 2019.</b> Now the items must stay whole. The greedy choice is C. The solutions with C are worth at most 34 (A and C). The optimal one is A and B, with 38. No optimal solution contains C, so this greedy choice is not safe.</p>
+
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Autumn 2025 · Q1 a</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">A greedy algorithm makes a locally optimal choice at each step. Explain why the greedy-choice property alone is not sufficient to guarantee a globally optimal solution. Support your answer with reasoning.</p>
+  </div>
+  <h3>What to write</h3>
+  <p><b>What the property says.</b> For every input, some optimal solution contains the first greedy choice. So the first step is not a mistake. But the property does not say that the first choice and the answer to the rest are optimal <b>together</b>.</p>
+  <p><b>What is missing.</b> After the choice a smaller problem is left. The algorithm solves only that problem, and joins its answer to the first choice. This is right only if the first choice together with <b>any</b> optimal solution of the rest is optimal for the whole problem. <b>Optimal substructure</b> gives this. The optimal solution that contains the first choice also contains an optimal solution of the rest. So another optimal solution of the rest can take its place.</p>
+  <p><b>An example without optimal substructure.</b> Choose k numbers from a list. The score is the largest chosen number minus all the others. The greedy choice is the largest number of the list. It is safe for every list: put it in place of the largest chosen number, and the score does not fall. Now take the list 9, 5, 1 and k = 2. The optimal solution is 9 and 1, with the score 8. After the 9, the smaller problem is to choose 1 number from 5 and 1. Its best answer is 5. But 9 and 5 give only 9 &minus; 5 = 4. So the first choice was safe, and the greedy algorithm still ends with a worse result. The optimal solution {9, 1} does not contain {5}, the best answer of the smaller problem.</p>
+  <p style="margin:0"><b>Conclusion.</b> With both properties, the proof works by induction: the first choice is safe, the rest is a smaller problem of the same kind, and the two together are optimal. With the greedy-choice property alone, the choices are safe one by one, but nobody has shown that they fit together.</p>
 </article>
 
 <article class="card" style="--accent:#e11d48">
-  <div class="hdr-row"><div><p class="kicker">Kind 3</p><h2>Write a greedy algorithm</h2></div></div>
+  <div class="hdr-row"><div><p class="kicker">Kind 3, two questions</p><h2>Write a greedy algorithm</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2024 · Q1 b</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">Write a greedy algorithm for fractional knapsack problem.</p>
+  </div>
+  <h3>What to write</h3>
+  <p>The greedy choice is <b>as much as possible of the item with the largest value / weight</b>.</p>
+  <pre class="code prqcode free alg" data-src="proc"></pre>
+  <p style="margin-top:.9rem">Sorting takes O(n log n) and the loop takes O(n), so the time is <b>O(n log n)</b>. One sentence on why it is right: a unit of weight of any other item is not worth more, so it can be replaced by a unit of this one without a loss.</p>
+
   <div class="pastq">
     <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2023 · Q1 b</span><span class="pqm">3 marks</span></div>
     <p class="pqt">Suppose you have to pay X taka in a shop using minimum number of notes. You have 20, 10, 5, 2, 1 taka notes with you. Write a greedy algorithm to do this.</p>
@@ -1573,13 +1606,47 @@ pre.code.prqcode.free{max-height:none}
   <pre class="code prqcode free alg" data-src="payalg"></pre>
   <p style="margin-top:.9rem"><b>Example.</b> X = 48: give 20 (28 left), 20 (8 left), 5 (3 left), 2 (1 left), 1. That is 5 notes. You can also write it in C++; one of the two is enough:</p>
   <pre class="code prqcode free" data-src="pay"></pre>
-  <p style="margin:.9rem 0 0"><b>If they also ask why it is right:</b> a best payment never has two 1s (use a 2), three 2s (5 + 1), two 2s with a 1 (use a 5), two 5s (use a 10) or two 10s (use a 20). Without a 20 it is then at most 10 + 5 + 2 + 2 = 19, so from 20 taka on it has a 20. From 10 on it has a 10, because 5 + 2 + 2 = 9. From 5 on it has a 5, because 2 + 2 = 4. From 2 on it has a 2, because there is at most one 1. This depends on the notes. With others the same rule can fail, as you will see in coin change.</p>
+  <p style="margin:.9rem 0 0"><b>If they also ask why it is right:</b> a best payment never has two 1s (use a 2), three 2s (5 + 1), two 2s with a 1 (use a 5), two 5s (use a 10) or two 10s (use a 20). Without a 20 it is then at most 10 + 5 + 2 + 2 = 19, so from 20 taka on it has a 20. From 10 on it has a 10, because 5 + 2 + 2 = 9. From 5 on it has a 5, because 2 + 2 = 4. From 2 on it has a 2, because there is at most one 1. This depends on the notes. With others the same rule can fail, as you will see in <a href="../03-dp-foundation/04-coin-change.html">coin change</a>.</p>
+</article>
+
+<article class="card" style="--accent:#e11d48">
+  <div class="hdr-row"><div><p class="kicker">Kind 4</p><h2>Solve a table</h2></div></div>
+  <div class="pastq">
+    <div class="pqh"><span class="pqs">Final</span><span class="pqw">Spring 2025 · Q1 b</span><span class="pqm">3 marks</span></div>
+    <p class="pqt">You are a space explorer preparing your cargo for an interplanetary mission. Your spaceship cargo hold can carry at most 60 kg of supplies. You find various resource packs on the planet, each with a specific weight and energy value.</p>
+    <div class="tw fit" id="t-cargo">
+      <table>
+        <thead><tr><th>Resource Pack</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+        <tbody>
+          <tr><td>Weight (kg)</td><td>20</td><td>30</td><td>40</td><td>25</td><td>35</td><td>15</td></tr>
+          <tr><td>Energy Value</td><td>70</td><td>110</td><td>130</td><td>85</td><td>100</td><td>60</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pqt">You are allowed to take fractions of resource packs to maximize the total energy value loaded onto your spaceship. Determine the maximum energy value you can carry within the 60 kg weight limit. Explain which resource packs (and fractions) you would take.</p>
+  </div>
+  <h3>What to write</h3>
+  <p>Fractions are allowed, so this is <b>fractional knapsack</b>, with capacity 60 and the energy as the value. Compute energy / weight for each pack, and take the packs in this order, the largest first:</p>
+  <div class="tw fit" id="t-space">
+    <table>
+      <thead><tr><th>Pack</th><th>Energy per kg</th><th>Take (kg)</th><th>Energy</th><th>Sum</th><th>Left</th></tr></thead>
+      <tbody>
+        <tr><td><b>6</b></td><td>60 / 15 = 4</td><td>15</td><td>60</td><td>60</td><td>45</td></tr>
+        <tr><td><b>2</b></td><td>110 / 30 = 3.67</td><td>30</td><td>110</td><td>170</td><td>15</td></tr>
+        <tr><td><b>1</b></td><td>70 / 20 = 3.5</td><td>15 of 20</td><td>52.5</td><td>222.5</td><td>0</td></tr>
+        <tr><td><b>4</b></td><td>85 / 25 = 3.4</td><td>0</td><td>0</td><td>222.5</td><td>0</td></tr>
+        <tr><td><b>3</b></td><td>130 / 40 = 3.25</td><td>0</td><td>0</td><td>222.5</td><td>0</td></tr>
+        <tr><td><b>5</b></td><td>100 / 35 = 2.86</td><td>0</td><td>0</td><td>222.5</td><td>0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>The answer:</b> all of pack 6, all of pack 2, and 15 of the 20 kg of pack 1, which is 3/4 of it. The energy is 60 + 110 + 52.5 = <b>222.5</b>.</p>
+  <p style="margin:0"><b>Why it is the maximum:</b> the hold is full. Every kilo in it is worth at least 3.5, and no kilo outside is worth more than 3.5. So no exchange can gain.</p>
 </article>
 
 <article class="card" style="--accent:#64748b">
-  <div class="hdr-row"><div><p class="kicker">For completeness</p><h2>Solve a table</h2></div></div>
-  <p>No exam on file gives a table for <b>fractional</b> knapsack. Mid Spring 2026, Q3 c gives one for 0/1 knapsack and asks for dynamic programming, which is a later class. The practice sheet has this table: capacity 15, seven objects. If objects may be cut, write the steps, and then the trace. In the trace, p is the profit and w the weight of an object. <i>Sum</i> is the profit so far, and <i>Left</i> is the space left.</p>
-  <pre class="code prqcode free alg" data-src="proc"></pre>
+  <div class="hdr-row"><div><p class="kicker">Practice sheet, not a past exam</p><h2>One more table</h2></div></div>
+  <p>Capacity 15, seven objects. If objects may be cut, write the steps of Kind 3, and then the trace. In the trace, p is the profit and w the weight of an object. <i>Sum</i> is the profit so far, and <i>Left</i> is the space left.</p>
   <div class="tw fit" id="t-seven" style="margin-top:.9rem">
     <table class="asis">
       <thead><tr><th>Object</th><th>p</th><th>w</th><th>p / w</th><th>Take</th><th>Sum</th><th>Left</th></tr></thead>
@@ -1594,7 +1661,16 @@ pre.code.prqcode.free{max-height:none}
       </tbody>
     </table>
   </div>
-  <p style="margin:0">With cutting, the maximum profit is <b>55.33</b>. The sheet asks for &ldquo;the subset of the items&rdquo;, which can also mean whole objects. So write down which one you assume. With whole objects the best set is {1, 2, 3, 5, 6}, with profit <b>54</b>, and the ratio order gives only 52.</p>
+  <p style="margin:0">With cutting, the maximum profit is <b>55.33</b>. The sheet asks for &ldquo;the subset of the items&rdquo;, which can also mean whole objects. So write down which one you assume. With whole objects the best set is {1, 2, 3, 5, 6}, with profit <b>54</b>, and the ratio order gives only 52. Mid Spring 2026, Q3 c gives a table for whole items and asks for dynamic programming. That is <a href="../03-dp-foundation/05-knapsack-01.html">a later class</a>.</p>
+</article>
+
+<article class="card" style="--accent:#64748b">
+  <div class="hdr-row"><div><p class="kicker">Questions with a home elsewhere</p><h2>More on greedy in the finals</h2></div></div>
+  <ul class="tight" style="margin:0">
+    <li><b>Activity selection</b>, also its greedy-choice property and its optimal substructure: thirteen questions in ten exams. They are answered in <a href="01-activity-selection.html">activity selection</a>.</li>
+    <li><b>Greedy against dynamic programming</b>: Final Autumn 2024 Q2 a and Final Spring 2018 Q1 a. They are in <a href="../03-dp-foundation/05-knapsack-01.html">0/1 knapsack with dynamic programming</a>.</li>
+    <li><b>A knapsack question that does not say if items can be cut</b>: Final Autumn 2023 Q1 a OR and Final Autumn 2022 Q1 b OR. Write down what you assume. If they can be cut, use the algorithm of Kind 3. For whole items you need dynamic programming, and the answer is in the same lesson.</li>
+  </ul>
 </article>
 
 <article class="card" style="--accent:#4f46e5">
@@ -1748,7 +1824,7 @@ proc:[
 '2. Set total := 0.',
 '3. Repeat for i = 1 to n, as long as W > 0:',
 '       Set take := min(w[i], W).',
-'       Set total := total + take × v[i]/w[i].',
+'       Set total := total + take × v[i]/w[i], and write i and take.',
 '       Set W := W − take.',
 '4. Return total.'
 ],
@@ -3053,7 +3129,7 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- FLOATING JUMP DRAWER ---------- */
 (function(){
-  var CLASSES=[["1", "The greedy idea and activity selection", "01-activity-selection.html"], ["2", "Fractional knapsack and the elements of greedy", "02-fractional-knapsack.html"], ["3", "Huffman codes", ""], ["4", "Maximum subarray, four ways", "04-maximum-subarray.html"], ["5", "String matching: naive and Rabin-Karp", "05-string-matching.html"]];
+  var CLASSES=[["1", "The greedy idea and activity selection", "01-activity-selection.html"], ["2", "Fractional knapsack and the elements of greedy", "02-fractional-knapsack.html"], ["3", "Huffman codes", "03-huffman-codes.html"], ["4", "Maximum subarray, four ways", "04-maximum-subarray.html"], ["5", "String matching: naive and Rabin-Karp", "05-string-matching.html"]];
   var here=(location.pathname.split('/').pop()||'');
   var base = '';
   var root = '../../index.html';
